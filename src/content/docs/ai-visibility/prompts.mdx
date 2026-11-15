@@ -1,0 +1,92 @@
+---
+title: "Track prompts and read every AI answer"
+description: "Use the Prompts page to see your visibility, sentiment and position by topic and AI, open any answer, and import or export prompts and answers as CSV."
+sidebar:
+  label: "Prompts"
+---
+
+import { CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+The **Prompts** page is where Arrowsterr shows how each AI answers your buyers' questions. It sums up your brand in three score cards, lists every topic and prompt with a result for each AI, and opens the full answer behind any number.
+
+## Filter what you see
+
+The bar at the top of every Visibility page sets what the numbers cover:
+
+| Filter | Options |
+| - | - |
+| Time period | Last 7, 30, 60 or 90 days |
+| Topic | All topics, or one topic |
+| Model | All models, or one AI |
+
+The bar also says **Updates daily** once checks are running. While the first check runs, it shows **First check running** with a progress bar. **Download PDF** saves the page as you see it.
+
+## The score cards
+
+Three cards sit at the top, with a headline such as "Acme's visibility is 32% in the last 30 days", or how many points it moved compared with the days before.
+
+| Card | What it measures |
+| - | - |
+| Visibility | Share of AI answers that name you |
+| Sentiment | How well AI talks about you |
+| Position | Your average spot in the list, such as #2, or "Not named yet" |
+
+Each card also shows your rank among the brands AI names, such as "Rank 3 of 12", with an arrow when it changed. For the position score, first place is 100 and each spot lower takes away 10 points.
+
+## The prompts table
+
+| Column | What it shows |
+| - | - |
+| Topic and prompt | Each topic, with its number of prompts, and the prompts inside it |
+| Visibility | The share of answers that name you for that row |
+| One column per AI | Your spot, such as #2, when that AI named you. AIO is Google AI Overviews. |
+| Last checked | Today, Yesterday or a number of days ago |
+
+Click a topic to fold or open it. Click **Show trend** on a topic to chart you against the top 3 brands over time.
+
+## Open an answer
+
+Click any prompt to open its answers in a side panel.
+
+* **One tab per AI**, each with your rank and sentiment, or **No answer**
+* **Brand mention stability**: your mention rate, how steady it is, and how steady all brands are, each tagged High, Medium or Low. Squares below show each check as **Named** or **Not named**.
+* **Brand mentions**: every brand named, with its track record. Switch between **Latest check** and **All checks**. Click a brand to open it on the Competitors page.
+* **Linked sites**: the pages the AI linked, with yours tagged **You**
+* **Search queries** the AI ran, and the **Full answer**
+
+Use the arrow keys to move to the previous or next prompt, and Esc to close.
+
+## Add, edit and remove
+
+* Click **+ Add topic** to add a topic. It starts with its own name as its first prompt.
+* Type in **+ Add prompt** under a topic and press Enter.
+* Hover any topic or prompt to **Edit** or **Delete** it. Removing a topic removes its prompts too.
+
+You can add up to 8 topics and 25 prompts by hand on this page. To add more, import a CSV.
+
+:::note
+A **Paused** tag on a prompt means it is past your plan's limit, usually after a downgrade. Daily checks skip it until you have room again.
+:::
+
+## Import and export
+
+Go to **Settings**, then **Jobs**, and open **Imports and exports**.
+
+<Tabs>
+  <TabItem label="Import prompts">
+
+Upload a CSV with one prompt per row and two columns: `prompt` and `topic`. Click **Get a template** for an example, then **Choose CSV file**. Prompts you already track are skipped. If the file has more prompts than your plan has room for, Arrowsterr tells you how many fit so you can remove rows. Only editors can import.
+
+  </TabItem>
+  <TabItem label="Export">
+
+Click **Download CSV** next to **Prompts** for your prompt list, or next to **AI answers** for the answers themselves, up to 5,000 rows. Viewers can export too.
+
+  </TabItem>
+</Tabs>
+## Related
+
+<CardGrid>
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="See who AI names instead of you." />
+  <LinkCard title="Sources" href="/ai-visibility/sources/" description="See which sites AI reads before it answers." />
+</CardGrid>

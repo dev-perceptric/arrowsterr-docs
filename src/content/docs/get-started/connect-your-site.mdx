@@ -1,0 +1,80 @@
+---
+title: "Connect your site to count visits from AI"
+description: "Connect Google Analytics 4 to see which of your pages AI sends visitors to, then connect your CMS to publish articles."
+sidebar:
+  label: "Connect your site"
+---
+
+import { CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Arrowsterr can show the visits AI assistants send to each of your pages, and publish finished articles straight to your CMS. This page covers both connections: Google Analytics first, then publishing.
+
+## Connect Google Analytics 4
+
+<Steps>
+
+1. **Open the brand's settings**
+
+   Go to **Settings**, then under **Brand** open **Google Analytics**.
+
+1. **Connect Google Analytics**
+
+   Click **Connect Google Analytics** and sign in with the Google account that can see your GA4 property.
+
+1. **Pick your property**
+
+   Choose the GA4 property for this brand and click **Use this property**. The tab shows **Connected**.
+
+</Steps>
+
+:::note
+Only editors can connect Google Analytics. Each brand connects its own property.
+:::
+
+### Where visits from AI show up
+
+Once Google Analytics is connected, the **Sources** page adds an **AI visits** column on the **Owned** tab, next to how often AI cites each of your pages. Open any of your links to see its **Visits from AI**, how many times it was cited, and the prompts that cite it.
+
+## Connect your CMS
+
+Connect your site on the **Integrations** page so the Agentic Writer can publish articles live, as drafts or on a schedule. Arrowsterr works with WordPress, Webflow, Framer, Shopify, HubSpot, Ghost and Wix, or a webhook to your own code. Only admins can connect a site. Publishing works on every plan, including the one article Free lets you try. See [Publishing](/content/publishing/) for every platform's fields.
+
+<Tabs>
+  <TabItem label="WordPress">
+
+Type your site address and click **Connect with WordPress**. In the WordPress window, sign in if asked, then click **Yes, I approve of this connection**. You can remove access any time under **Users → Profile** in WordPress.
+
+Then install the **Arrowsterr Connector** plugin: in WordPress, open **Plugins → Add New → Upload Plugin**, pick the file and click **Activate**. It carries interactive modules, SEO titles, meta descriptions and schema to your posts, and works with Yoast SEO and Rank Math.
+
+  </TabItem>
+  <TabItem label="Webflow">
+
+Click **Sign in with Webflow** and pick your site. Arrowsterr finds your blog collection and its fields on its own.
+
+  </TabItem>
+  <TabItem label="Shopify">
+
+Type your store address, such as `acme.myshopify.com`, then approve Arrowsterr in Shopify. Articles go to your store's blog. You can also use an Admin API token.
+
+  </TabItem>
+  <TabItem label="HubSpot">
+
+Click **Sign in with HubSpot** and pick your account. Articles go to its blog. You can also use a private app token.
+
+  </TabItem>
+  <TabItem label="Ghost">
+
+Enter your Ghost **API URL** and **Admin API key**.
+
+  </TabItem>
+</Tabs>
+:::caution
+If your browser blocks the WordPress window, allow pop-ups for app.arrowsterr.com, or connect with an application password instead.
+:::
+
+## Next steps
+
+<CardGrid>
+  <LinkCard title="The interface" href="/get-started/the-interface/" description="Where everything lives in the app." />
+  <LinkCard title="Read your results" href="/get-started/read-your-results/" description="What each number means." />
+</CardGrid>

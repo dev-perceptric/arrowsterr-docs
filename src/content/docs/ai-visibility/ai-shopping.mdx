@@ -1,0 +1,69 @@
+---
+title: "Track your products in ChatGPT and Google AI Mode"
+description: "Connect Shopify, Google Merchant Center or a CSV to see which of your products ChatGPT and Google AI Mode show in product cards, where and at what price."
+sidebar:
+  label: "AI Shopping"
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+AI Shopping shows which products ChatGPT and Google AI Mode put in their product cards when shoppers ask, where yours appear, and at what price. Connect your catalog, pick the shopping questions to track, and Arrowsterr runs them twice a day.
+
+## Connect your catalog
+
+Open **AI Shopping** and click **Connect a store** (or **Open catalog**). In the **Catalog** panel, add one or more sources:
+
+| Source | How to connect |
+| - | - |
+| Shopify | Click **Connect Shopify** |
+| Google Merchant Center | Click **Connect Merchant Center**, then **Use this account** |
+| CSV | Click **Upload CSV** |
+
+Each source has **Sync now** and **Remove**. The panel also lets you:
+
+* Answer **Is this yours?** with **Yes, ours** or **Not ours** for products Arrowsterr finds
+* List **Your retailers** with **Add a store**, so their listings count too
+* Set a **Price floor** as a percent of your price, to flag sellers below it
+
+To turn product cards on or off for a brand, go to **Settings**, then under **Brand** open **AI Shopping**. It can be **Auto**, **On** or **Off**. Add **Other names** your products go by.
+
+## Pick your shopping prompts
+
+On the **Prompts** tab, click **Suggest prompts** for ideas, or **Add** your own, then **Track** them. These are the questions shoppers ask, and each one runs twice a day on ChatGPT and AI Mode. You can track up to 40.
+
+For any prompt you can:
+
+* Run a **Deep check** on ChatGPT or AI Mode, 20 runs each, for a fuller picture
+* **Pause** or **Resume** it
+* Delete it
+
+## Read the report
+
+The report has five tabs: **Overview**, **Products**, **Prompts**, **Stores** and **Sources**. Pick **Both**, **ChatGPT** or **AI Mode**, and a range of 7, 30 or 90 days.
+
+| Overview stat | What it shows |
+| - | - |
+| Product share | Your share of the product cards AI shows |
+| Avg card position | Where your products sit among the cards |
+| Products seen | How many of your products appeared |
+| Prompts you're in | How many tracked prompts show your products |
+| Card rate | How often answers show product cards |
+
+The Overview also charts **Product share by week**, the **Brands** that appear, and **Your products in AI answers**.
+
+### Flags to watch
+
+| Flag | What it means |
+| - | - |
+| Your price differs | AI shows a price that is not your price |
+| Under your floor | A seller is below your price floor |
+| Out of stock | AI shows the product as out of stock |
+| Reseller | The card points to a reseller, not you |
+| Not seen | The product has not appeared in any answer yet |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Track brand questions across all 6 AIs." />
+  <LinkCard title="Sources" href="/ai-visibility/sources/" description="See which sites AI reads before it answers." />
+</CardGrid>

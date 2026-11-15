@@ -1,0 +1,61 @@
+---
+title: "Find the sites AI reads before it answers"
+description: "Use the Sources page to see which sites and pages AI cites in your answers, split into your own site, third-party sites and review sites."
+sidebar:
+  label: "Sources"
+---
+
+import { CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+The **Sources** page shows what AI reads when it answers your prompts: the sites and pages it links in its answers. Use it to see where your own pages are cited, and which outside sites shape what AI says about your market.
+
+## Three kinds of site
+
+The bar at the top, **What AI reads when it answers**, splits every citation into three groups. Each group is also a tab, with its count.
+
+| Group | What it covers |
+| - | - |
+| Owned | Your own site |
+| Third-party | News, blogs, forums, reference and competitor sites |
+| Review sites | Sites such as G2, Capterra and Trustpilot |
+
+The **Site map** below draws each site as a box sized by how often it is cited. Click a box to focus on that site, and **Show all sites** to go back.
+
+## By site or by link
+
+Switch between **By site** and **By link**.
+
+<Tabs>
+  <TabItem label="By site">
+
+**Top sites** lists each site with how often it was **Used**, in how many **Answers**, and how many of its **Pages** were cited. Competitor sites carry a **Competitor** tag. Open a row to see its pages.
+
+  </TabItem>
+  <TabItem label="By link">
+
+**Most cited links** lists each page with **Used**, **Answers** and **Prompts**. On the **Owned** tab, an **AI visits** column appears once Google Analytics is connected. Click **Open all** to open the links, up to 300.
+
+  </TabItem>
+</Tabs>
+## Open a link
+
+Click any link to open its panel. A tag says what kind of page it is: **You**, **Competitor**, **UGC**, **Reviews**, **Editorial**, **Reference** or **Corporate**.
+
+| Section | What it shows |
+| - | - |
+| Stats | Visits from AI, times cited, used, prompts, first cited and last cited |
+| Prompts that cite it | Each prompt whose answers link this page. Click one to read the full answers. |
+| By model | Which AIs cite it |
+
+:::tip
+On the **Third-party** and **Review sites** tabs, the sites at the top are the ones AI trusts most for your market. Getting your brand listed or reviewed there is often the fastest way to be named more.
+:::
+
+Use the bar at the top of the page to change the **Time period**, **Topic** or **Model**. To see a site's search performance, click **Analyze SEO performance**, or **Analyze SEO** on a single site.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Connect your site" href="/get-started/connect-your-site/" description="Connect Google Analytics to add visits from AI." />
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="See the sources behind each rival." />
+</CardGrid>

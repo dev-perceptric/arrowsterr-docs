@@ -1,0 +1,63 @@
+---
+title: "Publish articles to WordPress, Webflow, Shopify and more"
+description: "Connect WordPress, Webflow, Framer, Shopify, HubSpot, Ghost, Wix or a webhook, then publish drafts live, as drafts, or on a schedule with SEO fields and schema."
+sidebar:
+  label: "Publishing"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Arrowsterr publishes finished drafts straight to your site. Connect your CMS once on the **Integrations** page, then publish each article live, as a draft, or on a schedule. Only admins can connect a site.
+
+## Connect a site
+
+Open **Integrations** in the sidebar, under **Publish**. Under **Connect where you publish**, click **Connect** next to your platform and fill in its fields.
+
+| Platform | What you need |
+| - | - |
+| WordPress | Site address, username and an application password, or the one-click WordPress approval |
+| Webflow | API token and blog collection ID, or sign in with Webflow |
+| Framer | Project link, API key and blog collection |
+| Shopify | Store address, Admin API token and blog ID, or approve Arrowsterr in Shopify |
+| HubSpot | Private app token and blog ID, or sign in with HubSpot |
+| Ghost | API URL and Admin API key |
+| Wix | API key and site ID |
+| Webhook | Your site's address and a signing secret, to send articles to your own code |
+
+Connected sites show under **Connected**. To stop publishing to one, click **Disconnect**. Articles already published stay on the site.
+
+:::tip
+On WordPress, also install the **Arrowsterr Connector** plugin with **Download the plugin**. It carries interactive modules, SEO titles and structured data to your posts, and works with Yoast SEO and Rank Math.
+:::
+
+## Publish a draft
+
+<Steps>
+
+1. **Open Publish**
+
+   In a draft, click **Publish**, and pick the site under **Publish to**.
+
+1. **Check the fields**
+
+   Review the **Title**, **Meta title** (up to 60 characters, WordPress only), **Meta description** (up to 155), **Featured image URL**, **Category**, **Tags** and **Schema (JSON-LD)**.
+
+1. **Choose how it goes out**
+
+   Pick **Draft**, **Publish now** or **Schedule** with a date and time. A time that has already passed publishes right away.
+
+1. **Publish**
+
+   Click **Save draft**, **Publish** or **Schedule**. Arrowsterr confirms with "Saved as a draft.", "Published live." or "Scheduled."
+
+   After publishing, the draft shows the post's state on your site, such as **Live**, **Scheduled**, **Draft** or **Pending review**. If someone edits the post in WordPress, Arrowsterr shows **Edited in WordPress**.
+
+</Steps>
+
+## Update a published post
+
+Edit the draft in Arrowsterr, then click **Sync to CMS** to send the changes to the same post. You can also **Publish as new post** to create a separate one.
+
+## Plans
+
+Publishing works on every plan, including the one article Free lets you try. See [Agentic Writer](/content/agentic-writer/) for article limits.

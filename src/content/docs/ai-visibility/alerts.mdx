@@ -1,0 +1,80 @@
+---
+title: "Get alerts when your AI visibility moves"
+description: "Set up email and Slack alerts for when a brand's AI visibility rises or falls by your alert size, or when a competitor overtakes it. On Pro and up."
+sidebar:
+  label: "Alerts"
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Arrowsterr can tell you when a brand's AI visibility moves by your alert size, or when a competitor overtakes it. It checks after each daily run and sends the alert to Slack, email, or both. Visibility alerts are on Pro and up.
+
+## What triggers an alert
+
+| Alert | Example |
+| - | - |
+| Visibility moved by your alert size | "AI visibility fell 6 points, to 28%" |
+| A competitor overtook you | "Revora overtook you" |
+
+The default alert size is 5 points. Each brand gets at most one alert email a day.
+
+## Email alerts
+
+<Steps>
+
+1. **Open your notifications**
+
+   Go to **Settings**, then under **Account** open **Notifications**.
+
+1. **Turn on Visibility alerts**
+
+   Switch **Visibility alerts** on. Each person picks their own email settings.
+
+   The same page has two more emails you can turn on or off: **Weekly summary**, and **Content Plan and drafts**. Every email has an unsubscribe link.
+
+</Steps>
+
+## Slack alerts for the workspace
+
+An admin connects Slack once for the whole workspace.
+
+<Steps>
+
+1. **Create a Slack webhook**
+
+   In Slack, go to **Apps → Incoming Webhooks → Add to Slack**, pick a channel, and copy the webhook address.
+
+1. **Add it to Arrowsterr**
+
+   Go to **Settings**, then under **Workspace** open **Slack, API and MCP**. Paste the webhook and click **Connect and send a test**.
+
+1. **Set the default alert size**
+
+   Pick a **Default alert size** of 3, 5, 10 or 15 points and click **Save**.
+
+</Steps>
+
+## Slack alerts for one brand
+
+To send a brand's alerts to its own channel, or give it its own alert size, go to **Settings**, then under **Brand** open **Slack and alerts**.
+
+* **Slack channel** shows **Own channel**, **Workspace channel** or **Not connected**.
+* **Alert size** uses the workspace default unless you pick another size for this brand.
+
+:::note
+Agencies can send each client's alerts to that client's own Slack channel this way.
+:::
+
+## Send alerts to your own tools
+
+The `visibility.alert` webhook event fires on the same triggers, so you can send alerts to Zapier or your own code. See [API and webhooks](/developers/api/).
+
+## Plans
+
+| Plan | Visibility alerts |
+| - | - |
+| Free | Not included |
+| Starter | Not included |
+| Pro | Included |
+| Agency | Included |
+| Enterprise | Included |
