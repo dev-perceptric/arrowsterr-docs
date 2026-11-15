@@ -1,0 +1,159 @@
+---
+title: "Publish articles to your own site with a webhook"
+description: "Send each Arrowsterr article to your own code as JSON. See the payload, the X-Arrowsterr-Signature check, the id and url reply, and fixes for webhook errors."
+sidebar:
+  label: "Webhook"
+  order: 9
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to publish Arrowsterr articles to a site that has no built-in integration. Arrowsterr sends each article to an address on your site as JSON, and your code saves it. It covers the connect steps, the exact payload, how to check the signature, how to disconnect, and what each error means. The webhook works on every plan. Only admins can connect or disconnect it.
+
+:::note
+This page is about publishing articles. To get events like daily results and visibility alerts in your own tools, see [API and webhooks](/developers/api/).
+:::
+
+## Connect your webhook
+
+<Steps>
+
+1. **Open Integrations**
+
+   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+
+1. **Pick Webhook**
+
+   Under **Connect where you publish**, find **Webhook** and click **Connect**.
+
+1. **Paste your address**
+
+   Paste the address your site takes articles at into **Your site's address**. It must start with `https`.
+
+1. **Add a secret (optional)**
+
+   Add a **Signing secret** if your site checks the `X-Arrowsterr-Signature` header.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr sends a test article to your address. Your site must answer with a 2xx status. You then see "The site answered the test".
+
+</Steps>
+
+### Fields
+
+| Field | Example | Required |
+| - | - | - |
+| **Your site's address** | `https://yoursite.com/api/articles` | Yes. An https address on the public internet |
+| **Signing secret** | | No |
+
+## What Arrowsterr sends
+
+Each publish is one `POST` to your address with `Content-Type: application/json`. Your site has 20 seconds to answer. Arrowsterr does not follow redirects.
+
+```json title="Request body"
+{
+  "event": "publish",
+  "id": null,
+  "status": "published",
+  "title": "Best CRM for startups",
+  "slug": "best-crm-for-startups",
+  "description": "How to pick a CRM when your team is small.",
+  "image": "https://example.com/cover.png",
+  "html": "<h2>...</h2><p>...</p>",
+  "schema": "{\"@context\":\"https://schema.org\", ...}",
+  "sent_at": "2026-11-15T10:00:00.000Z"
+}
+```
+
+| Field | What it holds |
+| - | - |
+| `event` | `publish` for a new article, `update` when Arrowsterr has an id for it, `test` for the connect test |
+| `id` | The id your site sent back last time, or `null` |
+| `status` | `published` or `draft` |
+| `title` | The **Title** field |
+| `slug` | The **Slug** field |
+| `description` | The **Meta description** field |
+| `image` | The **Featured image URL**, or `null` |
+| `html` | The article body as HTML. Interactive modules come as self-contained frames |
+| `schema` | The **Schema (JSON-LD)** field as text, or `null` |
+| `sent_at` | When Arrowsterr sent it, in UTC |
+
+## Answer with an id and url
+
+Your site can answer with JSON like this:
+
+```json title="Response body"
+{ "id": "123", "url": "https://yoursite.com/blog/best-crm-for-startups" }
+```
+
+- Arrowsterr saves the `id` and sends it back on every update, so your code can change the same post.
+- If you send a `url` that starts with `http`, the Publish panel shows it as the post's link.
+- If you send no `id`, Arrowsterr keeps the last one, or uses the slug.
+
+## Check the signature
+
+When you add a **Signing secret**, every request has an `X-Arrowsterr-Signature` header. Its value is `sha256=` followed by the hex HMAC-SHA256 of the exact request body, made with your secret.
+
+Check it against the raw body before you parse it. Here is an example in Node.js:
+
+```js title="verify.js"
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function signatureOk(rawBody, header, secret) {
+  const want = "sha256=" + createHmac("sha256", secret).update(rawBody).digest("hex");
+  return header.length === want.length && timingSafeEqual(Buffer.from(header), Buffer.from(want));
+}
+```
+
+## Drafts, publishing and schedules
+
+| You pick | What your site gets |
+| - | - |
+| **Draft** | One request with `status: "draft"` |
+| **Publish now** | One request with `status: "published"` |
+| **Schedule** | A request with `status: "draft"` now, then an `update` with `status: "published"` at the time you picked, with the article as it is then |
+
+To update a post, publish again or click **Sync to CMS** on the draft. Once a post is live, the panel only offers **Live**.
+
+## Disconnect
+
+In **Integrations**, find the webhook under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Arrowsterr stops sending articles. Posts your site already saved stay.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Webhook said no: Use an https address on the public internet." | Use an `https` address. Private network addresses are blocked |
+| "Webhook said no: Not a valid address." | Check the address for typos |
+| "Webhook said no: The address redirected. Use the final address." | Paste the address the redirect goes to |
+| "Webhook said no: That domain doesn't exist." | Check the domain name |
+| "Webhook said no: That address points to a private network." | Use a public address |
+| "Webhook said no: It took too long to answer." | Make your endpoint answer within 20 seconds |
+| "Webhook said no: It couldn't be reached." | Check that your server is up and open to the internet |
+| "Webhook said no: The site answered 401." | Your site turned down the test. Check your signature code and secret |
+| "Could not publish: The site answered 500: ..." | Your code returned an error. The text after the status is the start of your site's reply |
+
+## FAQ
+
+<details>
+<summary>Does Arrowsterr retry a failed publish?</summary>
+
+A failed **Publish now** shows the error in the Publish panel, so you can publish again. A scheduled publish that fails is tried again by Arrowsterr's job queue.
+
+</details>
+
+<details>
+<summary>How do I tell a test from a real article?</summary>
+
+The test has `"event": "test"`, the title `Test` and the slug `test`. Answer it with a 2xx status and skip saving it.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="API and webhooks" description="Event webhooks for alerts and results." href="/developers/api/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+</CardGrid>

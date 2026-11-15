@@ -1,0 +1,71 @@
+---
+title: "Send a monthly AI visibility report to a client"
+description: "Email a monthly AI visibility report on a schedule in your Brand Kit design, and share a link with a password and an expiry date on Pro and up."
+sidebar:
+  label: "Monthly client report"
+  order: 5
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+A report that lands in the client's inbox on the same day each month saves you a task and keeps them in the loop. This recipe sets up the monthly email, then adds a share link the client can open any time.
+
+**Goal:** a monthly PDF in the client's inbox, plus a protected share link.
+
+**Plan:** scheduled reports start on Starter, with 2 schedules. Pro has 10 schedules and adds a password and expiry date on links. Agency has unlimited schedules and white-label reports in your Brand Kit design.
+
+<Steps>
+
+1. **Check the Brand Kit**
+
+   On Agency, go to **Settings**, then under **Brand** open **Brand Kit**, and make sure the client's colors, fonts and logo look right. Click **Learn the brand** if the kit is empty. On other plans, reports use the **Arrowsterr** design.
+
+1. **Create the schedule**
+
+   Open **Reports**, then the **Schedules** tab, and create a schedule. Fill in:
+
+   | Field | What to pick |
+   | - | - |
+   | **Name** | Such as "Monthly report" |
+   | **Brand** | The client |
+   | **Pages** | Any of **AI Visibility by Prompt**, **Competitive Analysis in AI Answers** and **Sources AI Cites** |
+   | **Dates** | **Last 30 days**, so each report covers the month |
+   | **Design** | **Brand Kit** on Agency, or **Arrowsterr** |
+   | **Repeats** | **Monthly** |
+   | **Day** | A day from 1 to 28 |
+   | **Time** and **Time zone** | When the email goes out, in the client's time zone |
+   | **Email addresses** | One per line, up to 25 |
+   | **Subject** | The email subject |
+
+   Click **Save**. The schedule shows **Active** and its first send date.
+
+1. **Share a link**
+
+   Open **Prompts** or **Competitors** for the client. Click **Share**, then **Copy link**. Anyone with the link can open the report. It shows the page as it was when you shared it, so share a new link when you want newer numbers.
+
+1. **Protect the link**
+
+   On Pro and up, open the link's **Link settings** on the **Links** tab. Turn on **Protect this link**, set a **Password** of 6 to 100 characters, and pick an **Expires** date. Click **Save**. Send the password to the client apart from the link.
+
+1. **Check it was seen**
+
+   The **Links** tab shows each link's views, when it was last viewed, and whether it is **Open**, **Expired** or **Revoked**. After each send, the schedule's history shows what went out, and the PDFs land on the **Downloads** tab.
+
+</Steps>
+
+:::note
+A monthly schedule offers days 1 to 28, so it runs every month, February too. If you delete a schedule, no more emails go out from it. PDFs it already made stay in **Downloads**.
+:::
+
+## What good looks like
+
+* The first email arrives on the day you picked, with the client's brand on it on Agency.
+* The client opens the share link between reports, and its view count grows.
+* Old links you no longer need are revoked. A revoked link stops opening for everyone at once.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Reports" href="/reports/reports/" description="Downloads, schedules, links and limits by plan." />
+  <LinkCard title="Agency client onboarding" href="/recipes/agency-client-onboarding/" description="Set up a client from scratch." />
+</CardGrid>

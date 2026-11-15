@@ -7,13 +7,29 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-The **Competitors** page shows every brand AI names in your answers, ranked by visibility. You do not set up competitors: Arrowsterr finds them from the answers themselves, so the list always matches what buyers actually see.
+The **Competitors** page shows every brand AI names in your answers, ranked by visibility. You do not set up competitors. Arrowsterr finds them in the answers themselves, so the list matches what buyers see.
+
+Open it from the sidebar, under **Visibility**, then **Competitors**. The **Time period**, **Topic** and **Model** filters at the top change every number on the page. If there are no answers yet, the page shows **No results yet** until the next daily check.
 
 ## The brand list
 
-The **Competitive analysis** card lists each brand with its **Visibility** and **Position**. A crown marks the leader. Use **Search brands** to find one, and **View all** to open the full list. Tick or untick a brand to add it to the chart or take it off.
+The **Competitive analysis** card lists each brand on the left and plots them on a chart on the right.
 
-The full list shows as many brands as your plan allows. A line such as "5 more on a bigger plan" tells you how many more you would see.
+| Column | What it shows |
+| - | - |
+| Checkbox | Tick to show the brand on the chart. Untick to take it off. The box in the header ticks every listed brand. |
+| **#** | The brand's place in the list |
+| **Brand** | The brand's name and logo. A crown marks the best brand. Your brand is highlighted. |
+| **Visibility** | The share of AI answers that name the brand, with its change since the period before |
+| **Position** | The brand's average spot in the list of brands an answer names. #1 is the first brand named. |
+
+Click a column header to sort by it. Type in **Search brands** to find one. The card shows 9 rows. When there are more, click **View all N** to open the full list in a side panel.
+
+The chart shows you and the top 9 other brands at first. Tick more brands to add them.
+
+### Competitors per plan
+
+The full list shows as many competitors as your plan tracks per brand. A line such as "5 more on a bigger plan" tells you how many more you would see.
 
 | Plan | Competitors per brand |
 | - | - |
@@ -25,20 +41,25 @@ The full list shows as many brands as your plan allows. A line such as "5 more o
 
 ## The quadrant
 
-The chart places each brand by **Visibility** (up) and **Ranking** (right) and splits them into four groups:
+The chart places each brand by **Visibility** (up) and **Ranking** (right). The middle lines mark 50% visibility and the middle spot in the list.
 
-| Group | What it means |
-| - | - |
-| Leaders | Named often and high in the list |
-| Challengers | Named often, lower in the list |
-| Rising Stars | Named less often, lower in the list |
-| Niche Kings | Named less often, but high in the list |
+| Group | Where it sits | What it means |
+| - | - | - |
+| **Leaders** | Top right | Named often and high in the list |
+| **Challengers** | Top left | Named often, lower in the list |
+| **Niche Kings** | Bottom right | Named less often, high in the list |
+| **Rising Stars** | Bottom left | Named less often, lower in the list |
 
-Pick a topic from the **Topic** menu to see the top 10 brands AI names for it, and which one AI talks about most favorably. Click a logo to open that brand.
+A pointing hand marks your brand. Hover a logo to see its visibility, average position and sentiment. Click a logo to open that brand's panel.
+
+When you track more than one topic, a **Topic** menu sits above the chart. Pick a topic to see the top 10 brands AI names for it. The line under the menu also names the brand AI talks about most favorably in that topic, with its sentiment.
 
 ## Topic Leaders
 
-**Topic Leaders** shows you and five competitors across your topics, with a **Leader** badge on the brand that wins each one. Click a topic to open it on the Prompts page.
+**Topic Leaders** shows your visibility and the top 5 competitors' visibility in each topic. A **Leader** badge marks the brand that wins each topic.
+
+* Click a topic to open it on the Prompts page.
+* Click a competitor's name in the header to put it in the battle card.
 
 ## Battle card
 
@@ -48,39 +69,107 @@ The **Battle card** compares two brands head to head.
 
 1. **Pick two brands**
 
-   Choose **Brand A** and **Brand B**.
+   Choose **Brand A** and **Brand B**. Brand A starts as you. Brand B starts as the top competitor, or the brand you last opened.
 
 1. **Pick a metric**
 
-   Click **Visibility**, **Sentiment**, **Position** or **Rank by visibility** to chart it over time.
+   Click **Visibility**, **Sentiment**, **Position** or **Rank by visibility** to chart it over time. Each tile shows both brands' values and their change.
 
 1. **Find the gaps**
 
-   **Visibility, side by side** splits the comparison **By model**, **By topic** or **By prompt**. The **Gap** column shows who leads and by how many points, or **Even**.
+   **Visibility, side by side** compares the two brands **By model**, **By topic** or **By prompt**. The **Gap** column shows A's visibility minus B's, in points. It names the brand that leads, such as "Acme +12", or shows **Even**.
 
 </Steps>
 
+**Rank by visibility** is each brand's place among all brands named in the period, such as "3 of 14".
+
 ## Open a competitor
 
-Click any brand to open its panel. It shows where the brand stands (for example "#2 of 12 by visibility") and whether it **Leads you**, **Trails you** or is **Tied with you**.
+Click any brand in the list or on the chart to open its panel. The top shows its website, its place such as "#2 of 12 by visibility", and a tag: **Leads you**, **Trails you** or **Tied with you**.
 
 | Section | What it shows |
 | - | - |
-| Stats | Visibility, average position, sentiment, share of voice and mentions |
-| Prompts they win | Prompts where they are named and you are not, or where they rank above you |
-| By model and By topic | Where the brand is strongest |
-| Top sources | The sites AI cites when it names them, tagged **Their site** or **You** |
-| SEO performance deep-dive | Click **Load SEO stats** for their search traffic data |
+| Stats | **Visibility**, **Avg. position**, **Sentiment**, **Share of voice** and **Mentions** for the brand, with your own number under each |
+| **Prompts they win** | Prompts where they are named and you are not, or where they rank above you |
+| **By model** and **By topic** | Their visibility next to yours on each AI or in each topic. **By model** also shows their average position on each AI. |
+| **Top sources** | The top 10 sites cited in answers that name them, with how many answers and what share. Tagged **Their site** or **You**. |
+| **SEO performance deep-dive** | Their Google numbers, after you click **Load SEO stats** |
 
-Share of voice is the brand's share of all brand mentions in these answers.
+**Share of voice** is the brand's share of all brand mentions in these answers. **Mentions** counts the answers that named the brand, out of all answers.
+
+The **Prompts they win** table has these columns:
+
+| Column | What it shows |
+| - | - |
+| **Prompt** | The prompt and its topic |
+| Their name | How often they were named, and their average spot |
+| Your name | How often you were named, and your average spot |
+| **Won** | How many answers they won, such as "4 of 6" |
+| **Models** | The AIs where they won |
+
+If they win none, the table says "None in this period."
+
+### SEO performance deep-dive
+
+Editors and up can click **Load SEO stats**. It runs a domain lookup on Google for the competitor's website, in your brand's country. A domain lookup uses 10 tasks.
+
+It shows **Est. visits / month**, **Keywords on Google**, **In top 3**, **In top 10** and **New · lost** keywords. Below that, **Top keywords** lists their 10 best keywords with position, volume and visits a month. **Top pages** lists their 10 best pages with visits and keywords.
+
+In the full competitor list, editors also see an **SEO deep-dive** button on each row. It opens the panel at this section and loads it.
 
 :::tip
-Start with **Prompts they win**. Each row is a question where a rival beats you, and the **Top sources** show which sites to get listed on.
+Start with **Prompts they win**. Each row is a question where a rival beats you. Their **Top sources** show which sites to get listed on.
 :::
+
+## Common questions
+
+<details>
+<summary>How does Arrowsterr pick my competitors?</summary>
+
+It reads every AI answer to your prompts and lists each brand the answers name. You never add competitors by hand. The list changes as the answers change.
+
+</details>
+
+<details>
+<summary>Why do I see fewer competitors than AI names?</summary>
+
+Your plan sets how many competitors each brand shows. The full list says how many more you would see on a bigger plan. See [Plans and billing](/workspace/plans-and-billing/).
+
+</details>
+
+<details>
+<summary>Why is there no Topic menu above the quadrant?</summary>
+
+The menu shows only when the brand has more than one topic. Add a topic on the [Prompts](/ai-visibility/prompts/) page to see it.
+
+</details>
+
+<details>
+<summary>Why is Load SEO stats missing?</summary>
+
+Only editors, admins and owners can load it, since it uses tasks. It also needs the competitor's website. A brand that AI names without a site has no SEO section.
+
+</details>
+
+<details>
+<summary>What does the crown mean?</summary>
+
+The crown marks the best brand in the current view. It has the highest visibility, and the best average position breaks a tie.
+
+</details>
+
+<details>
+<summary>Why is a brand missing from the chart?</summary>
+
+The chart shows you and the top 9 other brands at first. Tick a brand in the list to add it. A brand with no position yet cannot be placed on the chart.
+
+</details>
 
 ## Related
 
 <CardGrid>
   <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Read the answers behind each number." />
   <LinkCard title="Sources" href="/ai-visibility/sources/" description="See which sites AI reads before it answers." />
+  <LinkCard title="Research" href="/organic-research/research/" description="Compare keywords with a competitor." />
+  <LinkCard title="Reports" href="/reports/reports/" description="Share or download this page." />
 </CardGrid>

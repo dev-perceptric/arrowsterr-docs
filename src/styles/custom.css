@@ -1,13 +1,66 @@
-/* Arrowsterr brand colors (match arrowsterr.com and the app) */
+/* Arrowsterr Docs theme: brand blue, Inter, calmer chrome to match arrowsterr.com */
 :root {
-  --sl-color-accent-low: #dbe5fb;
+  --sl-color-accent-low: #e7eefc;
   --sl-color-accent: #0943b0;
   --sl-color-accent-high: #062a70;
   --sl-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-content-width: 48rem;
+  --aw-radius: 12px;
+}
+:root[data-theme='light'] {
+  --sl-color-white: #0b1220;
+  --sl-color-gray-1: #1f2937;
+  --sl-color-gray-2: #374151;
+  --sl-color-gray-3: #6b7280;
+  --sl-color-gray-5: #e5e7eb;
+  --sl-color-gray-6: #f3f5f9;
+  --sl-color-gray-7: #f8fafc;
+  --sl-color-bg-nav: #ffffffee;
+  --sl-color-bg-sidebar: #fbfcfe;
+  --sl-color-hairline-light: #eef0f4;
+  --sl-color-hairline: #e6e8ee;
 }
 :root[data-theme='dark'] {
-  --sl-color-accent-low: #0b1f4d;
+  --sl-color-accent-low: #0e2457;
   --sl-color-accent: #7aa2f7;
   --sl-color-accent-high: #dbe5fb;
 }
-.site-title img { height: 1.6rem; width: auto; }
+
+/* Header and logo */
+.site-title img { height: 1.55rem; width: auto; }
+header.header { backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--sl-color-hairline); }
+
+/* Headings */
+.sl-markdown-content h2 { letter-spacing: -0.015em; font-weight: 650; margin-top: 2.4rem; }
+.sl-markdown-content h3 { letter-spacing: -0.01em; font-weight: 600; }
+h1#_top { letter-spacing: -0.025em; font-weight: 700; }
+
+/* Sidebar */
+.sidebar-content summary .group-label, .sidebar-content summary .group-label .large { font-size: 0.74rem !important; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--sl-color-gray-3); }
+.sidebar-content a[aria-current='page'] { font-weight: 600; }
+
+/* Cards */
+.card, .sl-link-card { border-radius: var(--aw-radius) !important; border-color: var(--sl-color-hairline) !important; transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+.card:hover, .sl-link-card:hover { border-color: var(--sl-color-accent) !important; transform: translateY(-1px); box-shadow: 0 6px 20px -12px rgba(9, 67, 176, .35); }
+.card .icon { color: var(--sl-color-accent); background: var(--sl-color-accent-low); border-radius: 8px; padding: .3rem; }
+
+/* Tables */
+.sl-markdown-content table { display: table; width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--sl-color-hairline); border-radius: var(--aw-radius); overflow: hidden; font-size: .92rem; }
+.sl-markdown-content th { background: var(--sl-color-gray-7); font-weight: 600; text-align: left; }
+.sl-markdown-content th, .sl-markdown-content td { border-bottom: 1px solid var(--sl-color-hairline); padding: .6rem .8rem; }
+.sl-markdown-content tr:last-child td { border-bottom: 0; }
+
+/* Code and asides */
+.expressive-code .frame { border-radius: var(--aw-radius); }
+.starlight-aside { border-radius: var(--aw-radius); }
+
+/* Details (FAQ) */
+.sl-markdown-content details { border: 1px solid var(--sl-color-hairline); border-radius: var(--aw-radius); padding: .7rem 1rem; margin: .6rem 0; }
+.sl-markdown-content details summary { cursor: pointer; font-weight: 600; }
+.sl-markdown-content details[open] summary { margin-bottom: .5rem; }
+
+/* Splash hero */
+.hero { padding-block: 3rem 2rem; gap: 3rem; }
+.hero h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: -0.035em; line-height: 1.05; }
+.hero .tagline { font-size: 1.15rem; color: var(--sl-color-gray-2); }
+.hero img { width: 100%; height: auto; max-height: none; object-fit: contain; border-radius: 16px; border: 1px solid var(--sl-color-hairline); box-shadow: 0 30px 60px -30px rgba(9, 30, 80, .35); }

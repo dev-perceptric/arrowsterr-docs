@@ -5,56 +5,126 @@ sidebar:
   label: "Agentic Writer"
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-The Agentic Writer turns a keyword from your Content Plan into an outline, then a full draft in your brand voice. It checks each claim against its sources and can add interactive modules. Your drafts live on the **Drafts** page.
+The Agentic Writer turns a keyword from your Content Plan into an outline, then a full draft in your brand voice. It checks each claim against its sources and can add interactive modules. Your drafts live on the **Drafts** page, in the sidebar under **Publish**.
+
+Editors, admins and owners can write, edit and publish. Viewers can read drafts.
 
 ## From keyword to draft
 
 <Steps>
 
-1. **Write the outline**
+1. **Start the outline**
 
-   On **Opportunities**, **Calendar** or **Drafts**, click **Write outline** next to a keyword. The writer researches the topic and plans every section.
+   On **Opportunities**, **Calendar** or a keyword's deep dive, click **Write draft** in the **Write** column. The writer researches the topic and plans every section. The button shows **Researching**, then **Outlining**.
 
 1. **Review the outline**
 
-   Click **Review outline**. Check the point of view, the reader, the H1, the slug and the meta. Each section card lists its job, its points, its facts and the detail it needs. Edit anything that is off.
+   When the outline is ready, the button reads **Review outline**. Click it to open the outline in Drafts. You get an email when it is ready, unless you turned that email off.
 
 1. **Write the draft**
 
-   Click **Write draft**. You can follow along: **Writing sections**, **Checking claims against the sources**, **Building interactive modules**, then **Saving the draft**.
+   Click **Write** at the top of the outline. You can follow along: **Writing sections**, **Checking claims against the sources**, **Building interactive modules**, then **Saving the draft**.
 
 1. **Edit and publish**
 
-   Open the draft to edit it, then publish it to your site. See [Publish to your CMS](/content/publishing/).
-
-   To write several at once, tick keywords on the **Drafts** page or in your plan and click **Write drafts**.
+   When the draft is done, the button reads **Publish content**. Open the draft to edit it, then publish it to your site. See [Publish to your CMS](/content/publishing/).
 
 </Steps>
 
-:::note
-The writer needs the brand's website and its tone of voice. If something is missing, it lists what to fill in under **Settings** first, with a link to the brand settings.
+To write several at once, tick keywords in your plan and click **Write drafts**. Bulk writing skips the outline review.
+
+:::tip
+An admin can skip the outline review for every draft. Go to **Settings**, then under **Workspace** open **AI**, and tick **Write without review** under **Drafts**. The draft then starts as soon as its outline is written.
 :::
+
+## Review the outline
+
+The outline screen shows the plan for the article. Editors can change it before the draft starts.
+
+| Part | What it shows |
+| - | - |
+| **Job**, **Point of view**, **Reader**, **Leading word**, **Shape** | What the article must do, who it speaks to, and the shape the writer picked, with why |
+| **H1** | The page title. Click to edit. |
+| **Slug** | The page address. Click to edit. |
+| **Meta** | The meta description. Click to edit. |
+| Sections | Each section's heading, which you can edit, with chips for its planned images and modules. Remove a chip to drop it. |
+
+Click the card button on a section to see its **Job**, **Points**, **Facts** and **Detail needed**. You can remove a fact. Facts link to their sources.
 
 ## The Drafts page
 
-The **Show** filter switches between **All**, **In progress**, **Drafts** and **Published**. Each row shows the keyword, its status, meta title, meta description and slug, and its headings. While the writer works, a row is tagged **Researching**, **Outlining**, **Writing**, **Checking**, **Building modules** or **Saving**.
+The **Show** filter switches between **All**, **In progress**, **Drafts** and **Published**. Each row is one keyword.
+
+| Column | What it shows |
+| - | - |
+| Keyword | The keyword, with **Full view**, **Generate** and **Sync** links |
+| **Write** | The same Write button as in your plan |
+| **Status** | The piece's status: **Idea**, **Planned**, **Writing**, **In review** or **Published**. Click to change it. A **Failed** tag shows when the writer stopped. Hover it for the reason. |
+| **Meta title**, **Meta description**, **Slug** | The draft's SEO fields. Click to edit. |
+| **H1**, **Section 1**, **H2**, **Section 2** and on | Each heading and the start of its section, with tags such as **Image**, **Table**, **List**, **Interactive** and **Quote**, and its word count |
+
+While the writer works, a row carries a tag such as **Researching**, **Outlining**, **Writing**, **Checking**, **Building modules** or **Saving**.
+
+* Click a heading or section to open it in a side panel. You can edit it there, move to the previous or next section, and see its outline points, images and sources.
+* An empty section shows **Write**. Click it to open the section in the side panel. Type it yourself, or click **Generate** in the panel.
+* Click the plus at the end of the header row to add a heading and section.
+
+If the page shows **Add this brand's website**, add the site first. Drafts need it to write in the brand's voice. If there are no drafts yet, the page shows **Write drafts that get cited** with **Open the Editorial Calendar**.
+
+## Generate content
+
+**Generate** on a row opens **Generate content**. Use it to write or rewrite sections with your own points.
+
+<Steps>
+
+1. **Pick the sections**
+
+   Tick each section to write. A **Replaces text** tag means the section already has text.
+
+1. **Add your points**
+
+   Type points for each section, one per line. For any section after the intro, you can pick a module, or **No module**.
+
+1. **Add a note**
+
+   Type an optional **Note**, such as "Short paragraphs, name real prices".
+
+1. **Generate**
+
+   Click **Generate N sections**. Each section shows **Waiting**, **Writing**, **Done** or **Failed**.
+
+</Steps>
+
+Generate content needs the brand's settings first. If something is missing, it says "Fill these in under Settings first:" with **Brand Voice**, **Brand Guidelines** or **Brand Kit** marked **Missing**. Click **Open brand settings** to fill them in. See [Brand voice](/content/brand-voice/).
+
+Each section uses 15 tasks, plus 25 more when you add a module.
 
 ## Edit a draft
 
-The editor saves as you type and shows the word count.
+Click **Full view** on a row, or open a draft from your plan. The editor saves as you type. The top shows the word count and **Saved**, **Saving** or **Not saved**.
 
-* Type **/** to add a heading, text, a list, a quote, a table, a divider or an image, or to have the writer **Write this line** or **Write this section**.
-* **Generate content** rewrites sections with your own points, an optional module, and a note such as "Short paragraphs, name real prices".
-* **Regenerate** writes a fresh draft, with an optional note such as "Shorter intro". If you edited the draft by hand, Arrowsterr asks before it replaces your edits. Regenerating does not count against your article limit.
-* **Export** as HTML, Markdown or a Google Doc (.doc), or switch the view to HTML, Markdown or plain text and **Copy**.
+* Type **/** to add **Heading 1**, **Heading 2**, **Heading 3**, **Text**, **Bullet list**, **Numbered list**, **Quote**, **Table** (3 by 3, with a header row), **Divider** or **Image**.
+* Switch the view between **Edit**, **HTML**, **Markdown** and **Text**. In any view but Edit, click **Copy** to copy it.
+* Click **Export** to download it as **HTML**, **Markdown** or **Google Doc (.doc)**.
+* Click **Sync to CMS** to send your edits to the same post on your site. Click **Publish** to open the publish panel.
 
-### Interactive modules
+### Regenerate
 
-The writer can add these to a section: data table, step flow, layered pyramid, calculator, picker, comparison with filters, checklist, quiz, tabbed explainer, before and after, stat cards, interactive funnel, 2 by 2 matrix and self-assessment.
+**Regenerate** writes a fresh draft from the same outline. Add an optional **Note** of up to 300 characters, such as "Shorter intro". If you edited the draft by hand, Arrowsterr asks **Replace your edits?** first. Regenerating never counts against your article limit.
+
+If a draft failed, its page shows the reason and a **Regenerate** button.
+
+## Interactive modules
+
+The writer can add these to a section: **Data table**, **Step flow**, **Layered pyramid**, **Calculator**, **Picker**, **Comparison with filters**, **Checklist**, **Quiz**, **Tabbed explainer**, **Before and after**, **Stat cards**, **Interactive funnel**, **2 by 2 matrix** and **Self-assessment**.
+
+In the section side panel, you can also add your own **HTML block**, such as an embed or a chart.
 
 ## Articles per plan
+
+A topic's first draft counts as one article. Regenerating, editing and publishing do not.
 
 | Plan | Articles |
 | - | - |
@@ -62,15 +132,68 @@ The writer can add these to a section: data table, step flow, layered pyramid, c
 | Starter | 3 a month |
 | Pro | 20 a month |
 | Agency | 60 a month |
-| Enterprise | 150+ a month |
+| Enterprise | 150 a month |
 
-The limit counts for the whole workspace and resets each billing month. When you reach it, move up a plan, or ask us for a 10-article pack.
+The limit counts for the whole workspace and resets each billing month.
 
-## Tasks the writer uses
-
-| Job | Tasks |
+| Message | What to do |
 | - | - |
-| A content brief | 100 |
-| A writer agent job: a section, a table or links | 15 |
-| A job that searches the web for stats | 30 |
-| An interactive element | 25 |
+| "Free includes 1 article to try. Get 3 a month on Starter." | Move up to Starter. |
+| "This workspace used this month's N articles. Move up a plan for more, or ask us for a 10-article pack." | Wait for the reset, move up a plan, or ask for a pack. |
+| "This piece already has an outline. Write the draft instead." | Open the outline and click **Write**. |
+| "This outline is still being written." | Wait for the outline to finish. |
+
+When the month is full, the outline stays saved. The Write button offers **Try again**, with the reason.
+
+## Common questions
+
+<details>
+<summary>Why does the button say Write draft when there is no outline yet?</summary>
+
+**Write draft** starts the whole job. The writer researches and outlines first. Then it stops at **Review outline** so you can check the plan before the draft is written.
+
+</details>
+
+<details>
+<summary>Can I skip the outline review?</summary>
+
+Yes. Tick keywords and click **Write drafts** to skip it for those pieces. An admin can also turn on **Write without review** under **Settings**, **Workspace**, **AI** for every draft.
+
+</details>
+
+<details>
+<summary>Does Regenerate use up an article?</summary>
+
+No. Only a topic's first draft counts. Regenerate as often as you like.
+
+</details>
+
+<details>
+<summary>Why does Generate content say something is missing?</summary>
+
+It writes in your brand's voice and look, so it needs Brand Voice, Brand Guidelines and the Brand Kit. Fill in the ones marked **Missing** under **Settings**, then **Brand**.
+
+</details>
+
+<details>
+<summary>Will Regenerate wipe my edits?</summary>
+
+Only if you agree. When the draft was edited by hand, Arrowsterr asks **Replace your edits?** before it writes over them.
+
+</details>
+
+<details>
+<summary>Can I write a draft without the Content Plan?</summary>
+
+Drafts start from keywords in your Content Plan. Add a keyword from Research or paste it into the plan, then click **Write draft**.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Pick and schedule the keywords to write." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="Send drafts to your site." />
+  <LinkCard title="Brand voice" href="/content/brand-voice/" description="Set how the writer sounds." />
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Get more articles a month." />
+</CardGrid>

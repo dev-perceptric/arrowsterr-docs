@@ -1,0 +1,103 @@
+---
+title: "Arrowsterr API reference"
+description: "Base URL, authentication, error format, status codes and versioning for the Arrowsterr REST API, plus links to every endpoint, webhook event and MCP tool."
+sidebar:
+  label: "Overview"
+  order: 1
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+The Arrowsterr REST API gives your own tools access to your brands, AI visibility, prompts, Topic Bank and Content Plan. It also lets you subscribe to webhooks. Every endpoint returns JSON. The API is on Pro and up.
+
+## Base URL
+
+```text
+https://app.arrowsterr.com/api/v1
+```
+
+All paths in this reference are relative to the base URL. For example, `GET /brands` means `GET https://app.arrowsterr.com/api/v1/brands`.
+
+## Authentication
+
+Send your API key in the `X-API-Key` header, or as `Authorization: Bearer <key>`. Keys start with `aw_live_`. You create them in **Settings > Workspace > Slack, API and MCP**.
+
+```bash
+curl https://app.arrowsterr.com/api/v1/me \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+Each key belongs to one workspace. Every request reads and writes that workspace only. See [Authentication](/api-reference/authentication/) for details.
+
+## Endpoints
+
+| Method | Path | Returns |
+| - | - | - |
+| GET | [`/me`](/api-reference/me/) | The workspace the key belongs to |
+| GET | [`/brands`](/api-reference/brands/) | The workspace's brands |
+| GET | [`/visibility`](/api-reference/visibility/) | AI visibility by day for a brand, with its top competitors |
+| GET | [`/prompts`](/api-reference/prompts/) | A brand's tracked prompts and topics |
+| GET | [`/topic-bank`](/api-reference/topic-bank/) | A brand's Topic Bank keywords |
+| GET | [`/calendar`](/api-reference/calendar/) | A brand's Content Plan pieces |
+| GET | [`/webhooks`](/api-reference/webhook-subscriptions/) | Your webhook subscriptions and the list of events |
+| POST | [`/webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) | Subscribe a URL to an event |
+| DELETE | [`/webhooks/{id}`](/api-reference/webhook-subscriptions/#delete-webhooksid) | Stop a subscription |
+| GET | [`/samples/{event}`](/api-reference/samples/) | A sample payload for an event |
+
+## Errors
+
+When a request fails, the response has an HTTP error status and a JSON body with one `error` field. The message is plain text you can show to a person.
+
+```json
+{
+  "error": "Brand not found. Get its id from /api/v1/brands."
+}
+```
+
+## Status codes
+
+| Status | Meaning |
+| - | - |
+| 200 | The request worked. |
+| 201 | The webhook subscription was created. |
+| 400 | The request body is not valid. The message says what to fix. |
+| 401 | The API key is missing, does not start with `aw_live_`, was revoked or does not exist. |
+| 402 | The workspace is read-only. |
+| 403 | The workspace's plan does not include the API. |
+| 404 | The brand, its Topic Bank, its Content Plan or the sample event was not found. |
+| 500 | Something failed on the server. The message comes from the database or the server setup. |
+
+These messages come back from every endpoint when the key check fails:
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 500 | `The API is not set up on the server.` |
+
+## Rate limits
+
+The REST API has no per-minute limit. The [MCP server](/api-reference/mcp-tools/) allows 60 tool calls a minute per workspace.
+
+## Pagination
+
+The API does not paginate. Each list endpoint returns every item in one response.
+
+## IDs
+
+Brands, Content Plan pieces and webhook subscriptions have UUIDs. Most endpoints take a `brand_id` query parameter. Get it from [`GET /brands`](/api-reference/brands/).
+
+## Versioning
+
+The version is part of the path: `/api/v1`. This reference covers v1.
+
+## Next steps
+
+<CardGrid>
+  <LinkCard title="Authentication" href="/api-reference/authentication/" description="Create a key and send it with each request." />
+  <LinkCard title="Webhook events" href="/api-reference/webhooks/" description="Every event Arrowsterr sends, with full payloads." />
+  <LinkCard title="MCP tools" href="/api-reference/mcp-tools/" description="Every tool your AI app can call, with its inputs." />
+  <LinkCard title="API and webhooks guide" href="/developers/api/" description="A short guide to the API and Zapier." />
+</CardGrid>

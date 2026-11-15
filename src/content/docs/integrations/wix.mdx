@@ -1,0 +1,114 @@
+---
+title: "Connect Wix and publish posts to your Wix blog"
+description: "Connect a Wix site with an API key and your site ID, learn which fields Arrowsterr sends to Wix Blog, and fix the member and conversion errors you may see."
+sidebar:
+  label: "Wix"
+  order: 8
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to connect a Wix site to a brand, what Arrowsterr sends to each blog post, how to disconnect, and how to fix errors. Publishing to Wix works on every plan. Only admins can connect or disconnect a site.
+
+## Before you start
+
+- Your site needs Wix Blog.
+- Your site needs at least one member. Wix posts need a member as their writer, and Arrowsterr uses the site's first member.
+
+## Connect your site
+
+<Steps>
+
+1. **Open Integrations**
+
+   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+
+1. **Pick Wix**
+
+   Under **Connect where you publish**, find **Wix** and click **Connect**.
+
+1. **Open API Keys in Wix**
+
+   Click **Open Wix**. It opens **API Keys** in your Wix account settings.
+
+1. **Make a key**
+
+   Create a key named `Arrowsterr` with the **Wix Blog** and **Members** permissions. Paste it into **API key**.
+
+1. **Find the site ID**
+
+   Open your site's dashboard. The site ID is the long code after `/dashboard/` in the address. Paste it into **Site ID**.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr checks that the site has a member and that it can convert an article for Wix.
+
+</Steps>
+
+### Fields
+
+| Field | Example | Required |
+| - | - | - |
+| **API key** | `IST.eyJ...` | Yes |
+| **Site ID** | `1a2b3c4d-...` | Yes |
+
+## What Arrowsterr sends to Wix
+
+Wix posts use Wix's own rich content format. Arrowsterr converts the article for Wix before it sends it.
+
+| Publish panel field | Wix post field |
+| - | - |
+| **Title** | Title, up to 200 characters |
+| Article body | Rich content, converted from the article |
+| **Meta description** | Excerpt, up to 500 characters |
+| **Draft** or **Publish now** | Saved as a draft, or published |
+
+:::caution
+Arrowsterr does not send the **Slug**, **Featured image URL** or **Schema (JSON-LD)** fields to Wix. Set them in Wix after you publish.
+:::
+
+When a post goes live, the Publish panel shows its address from Wix.
+
+**Schedule** saves a draft now and publishes it at the time you pick, with the article as it is then.
+
+### Update a post
+
+Publish again, or click **Sync to CMS** on the draft, to update the same post. Once a post is live, the panel only offers **Live**.
+
+## Disconnect
+
+In **Integrations**, find the site under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your site. To fully remove access, delete the API key in your Wix account.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Wix said no: The site needs at least one member to write posts. Add yourself as a member in Wix." | Add yourself as a site member in Wix, then connect again |
+| "Wix said no: Wix didn't convert the article." | Wix could not convert the test text. Try again, then check the API key's permissions |
+| "Wix said no: 401: ..." | Wix turned down the key. Check the **API key**, the **Site ID** and the key's Wix Blog and Members permissions |
+| "Could not publish: Wix didn't save the post." | Publish again |
+| "This post is live. Publish now updates it." | Use **Live** to update a live post |
+
+## FAQ
+
+<details>
+<summary>Who shows as the writer of each post?</summary>
+
+The first member of your Wix site.
+
+</details>
+
+<details>
+<summary>Why is my post missing its featured image?</summary>
+
+Arrowsterr does not send the featured image to Wix. Add it in the Wix editor.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+  <LinkCard title="Webhook" description="Send articles to your own code." href="/integrations/webhook/" />
+</CardGrid>

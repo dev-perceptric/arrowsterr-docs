@@ -1,0 +1,102 @@
+---
+title: "Connect Google Analytics 4 to count visits from AI"
+description: "Connect a GA4 property to a brand in Arrowsterr, see visits from ChatGPT, Perplexity, Gemini, Claude and Copilot on your pages, and fix Google sign-in errors."
+sidebar:
+  label: "Google Analytics"
+  order: 10
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to connect Google Analytics 4 to a brand, who can do it, what you see in Arrowsterr afterward, and how to fix sign-in errors. Each brand connects its own GA4 property.
+
+## Who can connect
+
+Editors and admins can connect Google Analytics. Viewers see "Ask an editor to connect Google Analytics." See [Team and roles](/workspace/team-and-roles/).
+
+## Connect Google Analytics
+
+<Steps>
+
+1. **Open the brand's settings**
+
+   Go to **Settings**. Under **Brand**, open **Google Analytics**. If your workspace has more than one brand, pick it in the **Brand** menu at the top.
+
+1. **Sign in with Google**
+
+   Click **Connect Google Analytics**. The button reads **Opening Google...** while it loads. Sign in with the Google account that can read your GA4 property.
+
+1. **Allow access**
+
+   Google asks you to let Arrowsterr see your email address and read your Google Analytics data. Arrowsterr only asks for read access.
+
+1. **Pick the property**
+
+   Back in Arrowsterr, open the **GA4 property** menu. Each property shows as its name and account, like "acme.com · Acme Inc". Pick the one for this brand's site.
+
+1. **Use it**
+
+   Click **Use this property**. The page now shows the property name, the Google account's email and **Connected**.
+
+</Steps>
+
+## What you see after you connect
+
+Arrowsterr reads your GA4 data and counts a visit as "from AI" when its source is one of these sites:
+
+| AI assistant | Sites counted |
+| - | - |
+| ChatGPT | chatgpt.com, chat.openai.com |
+| Perplexity | perplexity.ai |
+| Gemini | gemini.google.com, bard.google.com |
+| Claude | claude.ai |
+| Copilot | copilot.microsoft.com, copilot.cloud.microsoft |
+| Other AI | chat.deepseek.com, grok.com, meta.ai, you.com, phind.com, poe.com, chat.mistral.ai |
+
+On the [Sources](/ai-visibility/sources/) page, open **By link** and the **Owned** group. A new **AI visits** column shows how many visits from AI each of your own pages got in the period you picked. Click a link to open its panel, which also shows **Visits from AI**.
+
+Arrowsterr keeps the GA4 numbers for 10 minutes before it asks Google again.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Google access was not allowed." | You clicked cancel on Google's screen. Click **Connect Google Analytics** and allow access |
+| "The sign-in link expired. Try again." | Start again from **Connect Google Analytics** |
+| "You need editor access to connect this." | Ask an admin to make you an editor, or ask an editor to connect it |
+| "Google did not return access. Try again." | Sign in again and allow every request on Google's screen |
+| "No GA4 properties on this Google account." | Sign in with a Google account that has access to your GA4 property |
+| "That property is not on this Google account." | Pick a property from the menu again |
+| "Connect Google Analytics first." | The Google sign-in is missing. Click **Connect Google Analytics** |
+| "Reconnect Google Analytics." | Arrowsterr lost the Google sign-in. Connect again |
+
+## FAQ
+
+<details>
+<summary>Does each brand need its own GA4 property?</summary>
+
+Yes. Google Analytics connects per brand. Open **Settings**, then **Google Analytics**, and pick each brand in turn.
+
+</details>
+
+<details>
+<summary>Can Arrowsterr change anything in my Google Analytics?</summary>
+
+No. Arrowsterr asks Google for read-only access to your Analytics data.
+
+</details>
+
+<details>
+<summary>What plan do I need?</summary>
+
+Google Analytics has no plan limit in Arrowsterr. You can connect it on any plan.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Sources" description="The pages AI cites, with your AI visits." href="/ai-visibility/sources/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+  <LinkCard title="Team and roles" description="Who can connect what." href="/workspace/team-and-roles/" />
+</CardGrid>

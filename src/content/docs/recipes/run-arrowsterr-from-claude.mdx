@@ -1,0 +1,88 @@
+---
+title: "Run Arrowsterr from Claude with the MCP server"
+description: "Connect Claude to Arrowsterr through the MCP server, ask about visibility, competitors and your Content Plan in plain words, and use the ready-made prompts."
+sidebar:
+  label: "Run Arrowsterr from Claude"
+  order: 6
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+With the Arrowsterr MCP server, you can ask Claude about your AI visibility the way you would ask a colleague. Claude reads your data, and it can add prompts or Content Plan pieces when you ask. This recipe connects Claude, then walks through the questions that get the most out of it.
+
+**Goal:** answer everyday questions about your numbers from Claude, and hand off small changes.
+
+**Plan:** Starter and up. Each tool call uses 1 task from your plan.
+
+<Steps>
+
+1. **Connect Claude**
+
+   In Claude, open **Settings → Connectors** and click **Add custom connector**. Name it **Arrowsterr** and paste this address:
+
+   ```text
+   https://app.arrowsterr.com/api/mcp
+   ```
+
+   Leave the OAuth fields blank and click **Connect**. Sign in to Arrowsterr, pick a workspace and click **Allow**. Only workspace admins can connect, and Claude sees that one workspace. ChatGPT, Claude Code and Cursor work too. See [MCP server](/developers/mcp/).
+
+1. **Start with a broad question**
+
+   Start a chat and ask: "How did my AI visibility change this week?" Claude calls `get_ai_visibility` for your visibility, sentiment, average position and the change from the period before. If you track more than one brand, name the brand in your question.
+
+1. **Dig into what moved**
+
+   Follow up with questions like these. Each one maps to a tool:
+
+   | Ask | Tool Claude uses |
+   | - | - |
+   | "Which prompts are we not named on?" | `get_prompts` |
+   | "What did ChatGPT say for 'best CRM for startups'?" | `get_prompt_answers` |
+   | "Who passed us this month, and where do they sit on the quadrant?" | `get_competitors` |
+   | "Which sites does AI cite most for us?" | `get_cited_sources` |
+   | "Show our visibility by day against our top competitors." | `get_visibility_trend` |
+   | "What is due on our Content Plan this month?" | `get_content_plan` |
+
+1. **Use a ready-made prompt**
+
+   The server comes with three ready-made prompts. Pick one from your app's prompt list and give it a brand:
+
+   * **Weekly AI visibility report**: a short, client-ready summary of the week, with 3 actions for next week
+   * **Find content gaps**: prompts where competitors are named and you are not, turned into pages to write
+   * **Competitor deep dive**: why one competitor wins in AI answers, and a plan to beat it
+
+1. **Hand off a change**
+
+   Ask Claude to act, such as "Add these three keywords to our Content Plan" or "Track these five prompts under the topic CRM for agencies." Tools that change your workspace are marked as changes, so Claude asks you before it runs them. `add_prompts` adds up to 20 prompts at a time, within your plan's prompt limit. `add_to_content_plan` adds up to 50 pieces at a time and skips keywords already on the plan.
+
+1. **Use it in a bigger task**
+
+   Claude can chain the tools inside a longer job. For example, ask it to draft a client email: it pulls this week's visibility, the competitor that gained most, and the prompts you lost, then writes the email. For keyword ideas, ask it to run `keyword_research` on a seed keyword, such as "crm for agencies". It returns up to 200 keywords with volume, difficulty and intent, so you can pick pages to plan.
+
+</Steps>
+
+## Tasks and limits
+
+| Call | Tasks |
+| - | - |
+| Any tool call | 1 |
+| `keyword_research` | 10, or free when the same search ran in the last 30 days |
+
+The server takes up to 60 tool calls a minute. Long chained tasks can use many calls, so keep an eye on the **Tasks** meter in the sidebar.
+
+:::tip
+To stop an app, go to **Settings**, then **Workspace**, then **Slack, API and MCP**. Connected apps show up under API keys, where you can revoke them. A revoked app stops at once.
+:::
+
+## What good looks like
+
+* You answer "how are we doing?" in one question, without opening the app.
+* Your weekly report starts from the **Weekly AI visibility report** prompt.
+* Claude asks before every change, and the changes show up in the app.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="MCP server" href="/developers/mcp/" description="Every app, every tool and the server address." />
+  <LinkCard title="Weekly visibility review" href="/recipes/weekly-visibility-review/" description="The same review, in the app." />
+</CardGrid>

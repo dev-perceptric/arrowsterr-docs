@@ -1,0 +1,108 @@
+---
+title: "Connect Arrowsterr to ChatGPT with developer mode"
+description: "Turn on developer mode in ChatGPT, create an Arrowsterr connector with OAuth, approve a workspace, then ask about your AI visibility and Content Plan."
+sidebar:
+  label: "ChatGPT"
+  order: 14
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to connect Arrowsterr to ChatGPT as a connector. After you connect, ChatGPT can read your AI visibility, competitors, sources and Content Plan, and add prompts or plan pieces when you ask. The connector uses Arrowsterr's MCP server. It is on Starter and up.
+
+## Before you start
+
+- Your workspace is on Starter, Pro, Agency or Enterprise.
+- You are an admin of that workspace. Only admins can approve an app.
+- You have the server address:
+
+```text
+https://app.arrowsterr.com/api/mcp
+```
+
+You can also copy it in Arrowsterr from **Settings**, then **Slack, API and MCP**, in the **Claude, ChatGPT and Cursor** card.
+
+## Connect ChatGPT
+
+<Steps>
+
+1. **Turn on developer mode**
+
+   In ChatGPT, open **Settings → Apps and Connectors → Advanced** and turn on **Developer mode**.
+
+1. **Create the connector**
+
+   Click **Create**. In **New connector**, name it `Arrowsterr` and paste the server address into **MCP server URL**. Set **Authentication** to **OAuth**, then click **Create**.
+
+1. **Sign in to Arrowsterr**
+
+   ChatGPT sends you to Arrowsterr. Sign in if asked.
+
+1. **Approve the workspace**
+
+   Arrowsterr shows **Connect ChatGPT to Arrowsterr**. Pick a **Workspace** and click **Allow**. Arrowsterr sends you back to ChatGPT.
+
+1. **Use it in a chat**
+
+   Turn the Arrowsterr connector on in a chat and ask, for example: "How did our AI visibility change this week, and who passed us?"
+
+</Steps>
+
+## What ChatGPT can do
+
+The approval screen lists what the app will be able to do:
+
+- Read your AI visibility, competitors, prompts and cited sources
+- Read your Content Plan and Topic Bank, and run keyword research with your plan's tasks
+- Add prompts and Content Plan pieces when you ask it to
+
+The app sees only the workspace you picked. See every tool on [MCP server](/developers/mcp/).
+
+## Tasks and limits
+
+| What | Cost or limit |
+| - | - |
+| Any tool call | 1 task |
+| `keyword_research` | 10 tasks, or free when the same search ran in the last 30 days |
+| Calls per minute | Up to 60 for the workspace |
+
+## Disconnect
+
+In Arrowsterr, open **Settings**, then **Slack, API and MCP**. ChatGPT shows in the **API keys** list with "(connected app)" after its name. An admin can click **Revoke**. It stops at once.
+
+You can also delete the connector in ChatGPT's settings.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "You need to be an admin of a workspace to connect apps. Ask a workspace admin to connect it, or to make you an admin." | Ask an admin to connect, or to make you an admin |
+| "Connecting AI apps is on Starter and up. Upgrade this workspace, or pick another one." | Upgrade on [Plans and billing](/workspace/plans-and-billing/), or pick another workspace |
+| "Nothing to approve" | Start the connection from ChatGPT. It sends you to the approval page |
+| "The code is wrong, used or expired. Connect again." | The one-time code lasts 10 minutes. Start again from ChatGPT |
+| "Rate limit: 60 tool calls a minute. Wait a moment and try again." | Wait a minute, then ask again |
+| "This API key is not valid." | The app was revoked. Connect it again |
+
+## FAQ
+
+<details>
+<summary>Why does ChatGPT ask before adding prompts?</summary>
+
+The tools that change your workspace are marked as changes. Arrowsterr also tells the app to confirm with you before it adds prompts or plan pieces.
+
+</details>
+
+<details>
+<summary>Do I need an API key?</summary>
+
+No. ChatGPT signs in with OAuth. You approve it on Arrowsterr's screen.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="MCP server" description="Every tool, prompt and task cost." href="/developers/mcp/" />
+  <LinkCard title="Claude" description="Add Arrowsterr to Claude." href="/integrations/claude/" />
+  <LinkCard title="Cursor" description="Use Arrowsterr in your editor." href="/integrations/cursor/" />
+</CardGrid>

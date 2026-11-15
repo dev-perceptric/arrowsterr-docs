@@ -1,0 +1,149 @@
+---
+title: "Connect HubSpot and publish to your HubSpot blog"
+description: "Connect HubSpot with a sign-in or a private app token, see which blog post fields Arrowsterr fills, and publish or schedule drafts to your HubSpot blog."
+sidebar:
+  label: "HubSpot"
+  order: 6
+---
+
+import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to connect a HubSpot blog to a brand, what Arrowsterr sends to each post, how to disconnect, and how to fix errors. Publishing to HubSpot works on every plan. Only admins can connect or disconnect a site.
+
+## Before you start
+
+Your HubSpot account needs a blog. If it has none, add one in HubSpot first.
+
+## Connect your blog
+
+When Arrowsterr offers **Sign in with HubSpot**, use it. It finds your blog for you.
+
+<Tabs>
+  <TabItem label="Sign in with HubSpot">
+
+<Steps>
+
+1. **Open Integrations**
+
+   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+
+1. **Pick HubSpot**
+
+   Under **Connect where you publish**, find **HubSpot** and click **Connect**.
+
+1. **Sign in**
+
+   Click **Sign in with HubSpot**. A HubSpot window opens. Sign in and pick your account. The button reads **Waiting for HubSpot...** until you finish.
+
+1. **Check the result**
+
+   Arrowsterr shows **HubSpot connected** with the blog it picked, like "Blog: Company Blog". Click **Done**.
+
+</Steps>
+
+Arrowsterr asks HubSpot for the `content` scope. It picks the blog named like blog, news, articles, journal or insights, or your first blog. The site is named after the blog's address. Its access renews on its own.
+
+  </TabItem>
+  <TabItem label="Private app token">
+
+<Steps>
+
+1. **Open the token form**
+
+   In **Integrations**, click **Connect** on **HubSpot**. If you see **Sign in with HubSpot**, click **Use a private app token** instead.
+
+1. **Open HubSpot**
+
+   Click **Open HubSpot** and sign in.
+
+1. **Make a private app**
+
+   Open **Settings**, then **Integrations**, then **Private apps**, and click **Create a private app**. Name it `Arrowsterr`, tick the content scope and create it.
+
+1. **Copy the token**
+
+   Copy the app's token and paste it into **Private app token**.
+
+1. **Find the blog ID**
+
+   Open your blog's settings. The number in its address is the blog ID. Paste it into **Blog ID**.
+
+1. **Test and connect**
+
+   Click **Test and connect**.
+
+</Steps>
+
+  </TabItem>
+</Tabs>
+
+### Fields for a private app token
+
+| Field | Example | Required |
+| - | - | - |
+| **Private app token** | `pat-...` | Yes |
+| **Blog ID** | `12345678901` | Yes |
+
+## What Arrowsterr sends to HubSpot
+
+| Publish panel field | HubSpot post field |
+| - | - |
+| **Title** | Post name and HTML title |
+| **Slug** | Slug |
+| Article body and **Schema (JSON-LD)** | Post body. The schema goes at the end as a script |
+| **Meta description** | Meta description |
+| **Featured image URL** | Featured image, turned on |
+| Your blog | The blog you connected |
+
+Interactive modules go into the body as self-contained frames.
+
+## Publish
+
+- **Draft** saves the post as a draft in HubSpot.
+- **Publish now** on a new post saves it, then asks HubSpot to publish it one minute later.
+- **Publish now** on a post you sent before updates its draft, then pushes it live.
+- **Schedule** saves a draft now and puts it live at the time you pick, with the article as it is then.
+
+To update a post, publish again or click **Sync to CMS** on the draft. Once a post is live, the panel only offers **Live**.
+
+## Disconnect
+
+In **Integrations**, find the blog under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your blog.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Your browser blocked the HubSpot window. Allow pop-ups for this site, or paste the keys." | Allow pop-ups, or click **Use a private app token** |
+| "HubSpot access was not allowed." | You turned down access in HubSpot. Sign in again and allow it |
+| "This HubSpot account has no blog yet. Add one in HubSpot, then connect again." | Add a blog in HubSpot |
+| "HubSpot said 403: ..." | HubSpot turned down reading the blog settings. Check the account you picked |
+| "HubSpot said no: 401: ..." | The private app token is wrong or missing the content scope |
+| "HubSpot needs you to connect again: ..." | Arrowsterr could not renew its access. Disconnect and sign in again |
+| "The sign-in link expired. Try again." | Start again from **Connect** |
+| "You need admin access to connect a publishing site." | Ask an admin to connect it |
+| "This post is live. Publish now updates it." | Use **Live** to update a live post |
+
+## FAQ
+
+<details>
+<summary>Why did my post go live a minute after I clicked Publish now?</summary>
+
+For a new post, Arrowsterr saves it first, then schedules it in HubSpot for one minute later. Posts you sent before go live right away.
+
+</details>
+
+<details>
+<summary>What if I sign in with HubSpot again?</summary>
+
+If you sign in again for the same blog, Arrowsterr refreshes that site.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+  <LinkCard title="Webhook" description="Send articles to your own code." href="/integrations/webhook/" />
+</CardGrid>

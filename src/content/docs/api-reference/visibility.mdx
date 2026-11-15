@@ -1,0 +1,138 @@
+---
+title: "GET /visibility"
+description: "Get a brand's AI visibility by day from the Arrowsterr API: answers checked, the share that name the brand, which AIs ran, and its top 10 competitors each day."
+sidebar:
+  label: "GET /visibility"
+  order: 5
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Returns a brand's AI visibility for each day in a period, with the competitors AI named most that day. Visibility is the share of AI answers that name the brand.
+
+```http
+GET https://app.arrowsterr.com/api/v1/visibility?brand_id={brand_id}&days=30
+```
+
+## Parameters
+
+| Name | In | Type | Required | Description |
+| - | - | - | - | - |
+| `brand_id` | query | string | Yes | The brand's id, from [`GET /brands`](/api-reference/brands/). |
+| `days` | query | number | No | How many days back to look. Default `30`. Values under 1 become 1 and values over 365 become 365. A missing value, `0` or text uses 30. |
+
+The period starts `days` days before today (UTC) and runs to now.
+
+## Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl "https://app.arrowsterr.com/api/v1/visibility?brand_id=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14&days=7" \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const params = new URLSearchParams({
+  brand_id: '3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14',
+  days: '7',
+});
+const res = await fetch(`https://app.arrowsterr.com/api/v1/visibility?${params}`, {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { brand, days } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/visibility",
+    params={"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14", "days": 7},
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+data = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+## Response
+
+`200 OK`
+
+```json
+{
+  "brand": {
+    "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "name": "Acme",
+    "domain": "acme.com"
+  },
+  "days": [
+    {
+      "day": "2026-11-13",
+      "answers": 120,
+      "visibility": 45.8,
+      "engines": ["ChatGPT", "Gemini", "AI Overview"],
+      "competitors": [
+        { "name": "Northwind", "visibility": 38.3 },
+        { "name": "Globex", "visibility": 26.7 },
+        { "name": "Initech", "visibility": 12.5 }
+      ]
+    },
+    {
+      "day": "2026-11-14",
+      "answers": 200,
+      "visibility": 41,
+      "engines": ["ChatGPT", "Claude", "Gemini", "Perplexity", "AI Overview"],
+      "competitors": [
+        { "name": "Northwind", "visibility": 43.5 },
+        { "name": "Globex", "visibility": 24 },
+        { "name": "Initech", "visibility": 10.5 }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `brand` | object | The brand's `id`, `name` and `domain`. |
+| `days` | array | One entry per day that has data, oldest first. Days with no checks are left out. |
+| `days[].day` | string | The date, as `YYYY-MM-DD`. |
+| `days[].answers` | number | AI answers checked that day, across every AI. |
+| `days[].visibility` | number | The percent of those answers that name the brand, to one decimal. `0` when there were no answers. |
+| `days[].engines` | array of strings | The AIs checked that day, like `ChatGPT`, `Claude`, `Gemini`, `Perplexity` or `AI Overview`. |
+| `days[].competitors` | array | Up to 10 other brands named that day, highest visibility first. |
+| `days[].competitors[].name` | string | The competitor's name as AI wrote it. |
+| `days[].competitors[].visibility` | number | The percent of that day's answers that name it, to one decimal. |
+
+:::note
+Some AIs are checked weekly, so `engines` can change from day to day. A day's `visibility` counts only the AIs checked that day. Keep that in mind when you compare two days.
+:::
+
+## Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `Brand not found. Get its id from /api/v1/brands.` The `brand_id` is missing or does not belong to this workspace. |
+| 500 | `The API is not set up on the server.`, or a database error message |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="GET /brands" href="/api-reference/brands/" description="Get the brand_id." />
+  <LinkCard title="daily.result webhook" href="/api-reference/webhooks/#dailyresult" description="Get each day's result pushed to you." />
+  <LinkCard title="Read your results" href="/get-started/read-your-results/" description="What visibility means in the app." />
+</CardGrid>

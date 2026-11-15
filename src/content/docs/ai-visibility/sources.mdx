@@ -9,53 +9,138 @@ import { CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components
 
 The **Sources** page shows what AI reads when it answers your prompts: the sites and pages it links in its answers. Use it to see where your own pages are cited, and which outside sites shape what AI says about your market.
 
+Open it from the sidebar, under **Visibility**, then **Sources**. The **Time period**, **Topic** and **Model** filters at the top change every number on the page. If there are no answers yet, the page shows **No results yet** until the next daily check.
+
 ## Three kinds of site
 
-The bar at the top, **What AI reads when it answers**, splits every citation into three groups. Each group is also a tab, with its count.
+The bar at the top, **What AI reads when it answers**, splits every link in your AI answers into three groups. Each group is also a tab, with its number of sites.
 
 | Group | What it covers |
 | - | - |
-| Owned | Your own site |
-| Third-party | News, blogs, forums, reference and competitor sites |
-| Review sites | Sites such as G2, Capterra and Trustpilot |
+| **Owned** | Your own site |
+| **Third-party** | News, blogs, forums, reference sites and competitor sites |
+| **Review sites** | Review and rating sites like G2, Capterra and Trustpilot |
 
-The **Site map** below draws each site as a box sized by how often it is cited. Click a box to focus on that site, and **Show all sites** to go back.
+The page opens on **Third-party**. Click a part of the bar or a tab to switch groups.
 
-## By site or by link
+The **Site map** under the tabs draws the top 30 sites in the group as boxes. A bigger box means more answers cite that site. Click a box to focus the list on that site. Click **Show all sites** to go back. If a group has no sites in this period, the page says so, such as "No owned sites cited in this period."
 
-Switch between **By site** and **By link**.
+## Kinds of page
+
+Each site and link gets a type. The type decides which group it falls in.
+
+| Type | What it covers | Group |
+| - | - | - |
+| **You** | Your own domain | Owned |
+| **Competitor** | The website of a brand AI names in your answers | Third-party |
+| **UGC** | Sites people post on, such as Reddit, Quora, YouTube, LinkedIn, Medium and GitHub | Third-party |
+| **Reviews** | Review sites, such as G2, Capterra, Trustpilot, Yelp and Clutch | Review sites |
+| **Reference** | Sites such as Wikipedia and Britannica, and .gov and .edu sites | Third-party |
+| **Editorial** | News sites, magazines, blogs and guides | Third-party |
+| **Corporate** | Any other company site | Third-party |
+
+## By link or by site
+
+Switch the list between **By link** and **By site**. The list shows the top 20. When there are more, click **Open all N** to see the rest in a side panel. **By link** lists up to 300 links.
 
 <Tabs>
-  <TabItem label="By site">
-
-**Top sites** lists each site with how often it was **Used**, in how many **Answers**, and how many of its **Pages** were cited. Competitor sites carry a **Competitor** tag. Open a row to see its pages.
-
-  </TabItem>
   <TabItem label="By link">
 
-**Most cited links** lists each page with **Used**, **Answers** and **Prompts**. On the **Owned** tab, an **AI visits** column appears once Google Analytics is connected. Click **Open all** to open the links, up to 300.
+**Most cited links** lists each page.
+
+| Column | What it shows |
+| - | - |
+| **Link** | The page title and address |
+| **Used** | The share of AI answers that cite this link |
+| **Answers** | How many AI answers cite it |
+| **AI visits** | On the **Owned** tab only: visits to this page from AI, once Arrowsterr has visit data from Google Analytics or its tracking script |
+| **Prompts** | How many of your prompts got an answer that cites it. Hover to see them. |
+
+  </TabItem>
+  <TabItem label="By site">
+
+**Top sites** lists each site. Competitor sites carry a **Competitor** tag.
+
+| Column | What it shows |
+| - | - |
+| **Site** | The site's name and domain |
+| **Used** | The share of AI answers that cite this site at least once |
+| **Answers** | How many AI answers cite it |
+| **Pages** | How many of its pages AI answers cite |
+
+Click a row to open its pages under it. Click **Analyze SEO** on a row to research that site on Google.
 
   </TabItem>
 </Tabs>
+
+Click a column header to sort by it.
+
 ## Open a link
 
-Click any link to open its panel. A tag says what kind of page it is: **You**, **Competitor**, **UGC**, **Reviews**, **Editorial**, **Reference** or **Corporate**.
+Click any link to open its panel. A tag shows its type. The panel covers the current time period.
 
-| Section | What it shows |
+| Stat | What it shows |
 | - | - |
-| Stats | Visits from AI, times cited, used, prompts, first cited and last cited |
-| Prompts that cite it | Each prompt whose answers link this page. Click one to read the full answers. |
-| By model | Which AIs cite it |
+| **Visits from AI** | Visits to the page from AI. Shows on your own pages when visit data is there. |
+| **Times cited** | How many times answers cited it |
+| **Used** | The share of answers that cite it |
+| **Prompts** | How many prompts cite it |
+| **First cited**, **Last cited** | The first and last dates it was cited |
+
+**Prompts that cite it** lists each prompt with **Times**, **Models** and **Last**. Click a prompt to read the latest full answer from each AI that cited the link. **By model** shows how many times each AI cited it.
+
+Click **Analyze SEO performance** in the panel to research that exact page on Google.
+
+## Research a site on Google
+
+The **Analyze SEO performance** button at the top of the page opens Research on the Domains tab for your own site. When the list is focused on one site, it opens that site. **Analyze SEO** on a site row does the same for that site. Each domain lookup uses 10 tasks. See [Research](/organic-research/research/).
 
 :::tip
-On the **Third-party** and **Review sites** tabs, the sites at the top are the ones AI trusts most for your market. Getting your brand listed or reviewed there is often the fastest way to be named more.
+On the **Third-party** and **Review sites** tabs, the sites at the top are the ones AI cites most for your market. Getting your brand listed or reviewed there is often the fastest way to be named more.
 :::
 
-Use the bar at the top of the page to change the **Time period**, **Topic** or **Model**. To see a site's search performance, click **Analyze SEO performance**, or **Analyze SEO** on a single site.
+## Common questions
+
+<details>
+<summary>What counts as a competitor site?</summary>
+
+Any site that belongs to a brand AI names in your answers. Arrowsterr matches the domain to the brands on the Competitors page.
+
+</details>
+
+<details>
+<summary>Why is the AI visits column missing?</summary>
+
+It shows only on the **Owned** tab, in the **By link** view. It also needs visit data from Google Analytics or the Arrowsterr tracking script. See [Connect your site](/get-started/connect-your-site/).
+
+</details>
+
+<details>
+<summary>Why do some links show a site name in place of a page title?</summary>
+
+Some AIs label a link with a generic name, such as "Official website". Arrowsterr then reads the real page title. If the page cannot be read, it shows the brand the answers tie to that domain, or the domain itself.
+
+</details>
+
+<details>
+<summary>What is the difference between Used and Answers?</summary>
+
+**Answers** is a count of AI answers that cite the site or link. **Used** is the same thing as a share of all answers in the period.
+
+</details>
+
+<details>
+<summary>Does Analyze SEO use tasks?</summary>
+
+Yes. It runs a domain lookup in Research, which uses 10 tasks. Opening the Sources page itself never uses tasks.
+
+</details>
 
 ## Related
 
 <CardGrid>
   <LinkCard title="Connect your site" href="/get-started/connect-your-site/" description="Connect Google Analytics to add visits from AI." />
   <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="See the sources behind each rival." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Read the answers that cite each link." />
+  <LinkCard title="Research" href="/organic-research/research/" description="See any site's keywords and pages on Google." />
 </CardGrid>

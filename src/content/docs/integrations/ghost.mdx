@@ -1,0 +1,107 @@
+---
+title: "Connect Ghost and publish posts with SEO fields"
+description: "Connect a Ghost site with a custom integration's Admin API key and API URL, then publish Arrowsterr drafts with meta fields, excerpt, feature image and schema."
+sidebar:
+  label: "Ghost"
+  order: 7
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to connect a Ghost site to a brand, what Arrowsterr sends to each post, how to disconnect, and how to fix errors. Publishing to Ghost works on every plan. Only admins can connect or disconnect a site.
+
+## Connect your site
+
+<Steps>
+
+1. **Open Integrations**
+
+   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+
+1. **Pick Ghost**
+
+   Under **Connect where you publish**, find **Ghost** and click **Connect**.
+
+1. **Open Ghost**
+
+   Type your Ghost address in **API URL**, like `https://example.ghost.io`. Click **Open Ghost**. It opens **Settings → Integrations** in your Ghost admin.
+
+1. **Add a custom integration**
+
+   Click **Add custom integration** and name it `Arrowsterr`.
+
+1. **Copy the keys**
+
+   Copy the **Admin API key** and the **API URL** from Ghost, and paste them into Arrowsterr.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr reads your site and shows its name, like "Site: My Blog".
+
+</Steps>
+
+### Fields
+
+| Field | Example | Required |
+| - | - | - |
+| **API URL** | `https://example.ghost.io` | Yes |
+| **Admin API key** | `64f1...:a1b2...` | Yes. It has an id, a colon, then a secret |
+
+## What Arrowsterr sends to Ghost
+
+| Publish panel field | Ghost post field |
+| - | - |
+| **Title** | Title and meta title |
+| Article body | Post content |
+| **Slug** | Slug |
+| **Meta description** | Meta description, and the custom excerpt (first 300 characters) |
+| **Featured image URL** | Feature image |
+| **Schema (JSON-LD)** | Code injection, in the post footer |
+| **Draft** or **Publish now** | Draft or published |
+
+Interactive modules go into the body as self-contained frames.
+
+When a post goes live, the Publish panel shows its address from Ghost.
+
+**Schedule** saves a draft now and publishes it at the time you pick, with the article as it is then.
+
+### Update a post
+
+Publish again, or click **Sync to CMS** on the draft, to update the same post. Arrowsterr reads the post first so your update lands on its latest version. Once a post is live, the panel only offers **Live**.
+
+## Disconnect
+
+In **Integrations**, find the site under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your site. To fully remove access, delete the custom integration in Ghost.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Ghost said no: The Admin API key looks like id:secret." | Copy the whole **Admin API key**, with the colon in the middle |
+| "Ghost said no: 401: ..." | The key is wrong or was deleted. Copy it again from the custom integration |
+| "This post is live. Publish now updates it." | Use **Live** to update a live post |
+| "Could not publish: ..." | Ghost returned an error. The text after it says why |
+
+## FAQ
+
+<details>
+<summary>What if someone edited the post in Ghost?</summary>
+
+When you publish again or sync, Arrowsterr sends the draft as it is in Arrowsterr. It replaces the post's title, content and the fields in the table above.
+
+</details>
+
+<details>
+<summary>Where does the schema go?</summary>
+
+Into the post's code injection footer, as a JSON-LD script.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+  <LinkCard title="WordPress" description="Publish to WordPress with the Connector plugin." href="/integrations/wordpress/" />
+</CardGrid>

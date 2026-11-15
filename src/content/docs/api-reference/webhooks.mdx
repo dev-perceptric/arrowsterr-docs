@@ -1,0 +1,235 @@
+---
+title: "Webhook events"
+description: "Every webhook event Arrowsterr sends: when it fires, a full example payload and each field, plus delivery timeouts, retries and unsubscribing with a 410."
+sidebar:
+  label: "Webhook events"
+  order: 11
+---
+
+import { CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
+
+Arrowsterr sends a webhook to your URL when something happens in your workspace, like a daily visibility result or a finished content brief. You subscribe with [`POST /webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) or through Zapier. Webhooks are on Pro and up.
+
+## Events
+
+| Event | Fires when |
+| - | - |
+| [`daily.result`](#dailyresult) | A brand's AI answers are checked and its numbers for the day are saved |
+| [`visibility.alert`](#visibilityalert) | A brand's visibility moves by your alert size, or a competitor overtakes it |
+| [`brief.ready`](#briefready) | A content brief is ready |
+| [`post.published`](#postpublished) | A draft is published live to a CMS |
+| [`shopping.alert`](#shoppingalert) | AI Shopping finds a price, stock, reseller or product share problem |
+
+Subscribe to `*` to get every event.
+
+## Delivery
+
+Each delivery is an HTTP `POST` to your URL with a JSON body:
+
+```http
+POST /arrowsterr-hook HTTP/1.1
+Host: example.com
+Content-Type: application/json
+
+{"event":"daily.result","brand":{"id":"3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14","name":"Acme","domain":"acme.com"},"day":"2026-11-14","visibility":41,"previous":45.8,"change":-4.8,"competitors":[{"name":"Northwind","visibility":43.5}]}
+```
+
+- The body always has an `event` field with the event name. The other fields depend on the event.
+- Every subscription that matches the event, or that listens to `*`, gets its own delivery.
+- Arrowsterr waits up to 10 seconds for your response.
+- Arrowsterr sends events only while the workspace's plan includes the API. On a lower plan, nothing is sent.
+
+### Retries
+
+Arrowsterr sends each event once. It does not retry when your server is down, times out or returns an error. Apart from `410`, the status code you return makes no difference.
+
+If you need every event, use [`GET /visibility`](/api-reference/visibility/) or [`GET /calendar`](/api-reference/calendar/) to fill gaps.
+
+### Unsubscribe with 410
+
+Answer a delivery with `410 Gone` and Arrowsterr deletes that subscription. No more events go to it. This is how Zapier unsubscribes. You can also delete a subscription with [`DELETE /webhooks/{id}`](/api-reference/webhook-subscriptions/#delete-webhooksid).
+
+```js
+// Express: stop getting events from Arrowsterr
+app.post('/arrowsterr-hook', (req, res) => {
+  res.status(410).end();
+});
+```
+
+### Verify deliveries
+
+Arrowsterr does not sign deliveries. Requests carry no signature header, so you cannot check that a request came from Arrowsterr.
+
+:::tip
+Use a long, random path in your webhook URL and keep it private. Check that the body has an `event` field you expect before you act on it.
+:::
+
+## daily.result
+
+<Badge text="Daily" variant="note" />
+
+Fires each time a brand's AI answers are checked and its numbers for the day are saved.
+
+```json
+{
+  "event": "daily.result",
+  "brand": {
+    "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "name": "Acme",
+    "domain": "acme.com"
+  },
+  "day": "2026-11-14",
+  "visibility": 41,
+  "previous": 45.8,
+  "change": -4.8,
+  "competitors": [
+    { "name": "Northwind", "visibility": 43.5 },
+    { "name": "Globex", "visibility": 24 },
+    { "name": "Initech", "visibility": 10.5 },
+    { "name": "Umbrella CRM", "visibility": 8 },
+    { "name": "Hooli", "visibility": 6.5 }
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `event` | string | `daily.result` |
+| `brand` | object | The brand's `id`, `name` and `domain`. |
+| `day` | string | The day checked, as `YYYY-MM-DD`. |
+| `visibility` | number | The percent of AI answers that name the brand, to one decimal. |
+| `previous` | number or null | The brand's visibility on the last day with data in the 14 days before. `null` when there is none. |
+| `change` | number or null | `visibility` minus `previous`, in points, to one decimal. `null` when `previous` is `null`. |
+| `competitors` | array | Up to 5 other brands, highest visibility first, each with `name` and `visibility`. |
+
+When there is a previous day, `visibility`, `previous` and `competitors` count only the AIs checked on both days. Claude and Perplexity are checked weekly, so this keeps the two days comparable. When there is no previous day, they count every AI that answered that day.
+
+## visibility.alert
+
+<Badge text="Alert" variant="caution" />
+
+Fires right after `daily.result`, when either of these is true:
+
+- The brand's visibility moved up or down by at least your alert size. The alert size is the brand's own setting, or the workspace's when the brand has none. The default is 5 points. You can pick 3, 5, 10 or 15.
+- A competitor is now above the brand, and it was at or below the brand on the previous day.
+
+It needs a previous day to compare with, so a brand's first check never sends it.
+
+```json
+{
+  "event": "visibility.alert",
+  "brand": {
+    "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "name": "Acme",
+    "domain": "acme.com"
+  },
+  "day": "2026-11-14",
+  "visibility": 34,
+  "previous": 41,
+  "change": -7,
+  "competitors": [
+    { "name": "Northwind", "visibility": 38.5 },
+    { "name": "Globex", "visibility": 24 },
+    { "name": "Initech", "visibility": 10.5 }
+  ],
+  "reasons": [
+    "AI visibility fell 7 points, to 34%",
+    "Northwind overtook you: 38.5% vs your 34%"
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `event` | string | `visibility.alert` |
+| `brand`, `day`, `visibility`, `previous`, `change`, `competitors` | | The same as [`daily.result`](#dailyresult). `previous` and `change` are never `null` here. |
+| `reasons` | array of strings | Why the alert fired. One line for the visibility move, like `AI visibility rose 6 points, to 47%`, and one line for each competitor that overtook the brand. |
+
+## brief.ready
+
+Fires when a content brief for a Content Plan piece is done.
+
+```json
+{
+  "event": "brief.ready",
+  "keyword": "best crm for startups",
+  "item_id": "c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a",
+  "url": "https://app.arrowsterr.com/editorial-calendar"
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `event` | string | `brief.ready` |
+| `keyword` | string | The piece's keyword. |
+| `item_id` | string | The piece's id. It matches `id` in [`GET /calendar`](/api-reference/calendar/). |
+| `url` | string | A link to the Editorial Calendar in the app. |
+
+## post.published
+
+Fires when a draft is published live to a connected CMS. Scheduled posts send it when they go live.
+
+```json
+{
+  "event": "post.published",
+  "title": "Best CRM for startups in 2026",
+  "url": "https://acme.com/blog/best-crm-for-startups",
+  "cms": "wordpress"
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `event` | string | `post.published` |
+| `title` | string | The post's title. |
+| `url` | string | The live URL of the post. |
+| `cms` | string | The CMS: `wordpress`, `webflow`, `framer`, `shopify`, `hubspot`, `ghost`, `wix` or `webhook`. |
+
+## shopping.alert
+
+<Badge text="Alert" variant="caution" />
+
+Fires when AI Shopping finds a problem with a brand's products in ChatGPT or Google AI Mode. Each problem is sent once. A delivery holds up to 8 reasons.
+
+```json
+{
+  "event": "shopping.alert",
+  "brand": {
+    "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "name": "Acme",
+    "domain": "acme.com"
+  },
+  "day": "2026-11-14",
+  "reasons": [
+    "Glide 3 shows $129 from your store on ChatGPT, not your catalog price",
+    "Glide 3 shows $89 from dealhub.com on Google AI Mode, under your price floor",
+    "Glide Mini is out of stock but shows on ChatGPT",
+    "gearoutlet.com sells your products on ChatGPT and isn't on your retailer list",
+    "Product share fell from 42% to 31% this week"
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `event` | string | `shopping.alert` |
+| `brand` | object | The brand's `id`, `name` and `domain`. |
+| `day` | string | The day checked, as `YYYY-MM-DD`. |
+| `reasons` | array of strings | What AI Shopping found. See the table below. |
+
+| Reason | Example |
+| - | - |
+| Your store shows a price that differs from your catalog | `Glide 3 shows $129 from your store on ChatGPT, not your catalog price` |
+| A store shows a price under your price floor | `Glide 3 shows $89 from dealhub.com on Google AI Mode, under your price floor` |
+| An out-of-stock product still shows | `Glide Mini is out of stock but shows on ChatGPT` |
+| A store missing from your retailer list sells your products | `gearoutlet.com sells your products on ChatGPT and isn't on your retailer list` |
+| Your product share dropped this week against last week | `Product share fell from 42% to 31% this week` |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="/webhooks" href="/api-reference/webhook-subscriptions/" description="List, create and delete subscriptions." />
+  <LinkCard title="GET /samples/{event}" href="/api-reference/samples/" description="Fixed samples for testing and Zapier." />
+  <LinkCard title="Alerts" href="/ai-visibility/alerts/" description="Set your alert size and Slack alerts." />
+  <LinkCard title="AI Shopping" href="/ai-visibility/ai-shopping/" description="Price floors, retailers and product share." />
+</CardGrid>

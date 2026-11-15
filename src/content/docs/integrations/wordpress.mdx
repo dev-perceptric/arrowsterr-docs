@@ -1,0 +1,248 @@
+---
+title: "Connect WordPress and publish articles from Arrowsterr"
+description: "Connect a WordPress site with one-click approval or an application password, install the Arrowsterr Connector, and keep each post in sync with its draft."
+sidebar:
+  label: "WordPress"
+  order: 2
+---
+
+import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to connect a WordPress site to a brand, what Arrowsterr sends to each post, how to disconnect, and how to fix the errors you might see. Publishing to WordPress works on every plan. Only admins can connect or disconnect a site.
+
+## How WordPress publishing works
+
+One article and one site make one WordPress post. When you publish again, Arrowsterr updates that same post. Only **Publish as new post** makes another one.
+
+Arrowsterr also reads each post back from WordPress. It shows whether the post is live, scheduled or a draft, and whether someone edited it in WordPress.
+
+## Before you start
+
+- You need a WordPress user that can publish posts: an Author, Editor or Administrator.
+- One-click approval needs WordPress 5.6 or later.
+- Sites without pretty permalinks work too. Arrowsterr finds the REST API on its own.
+
+## Connect your site
+
+<Tabs>
+  <TabItem label="One-click approval">
+
+<Steps>
+
+1. **Open Integrations**
+
+   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+
+1. **Pick WordPress**
+
+   Under **Connect where you publish**, find **WordPress** and click **Connect**.
+
+1. **Type your site address**
+
+   In **Site address**, type your site, like `example.com`.
+
+1. **Approve in WordPress**
+
+   Click **Connect with WordPress**. A WordPress window opens. Sign in if asked, then click **Yes, I approve of this connection**. The button in Arrowsterr reads **Waiting for WordPress...** until you finish.
+
+1. **Install the plugin**
+
+   The next screen says **WordPress connected**. Follow its steps to install the Arrowsterr Connector, then click **Done**. See [Install the Arrowsterr Connector](#install-the-arrowsterr-connector).
+
+</Steps>
+
+You can remove the approval at any time in WordPress under **Users → Profile**.
+
+  </TabItem>
+  <TabItem label="Application password">
+
+<Steps>
+
+1. **Open the WordPress form**
+
+   In **Integrations**, click **Connect** on **WordPress**, then click **Use an application password**.
+
+1. **Open your profile in WordPress**
+
+   Type your **Site address**, then click **Open WordPress**. It opens your profile in WordPress.
+
+1. **Make an application password**
+
+   Scroll to **Application Passwords** at the bottom of your profile. Type `Arrowsterr` as the name and click **Add New Application Password**.
+
+1. **Paste it into Arrowsterr**
+
+   Copy the password WordPress shows. Paste it into **Application password** and type your WordPress **Username**.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr signs in to check the keys, then shows "Signed in as" with the WordPress user's name.
+
+</Steps>
+
+  </TabItem>
+</Tabs>
+
+### Fields
+
+| Field | Example | Notes |
+| - | - | - |
+| **Site address** | `https://example.com` | Your site's home address |
+| **Username** | `admin` | The WordPress user that publishes |
+| **Application password** | `abcd efgh ijkl mnop qrst uvwx` | Kept on the server. Arrowsterr never shows it again |
+
+## Install the Arrowsterr Connector
+
+The **Arrowsterr Connector for WordPress** plugin carries interactive modules, SEO titles, meta descriptions and structured data to your posts. It works with Yoast SEO and Rank Math, or on its own.
+
+<Steps>
+
+1. **Download the plugin**
+
+   Click **Download the plugin**. You get a file named `arrowsterr-connector.zip`.
+
+1. **Upload it to WordPress**
+
+   Click **Open WordPress plugins**. In WordPress, open **Plugins**, then **Add New**, then **Upload Plugin**. Pick the file and click **Activate**.
+
+1. **Check it**
+
+   Back in Arrowsterr, click **Check plugin**. You see one of these:
+
+   | Result | What it means |
+   | - | - |
+   | **Plugin on, version 1.1.0** (or later) | All set |
+   | **Version 1.0.0: update it** | Download the plugin again and upload the new version |
+   | **Not found yet** | The plugin is missing or not active |
+
+</Steps>
+
+You can download the plugin again later from the **Integrations** page. The link shows once a WordPress site is connected.
+
+## What Arrowsterr sends to WordPress
+
+| Publish panel field | Where it goes in WordPress | Notes |
+| - | - | - |
+| **Title** | Post title | |
+| Article body | Post content, as blocks | |
+| **Slug** | Post slug | Lowercase letters, numbers and hyphens |
+| **Meta title** | SEO title | Up to 60 characters. Needs the plugin |
+| **Meta description** | SEO description and the post excerpt | Up to 155 characters. The SEO description needs the plugin |
+| **Featured image URL** | Featured image | Uploaded to your media library |
+| **Category** | Post category | One category, picked from your site's list |
+| **Tags** | Post tags | Comma-separated, up to 20. New tags are made for you |
+| **Schema (JSON-LD)** | Structured data | With the plugin, it goes to the plugin. Without it, it goes at the end of the post as a Custom HTML block |
+| Images in the article | Media library | Up to 30 images, each up to 15 MB |
+| Interactive modules | Shortcode blocks | With plugin 1.1.0 or later they size themselves. Without it they show at a fixed height |
+
+With Yoast SEO or Rank Math, those plugins print the SEO title and description. Without them, the Arrowsterr Connector prints them.
+
+## Publish a post
+
+Open a draft, click **Publish**, and pick your WordPress site under **Publish to**. Then pick **Draft**, **Publish now** or **Schedule**. See [Publishing](/content/publishing/) for every step.
+
+After the first publish, the panel shows the post's state on your site:
+
+| State | Meaning |
+| - | - |
+| **Live** | Published on your site |
+| **Scheduled** | WordPress will publish it at the time shown |
+| **Draft** | Saved as a draft in WordPress |
+| **Pending review** | Waiting for review in WordPress |
+| **Private** | Private in WordPress |
+| **In trash** | Moved to the WordPress trash |
+| **Deleted in WordPress** | The post no longer exists |
+| **Edited in WordPress** | Someone changed the post in WordPress after Arrowsterr sent it |
+
+Click **Sync** to read the post's latest state from WordPress. The panel shows when it last synced.
+
+:::tip
+When you schedule a post, WordPress puts it live at the time. Arrowsterr also checks just after that time and publishes it if WordPress missed it.
+:::
+
+### Update a post
+
+Click **Sync to CMS** on a draft to send your changes to the same post. A draft stays a draft and a live post stays live. The category and tags you picked last time stay too.
+
+If WordPress publishes a scheduled post on its own, Arrowsterr marks the plan piece as published.
+
+## Move a site to another brand
+
+Each brand has its own publishing sites. If your workspace has more than one brand, an admin can use the **Brand** menu on the site's card under **Connected** to move it. Arrowsterr confirms with a message such as "example.com moved to Acme."
+
+## Disconnect
+
+<Steps>
+
+1. **Find the site**
+
+   In **Integrations**, find the site under **Connected**.
+
+1. **Disconnect it**
+
+   Click **Disconnect**, then click **Disconnect** again in the box that opens. Posts already published stay on your site.
+
+1. **Remove the password in WordPress (optional)**
+
+   In WordPress, open **Users → Profile** and revoke the Arrowsterr application password.
+
+</Steps>
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Type your site address, like example.com." | Type your site's address before you click **Connect with WordPress** |
+| "Your browser blocked the WordPress window. Allow pop-ups for this site, or use an application password." | Allow pop-ups for Arrowsterr, or click **Use an application password** |
+| "The connection wasn't approved in WordPress." | You clicked no in WordPress. Start again and approve |
+| "WordPress didn't send the connection back. Try again, or use an application password." | Try again, or connect with an application password |
+| "This user can't publish posts. Use an Author, Editor or Administrator." | Connect with a user that can publish |
+| "WordPress said no: 401: ..." | The username or application password is wrong. Make a new application password |
+| "WordPress refused ... Check the site's username and application password, and that the user can publish posts." | WordPress turned the request down. Check the user and password, then reconnect |
+| "WordPress could not create the post (...)" | WordPress returned an error. The message after it says why |
+| "This article is being published to this site right now. Try again in a minute." | Another publish of the same article is running. Wait a minute |
+| "This post is in the WordPress trash. Restore it there, or publish it again as a new post." | Restore the post in WordPress, or click **Publish as new post** |
+| "This post was deleted in WordPress. Publish it again as a new post." | Click **Publish as new post** |
+| "Arrowsterr Connector is not installed. Modules publish at a fixed height without version 1.1." | Install or update the plugin |
+| "3 images could not be added to the media library and stay at their original address." | The images could not be downloaded or are not JPEG, PNG, GIF, WebP or AVIF. They still show from their first address |
+| "Only the first 30 images were added to the media library." | The rest stay at their original address |
+| "1 interactive module was left out: broken or over 500 KB." | Fix or shrink the module in the draft |
+| "The featured image could not be added." | Check that the **Featured image URL** opens a public image |
+
+## FAQ
+
+<details>
+<summary>Can I connect more than one WordPress site?</summary>
+
+Yes. Each connection shows on its own card under **Connected**. The WordPress card shows how many are connected.
+
+</details>
+
+<details>
+<summary>Does publishing again make a duplicate post?</summary>
+
+No. Each article has one post on each site. Publishing again updates it. Only **Publish as new post** makes a second one.
+
+</details>
+
+<details>
+<summary>Who can publish?</summary>
+
+Editors and admins can publish and sync. Only admins can connect, move or disconnect a site. See [Team and roles](/workspace/team-and-roles/).
+
+</details>
+
+<details>
+<summary>What happens to my posts if I disconnect?</summary>
+
+They stay on your site. Arrowsterr stops sending updates to them.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+  <LinkCard title="Webhook" description="Send articles to your own code instead." href="/integrations/webhook/" />
+</CardGrid>

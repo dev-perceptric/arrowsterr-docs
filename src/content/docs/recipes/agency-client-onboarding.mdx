@@ -1,0 +1,77 @@
+---
+title: "Onboard a new agency client in Arrowsterr"
+description: "Add a client as a brand, import its prompts from a CSV, learn its Brand Kit, then set up white-label reports, schedules and its own Slack channel."
+sidebar:
+  label: "Agency client onboarding"
+  order: 4
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+On the Agency plan, each client is a brand in your workspace. This recipe sets up a new client from start to finish: the brand, its prompts, its look, its reports and its alerts.
+
+**Goal:** a client brand that tracks the right prompts and sends reports in the client's colors with nothing that says Arrowsterr.
+
+**Plan:** Agency. It has 25 brands, 500 prompts, 15 seats and white-label reports. Per-brand Slack channels need Pro and up. Scheduled reports start on Starter.
+
+## Before your first client
+
+Set up your agency's own look once. Go to **Settings**, then under **Workspace** open **Workspace Brand Kit**. Learn your agency's brand from its website and click **Save**. New brands can start from it.
+
+## Set up the client
+
+<Steps>
+
+1. **Add the brand**
+
+   Open the brand switcher in the top bar and click **+ Add a brand**. On **Brand setup**, type the client's website and click **Analyze my brand**. Check the **Topics to track** and the **Prompts we will ask AI**, then click **Start tracking**.
+
+   Prompts are one pool for the whole workspace. On Agency, 500 prompts across 25 brands is 20 each if you split them evenly. Leave room for the next client.
+
+1. **Import the client's own prompts**
+
+   If the client has a list of questions, put them in a CSV with a `prompt` column and a `topic` column, one prompt per row. Click **Get a template** for an example.
+
+   Go to **Settings**, then **Jobs**, and open **Imports and exports**. Under **Import prompts**, pick the client in the **Brand** menu and click **Choose CSV file**. Arrowsterr confirms with a note such as "Added 40 prompts to Acme. Ctrl + Z takes them out again." Prompts already tracked are skipped. If the file is too big for your plan, the note says how many fit so you can remove rows.
+
+1. **Learn the client's Brand Kit**
+
+   Switch to the client with the **Brand** switcher. Go to **Settings**, then under **Brand** open **Brand Kit**, and click **Learn the brand**. Arrowsterr reads the client's site for its colors, fonts and logo. Check each part and click **Save**.
+
+   You can also learn every client from **Workspace Brand Kit**. Its **Client brands** list shows each brand, with **Learn** next to any that are **Not learned**.
+
+1. **Set the voice**
+
+   Still under **Brand**, open **Tone of voice** to check the writer persona, and **Guidelines** to paste the client's brand guidelines. The Agentic Writer uses both for every article. See [Brand voice](/content/brand-voice/).
+
+1. **Give the client its own Slack channel**
+
+   In the client's Slack, create an incoming webhook. Then go to **Settings**, then under **Brand** open **Slack and alerts**. Paste the **Slack webhook URL** and click **Connect and send a test**. **Slack channel** now shows **Own channel**. Pick an **Alert size**, or keep the workspace default.
+
+1. **Schedule white-label reports**
+
+   Open **Reports** and the **Schedules** tab. Create a schedule, pick the client as the **Brand**, pick the **Pages**, and set **Design** to **Brand Kit**. Choose **Weekly** or **Monthly** under **Repeats**, then add the client's **Email addresses**, up to 25. See [Monthly client report](/recipes/monthly-client-report/) for every field.
+
+1. **Invite the client's team**
+
+   Go to **Settings**, then **Workspace**, then **Members**, and click **Invite someone**. The **Viewer** role sees the dashboard and prompts and cannot change them. Each person uses a seat.
+
+</Steps>
+
+:::note
+Connect each client's Google Analytics under **Settings**, then **Brand**, then **Google Analytics**, so **Sources** shows visits from AI. Each brand connects its own property. See [Connect your site](/get-started/connect-your-site/).
+:::
+
+## What good looks like
+
+* The client's first check has run, and **Prompts** shows results for every AI.
+* A test PDF with the **Brand Kit** design shows the client's colors, fonts and logo.
+* The client's Slack channel got the test message.
+* The schedule shows as **Active** with its first send date.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Add your brand" href="/get-started/add-your-brand/" description="What Arrowsterr saves when it researches a brand." />
+  <LinkCard title="Reports" href="/reports/reports/" description="Downloads, schedules and share links." />
+</CardGrid>

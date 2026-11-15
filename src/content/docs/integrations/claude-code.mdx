@@ -1,0 +1,112 @@
+---
+title: "Connect Arrowsterr to Claude Code in your terminal"
+description: "Add the Arrowsterr MCP server to Claude Code with one command, sign in with /mcp, and pull your AI visibility data into scripts, reports and pull requests."
+sidebar:
+  label: "Claude Code"
+  order: 15
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to add Arrowsterr to Claude Code in your terminal. After you connect, Claude Code can read your AI visibility, competitors, sources and Content Plan, and add prompts or plan pieces when you ask. It uses Arrowsterr's MCP server and is on Starter and up.
+
+## Before you start
+
+- Your workspace is on Starter, Pro, Agency or Enterprise.
+- You are an admin of that workspace. Only admins can approve an app.
+- Claude Code is installed.
+
+## Connect Claude Code
+
+<Steps>
+
+1. **Add the server**
+
+   Run this in your terminal:
+
+   ```bash
+   claude mcp add --transport http arrowsterr https://app.arrowsterr.com/api/mcp
+   ```
+
+   Claude Code answers "Added HTTP MCP server arrowsterr" and saves it to `~/.claude.json`.
+
+1. **Sign in**
+
+   In Claude Code, type `/mcp`. Pick **arrowsterr**, which shows "needs authentication", and choose **Authenticate**.
+
+1. **Approve the workspace**
+
+   Your browser opens Arrowsterr at **Connect Claude Code to Arrowsterr**. Pick a **Workspace** and click **Allow**.
+
+1. **Check it**
+
+   Back in Claude Code you see "Authentication successful. Connected to arrowsterr."
+
+1. **Ask**
+
+   Ask it to pull your numbers into a report, a script or a pull request.
+
+</Steps>
+
+You can copy the same command from Arrowsterr. Go to **Settings**, then **Slack, API and MCP**, and open **Claude Code** in the **Claude, ChatGPT and Cursor** card.
+
+## What Claude Code can do
+
+The approval screen lists what the app will be able to do:
+
+- Read your AI visibility, competitors, prompts and cited sources
+- Read your Content Plan and Topic Bank, and run keyword research with your plan's tasks
+- Add prompts and Content Plan pieces when you ask it to
+
+You will see each call in Claude Code, like `arrowsterr - get_ai_visibility (MCP)(days: 7)`. See every tool on [MCP server](/developers/mcp/).
+
+## Tasks and limits
+
+| What | Cost or limit |
+| - | - |
+| Any tool call | 1 task |
+| `keyword_research` | 10 tasks, or free when the same search ran in the last 30 days |
+| Calls per minute | Up to 60 for the workspace |
+
+:::tip
+A script that loops over many brands can hit the limit fast. Each call still uses a task, so check your plan's tasks first.
+:::
+
+## Disconnect
+
+In Arrowsterr, open **Settings**, then **Slack, API and MCP**. Claude Code shows in the **API keys** list with "(connected app)" after its name. An admin can click **Revoke**. Claude Code stops working with Arrowsterr at once.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "You need to be an admin of a workspace to connect apps. Ask a workspace admin to connect it, or to make you an admin." | Ask an admin to connect, or to make you an admin |
+| "Connecting AI apps is on Starter and up. Upgrade this workspace, or pick another one." | Upgrade on [Plans and billing](/workspace/plans-and-billing/) |
+| "Sign in to Arrowsterr, or send your API key as a Bearer token or in X-API-Key." | Run `/mcp` and choose **Authenticate** |
+| "The code is wrong, used or expired. Connect again." | Run `/mcp` and authenticate again |
+| "Rate limit: 60 tool calls a minute. Wait a moment and try again." | Slow down, or wait a minute |
+| "This API key is not valid." | The app was revoked. Authenticate again |
+
+## FAQ
+
+<details>
+<summary>Can I use an API key instead of signing in?</summary>
+
+Yes, on Pro and up, where you can create API keys. Send it as `Authorization: Bearer aw_live_...`. See [MCP server](/developers/mcp/).
+
+</details>
+
+<details>
+<summary>Does the server stream replies?</summary>
+
+No. Every reply comes back on the same HTTP request, so use the `http` transport.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="MCP server" description="Every tool, prompt and task cost." href="/developers/mcp/" />
+  <LinkCard title="Cursor" description="Use Arrowsterr in your editor." href="/integrations/cursor/" />
+  <LinkCard title="API and webhooks" description="The REST API for scripts." href="/developers/api/" />
+</CardGrid>

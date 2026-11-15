@@ -1,0 +1,105 @@
+---
+title: "GET /me"
+description: "Get the workspace an Arrowsterr API key belongs to, with its id, name and plan. Call GET /me to test a new key or a Zapier connection before you use it."
+sidebar:
+  label: "GET /me"
+  order: 3
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Returns the workspace your API key belongs to. Use it to test a key. Zapier calls it to test a connection.
+
+```http
+GET https://app.arrowsterr.com/api/v1/me
+```
+
+## Parameters
+
+This endpoint takes no parameters.
+
+## Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl https://app.arrowsterr.com/api/v1/me \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/me', {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { workspace } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/me",
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+workspace = res.json()["workspace"]
+```
+
+  </TabItem>
+</Tabs>
+
+## Response
+
+`200 OK`
+
+```json
+{
+  "workspace": {
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "name": "Acme Marketing",
+    "plan": "scale"
+  }
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `workspace.id` | string | The workspace's id. |
+| `workspace.name` | string | The workspace's name. |
+| `workspace.plan` | string | The plan's id. See the table below. |
+
+`plan` is the plan's id, which can differ from the name you see in the app:
+
+| `plan` | Plan name |
+| - | - |
+| `free` | Free |
+| `trial` | Trial |
+| `foundation` | Starter |
+| `scale` | Pro |
+| `thrive` | Thrive |
+| `agency` | Agency |
+| `enterprise` | Enterprise |
+| `legacy` | Early access |
+
+## Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 500 | `The API is not set up on the server.` |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Authentication" href="/api-reference/authentication/" description="Create and send an API key." />
+  <LinkCard title="GET /brands" href="/api-reference/brands/" description="List the workspace's brands." />
+</CardGrid>

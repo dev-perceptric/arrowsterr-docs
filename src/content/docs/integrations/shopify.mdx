@@ -1,0 +1,159 @@
+---
+title: "Connect a Shopify blog and publish articles"
+description: "Connect your Shopify store by approving Arrowsterr or with an Admin API token, then publish drafts to your store's blog with summary, SEO description and image."
+sidebar:
+  label: "Shopify"
+  order: 5
+---
+
+import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to connect a Shopify store's blog to a brand, what Arrowsterr sends to each article, how to disconnect, and how to fix errors. Publishing to Shopify works on every plan. Only admins can connect or disconnect a store.
+
+## Before you start
+
+Your store needs a blog. If it has none, add one in Shopify under **Online Store**, then **Blog posts**.
+
+## Connect your store
+
+When Arrowsterr offers **Connect with Shopify**, use it. You approve Arrowsterr in Shopify and it finds your blog for you.
+
+<Tabs>
+  <TabItem label="Connect with Shopify">
+
+<Steps>
+
+1. **Open Integrations**
+
+   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+
+1. **Pick Shopify**
+
+   Under **Connect where you publish**, find **Shopify blog** and click **Connect**.
+
+1. **Type your store address**
+
+   In **Store address**, type your store's Shopify address, like `acme.myshopify.com`.
+
+1. **Approve Arrowsterr**
+
+   Click **Connect with Shopify**. A Shopify window opens. Approve Arrowsterr. The button reads **Waiting for Shopify...** until you finish.
+
+1. **Check the result**
+
+   Arrowsterr shows **Shopify blog connected** with the blog it picked, like "Blog: News". Click **Done**.
+
+</Steps>
+
+Arrowsterr asks Shopify for these scopes: `read_content` and `write_content` for your blog, and `read_products` for the catalog in [AI Shopping](/ai-visibility/ai-shopping/). Its access renews on its own.
+
+Arrowsterr picks the blog named like blog, news, articles, journal or insights. If none is, it uses your first blog.
+
+  </TabItem>
+  <TabItem label="Admin API token">
+
+<Steps>
+
+1. **Open the token form**
+
+   In **Integrations**, click **Connect** on **Shopify blog**. If you see **Connect with Shopify**, click **Use an Admin API token** instead.
+
+1. **Open Shopify**
+
+   Type your **Store address**, then click **Open Shopify**. It opens the app development page in your Shopify admin.
+
+1. **Make an app**
+
+   Click **Create an app**, name it `Arrowsterr`, and give it the `write_content` scope.
+
+1. **Copy the token**
+
+   Install the app and copy the Admin API access token. Paste it into **Admin API token**.
+
+1. **Find the blog ID**
+
+   Open your blog in the Shopify admin. The number at the end of its address is the blog ID. Paste it into **Blog ID**.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr reads the blog and shows its name.
+
+</Steps>
+
+  </TabItem>
+</Tabs>
+
+### Fields for an Admin API token
+
+| Field | Example | Required |
+| - | - | - |
+| **Store address** | `your-store.myshopify.com` | Yes |
+| **Admin API token** | `shpat_...` | Yes |
+| **Blog ID** | `84512345678` | Yes |
+
+## What Arrowsterr sends to Shopify
+
+| Publish panel field | Shopify article field |
+| - | - |
+| **Title** | Title |
+| Article body and **Schema (JSON-LD)** | Body. The schema goes at the end as a script |
+| **Slug** | Handle |
+| **Meta description** | Summary, and the SEO description |
+| **Featured image URL** | Image, with the title as its alt text |
+| **Draft** or **Publish now** | Hidden or visible |
+
+The author is your store's name when you connected with Shopify. With an Admin API token it is "Editorial team".
+
+Interactive modules go into the body as self-contained frames.
+
+When an article goes live, the Publish panel shows its address on your store's main domain, like `https://acme.com/blogs/news/your-article`.
+
+**Schedule** saves the article as hidden now, then makes it visible at the time you pick, with the article as it is then.
+
+### Update an article
+
+Publish again, or click **Sync to CMS** on the draft, to update the same article. Once an article is live, the panel only offers **Live**.
+
+## Disconnect
+
+In **Integrations**, find the store under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Articles already published stay on your store.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Type your store address, like acme.myshopify.com." | Type your `.myshopify.com` address. Your own domain does not work here |
+| "Your browser blocked the Shopify window. Allow pop-ups for this site, or paste the keys." | Allow pop-ups, or click **Use an Admin API token** |
+| "That's a different store from the one you typed. Try again." | Approve in the same store you typed |
+| "Shopify's answer didn't check out. Try again." | Start again from **Connect** |
+| "The sign-in link expired. Try again." | Start again from **Connect** |
+| "This store has no blog yet. Add one in Shopify under Online Store, then Blog posts, and connect again." | Add a blog, then connect again |
+| "Shopify blog said no: That blog isn't in this store." | Check the **Blog ID** |
+| "Shopify blog said no: 401: ..." | The Admin API token is wrong. Make a new one |
+| "Shopify needs you to connect again: ..." | Arrowsterr could not renew its access. Disconnect and connect again |
+| "Could not publish: Shopify didn't save the article." | Publish again. If it keeps failing, check the store's blog in Shopify |
+| "This post is live. Publish now updates it." | Use **Live** to update a live article |
+
+## FAQ
+
+<details>
+<summary>What if I connect the same store twice with Connect with Shopify?</summary>
+
+Arrowsterr refreshes the site that is already there for that blog.
+
+</details>
+
+<details>
+<summary>Does the Shopify connection also feed AI Shopping?</summary>
+
+The **Connect with Shopify** approval includes `read_products`, so AI Shopping can read your catalog. See [AI Shopping](/ai-visibility/ai-shopping/).
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="AI Shopping" description="How AI shows your products." href="/ai-visibility/ai-shopping/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+</CardGrid>

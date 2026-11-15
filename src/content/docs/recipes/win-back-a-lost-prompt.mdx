@@ -1,0 +1,80 @@
+---
+title: "Win back a prompt a competitor took from you"
+description: "Find a prompt a competitor wins in AI answers, read the answer and its sources, then plan, write and publish the page that wins it back."
+sidebar:
+  label: "Win back a lost prompt"
+  order: 1
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+When AI names a competitor and skips you, the answer shows you why. This recipe takes one of those prompts from the **Competitors** page to a published article, then shows you how to tell if it worked.
+
+**Goal:** get named again on a prompt a competitor wins.
+
+**Plan:** Starter and up. Starter adds the Content Plan. The Agentic Writer is on every plan, and Free has 1 article to try.
+
+<Steps>
+
+1. **Find the prompt they win**
+
+   Open **Competitors** and click the competitor in the **Competitive analysis** list, or click its logo on the chart. In its panel, go to **Prompts they win**. Each row is a prompt where they are named and you are not, or where they rank above you. The **Won** column shows how many answers they won, such as "4 of 6", and **Models** shows which AIs.
+
+   Pick a prompt with a high **Won** count across several AIs. A gap that shows on many answers is worth more work than one odd answer.
+
+1. **Read the answer**
+
+   Open **Prompts**, set **Topic** to the prompt's topic, and click the prompt. Check each AI's tab. Look at:
+
+   * **Brand mentions**: who is named, in what order
+   * **Linked sites**: the pages the AI linked
+   * **Search queries**: what the AI searched for before it answered
+   * **Full answer**: what it says about the winner
+
+   The search queries tell you the words to target. The full answer tells you what the winner has that you lack, such as a price, a feature list or a comparison.
+
+1. **Check the sources behind them**
+
+   Back in the competitor's panel, read **Top sources**. These are the sites AI cites when it names them, tagged **Their site** or **You**. Then open **Sources** and click any of those links. **Prompts that cite it** lists every prompt whose answers link that page.
+
+   If the winner's own page is cited, you need a better page. If a third-party or review site is cited, see [Get cited by the sites AI trusts](/recipes/get-cited-by-the-sites-ai-trusts/).
+
+1. **Plan the page**
+
+   Open **Research**, then **Keywords**. Type the words from the AI's search queries and click **Analyze**. Click **Add to calendar** to put the keyword in your Content Plan. To compare your site with the winner's, use the **Competitors** tab instead, tick keywords in the **Opportunity** segment and click **Add to Content Plan**.
+
+   Arrowsterr confirms with a note such as "1 added to the Content Plan."
+
+1. **Write it with the Agentic Writer**
+
+   Open **Opportunities**, find the keyword and click **Write outline**. Click **Review outline** and check the H1, the reader and each section. Make sure a section covers what the full answer gave the winner credit for. Then click **Write draft**.
+
+1. **Publish**
+
+   Open the draft, click **Publish** and pick your site under **Publish to**. Choose **Publish now**, or **Schedule** with a date and time. See [Publishing](/content/publishing/).
+
+1. **Watch the prompt**
+
+   Go back to **Prompts** and open the same prompt after the next checks. **Last checked** shows when each AI last answered. ChatGPT, Gemini, Google AI Overviews and Google AI Mode are checked daily on paid plans. Claude and Perplexity are checked weekly, so give them a week.
+
+   For a side-by-side view, open **Competitors**, pick both brands in the **Battle card**, and split **Visibility, side by side** **By prompt**. The **Gap** column shows who leads and by how many points.
+
+</Steps>
+
+## What good looks like
+
+* Your page shows in **Linked sites** with the **You** tag.
+* The squares under **Brand mention stability** turn from **Not named** to **Named**.
+* The prompt drops out of the competitor's **Prompts they win**, or its **Won** count falls.
+* On **Sources**, the **Owned** tab lists your new page as cited.
+
+:::tip
+AI answers change from check to check. Judge the result on **Mention rate** over several checks, and leave single answers aside.
+:::
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="The quadrant, battle card and competitor panel." />
+  <LinkCard title="Agentic Writer" href="/content/agentic-writer/" description="From keyword to outline to draft." />
+</CardGrid>

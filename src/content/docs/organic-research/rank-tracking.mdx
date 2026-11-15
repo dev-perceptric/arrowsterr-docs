@@ -5,11 +5,15 @@ sidebar:
   label: "Rank tracking"
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-The **Traffic** page in the Visibility section tracks where a site or page ranks on Google for the keywords you pick. Arrowsterr checks Google every day, for the country and device you choose.
+The **Traffic** page tracks where a site or page ranks on Google for the keywords you pick. Arrowsterr checks Google every day, for the country and device you choose. Open it from the sidebar, under **Visibility**, then **Traffic**.
+
+Rank tracking never uses tasks. Your plan sets how many keywords you can track.
 
 ## Create a project
+
+Editors, admins and owners create projects. Viewers see "Ask an editor to create a project."
 
 <Steps>
 
@@ -19,44 +23,84 @@ The **Traffic** page in the Visibility section tracks where a site or page ranks
 
 1. **Pick a site or a page**
 
-   Type a site, such as `stride.com`, so every page on it counts, or a single page, such as `stride.com/blog/best-shoes`, so only that page counts.
+   In **Site or page**, type a site such as `stride.com`. The box then says "Every page on this site counts". Or type one page, such as `stride.com/blog/best-shoes`. The box then says "Only this page counts". The box starts with your brand's site.
 
 1. **Set the details**
 
-   Give it a **Name**, pick a **Country**, and choose **Desktop** or **Mobile**.
+   Give it a **Name**. It defaults to the site or page. Pick a **Country** and choose **Desktop** or **Mobile**.
 
 1. **Add keywords**
 
-   Type your **Keywords**, one per line. The counter shows how many you have left on your plan. Click **Create project**. The first check runs within a few minutes.
+   Type your **Keywords**, one per line. You can also separate them with commas. The counter shows how many you have left on your plan, and turns red when you go over.
+
+1. **Create it**
+
+   Click **Create project**. The first check runs within a few minutes.
 
 </Steps>
 
-## Read a project
+Keywords are saved in lowercase. Repeats and lines over 80 characters are skipped. A project holds up to 500 keywords.
 
-The projects table shows each project's keywords, visibility, last 30 days, average position, how many keywords are in the top 3 and top 10, and the device.
+If the address is not valid, Arrowsterr says "Type a domain like stride.com, or a page's address."
 
-Inside a project, pick a **Range** of 7, 30 or 90 days. Tiles show **Visibility**, **Avg position**, **Top 3**, **Top 10** and how many **Keywords** you track out of your plan's limit.
+## The projects list
 
 | Column | What it shows |
 | - | - |
-| Position | Today's spot on Google. Shows Checking until the first result. |
-| 1 day, 7 days | How far it moved |
-| Best | The best spot it has reached |
-| Searches | Monthly search volume |
-| Ranking page | The page that ranks |
-| Tags | Your own labels, such as Blog or Product |
+| **Project** | The name, the country flag, and the site or page. A page shows "(page)". |
+| **Keywords** | How many keywords it tracks |
+| **Visibility** | The project's visibility score, with its change |
+| **Last 30 days** | A small chart of visibility |
+| **Avg position** | The average position of keywords that rank |
+| **Top 3**, **Top 10** | How many keywords rank in those spots |
+| **Device** | **Desktop** or **Mobile** |
+| **Checked** | The last check date, or **Paused** |
 
-A keyword shown with a plus, such as 100+, was not found in the results Arrowsterr checked. Click a keyword to see **Top 10 on the last check** and its positions **By day**.
+The top of the page shows how many keywords you use out of your plan's limit, such as "120 of 300 keywords". Click a project to open it.
+
+## Read a project
+
+The header shows the country, device and target. Pick a range of **7 days**, **30 days** or **90 days**.
+
+| Tile | What it shows |
+| - | - |
+| **Visibility** | The share of clicks the project would get if every keyword ranked first, from 0 to 100 |
+| **Avg position** | The average position of keywords that rank |
+| **Top 3**, **Top 10** | Keywords in those spots |
+| **Keywords** | Keywords in this project, and how many you use out of your plan's limit |
+
+Each tile shows its change against 7 days earlier.
+
+| Column | What it shows |
+| - | - |
+| **Keyword** | The keyword |
+| **Position** | The spot on Google at the last check. Shows **Checking** before the first result, or **Retrying** if a check failed. |
+| **1 day**, **7 days** | How far it moved. **New** means it started ranking. **Lost** means it dropped out. |
+| **Best** | The best spot it has reached |
+| **Last 30 days** | A small chart of its position over the range |
+| **Searches** | Monthly search volume |
+| **Ranking page** | The page that ranks |
+| **On the page** | Other parts of Google's results page, such as **AI Overview**, **People also ask**, **Featured snippet**, **Local pack** or **Videos** |
+| **Tags** | Your own labels, such as Blog or Product |
+
+Arrowsterr reads the top 30 results most days, and the top 100 once a week. A keyword shown as **30+** was not in the top 30. **100+** means it was not in the top 100 on a weekly read.
+
+Click a keyword to see **Top 10 on the last check**, with your ranking page highlighted, and its positions **By day** for up to 30 days.
+
+While today's checks are still out, the page looks again every 20 seconds.
 
 ## Manage keywords
 
-* **Add keywords** opens a box for more keywords and an optional **Tag**.
-* **Pause** stops checks for a project, and **Resume** starts them again.
-* Removing a keyword or deleting a project also removes its history.
+Editors and up can change a project.
+
+* **Add keywords** opens a box for more keywords and an optional **Tag**, such as Blog or Product. If your plan has no room, it says "Your plan has no room for more keywords."
+* Tick keywords and click **Remove** to stop tracking them. Their history goes too.
+* **Pause** stops daily checks for a project. **Resume** starts them again.
+* **Delete** removes the project with its keywords and their history.
 
 ## Keywords per plan
 
-The limit is shared across every project in your workspace.
+The limit is shared by every project in your workspace.
 
 | Plan | Tracked keywords |
 | - | - |
@@ -65,3 +109,55 @@ The limit is shared across every project in your workspace.
 | Pro | 300 |
 | Agency | 1,000 |
 | Enterprise | 5,000 |
+
+## Common questions
+
+<details>
+<summary>Why does a keyword say 30+?</summary>
+
+It did not rank in the top 30 results Arrowsterr read that day. Once a week Arrowsterr reads the top 100. Then it shows its spot, or **100+**.
+
+</details>
+
+<details>
+<summary>Should I track a site or a page?</summary>
+
+Track a site to count any page on it that ranks. Track a page when you care about one page only. A page project ignores other pages on the same site.
+
+</details>
+
+<details>
+<summary>Does rank tracking use tasks?</summary>
+
+No. Daily checks never use tasks. Your plan only limits how many keywords you track.
+
+</details>
+
+<details>
+<summary>How is Visibility worked out?</summary>
+
+Each spot on Google gets a typical share of clicks. Spot 1 gets the most. Spots past 20 get none. Visibility adds up your keywords' click shares and compares them with every keyword ranking first.
+
+</details>
+
+<details>
+<summary>What happens to history when I remove a keyword?</summary>
+
+It is deleted. Arrowsterr asks you to confirm first. Pause the project if you only want checks to stop.
+
+</details>
+
+<details>
+<summary>Can I share a project link?</summary>
+
+Yes. The open project is in the page address, so a teammate with access can open the same project from the link.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Research" href="/organic-research/research/" description="Find keywords worth tracking." />
+  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Plan pages for the keywords you want." />
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Track more keywords." />
+</CardGrid>

@@ -7,7 +7,17 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr picks the keywords that bring buyers and gives each one a date. The list of picks is your **Content Plan**, on the **Opportunities** page. The **Calendar** page shows the same pieces by date, so you can see what ships each week. The Content Plan starts on Starter.
+Arrowsterr picks the keywords that bring buyers and gives each one a date. The list of picks is your **Content Plan**, on the **Opportunities** page. The **Calendar** page shows the same pieces by date, so you can see what ships each week. Both pages are in the sidebar under **Plan & Create**.
+
+## Plans
+
+| Plan | Content Plan |
+| - | - |
+| Free | Not included. Building a plan says "The Content Plan starts on Starter." |
+| Trial | One plan of 10 keywords, with no refresh |
+| Starter, Pro, Agency, Enterprise | A plan of up to 120 keywords, then a refresh once every 30 days |
+
+Editors, admins and owners build and change the plan. Viewers can read it. Before the first plan, viewers see "Ask an editor to build the Content Plan."
 
 ## Build your plan
 
@@ -19,58 +29,171 @@ Arrowsterr picks the keywords that bring buyers and gives each one a date. The l
 
 1. **Click Build my plan**
 
-   Under **Plan 12 weeks of content**, click **Build my plan**. An agent studies your business and fills the plan with up to 120 keywords.
+   Under **Plan 12 weeks of content**, click **Build my plan**. An agent studies your site, its rankings, your competitors and AI answers, then fills the plan.
 
-1. **Set your pace**
+1. **Follow along**
 
-   Pick **Posts per week**, from 1 to 5, and a **Start on** date.
+   A progress list shows each step: **Reading the sitemap**, **Checking what the site already ranks for**, **Finding competitors and their keywords**, then writing keywords for each stage, **Checking existing articles**, **Reading Google results**, **Reading AI answers**, **Grouping keywords into pages** and **Finding clusters**. You can click **Stop** and start again later.
 
-1. **Auto-schedule**
+1. **Check the dates**
 
-   Click **Auto-schedule** to give every undated piece a date. Purchase-stage keywords go first, then the rest by search volume. You can undo it.
-
-   The first plan is free on every plan that has it. After that, paid plans can click **Refresh plan** once every 30 days. Until then the button shows the next refresh date.
+   The first plan comes with dates. It starts on the Monday after today, at 3 pieces a week for 12 weeks. Page updates go first. Then it mixes the stages, with most slots for **Pipeline generation**. Pieces past 12 weeks wait as ideas.
 
 </Steps>
 
+You get an email when the plan is ready or didn't finish, unless you turned off **Content Plan and drafts** under **Settings**, **Account**, **Notifications**.
+
+### Refresh the plan
+
+On paid plans, **Refresh plan** runs the agent again once every 30 days. New picks land as ideas without dates. Until the next refresh opens, the button reads **Next refresh** with the date. On the trial, the button reads **Monthly refresh** and opens the plans page.
+
+| Message | What it means |
+| - | - |
+| "Research is already running for this website." | Wait for the current run to finish. |
+| "Your next refresh opens on..." | Your last plan is less than 30 days old. |
+| "Refreshing the Content Plan every month is on paid plans." | Move to a paid plan to refresh. |
+| "The last content plan stopped before it finished." | Click **Build my plan** or **Refresh plan** again. |
+
+## Set your pace
+
+The top of the page has three controls for pieces without a date.
+
+| Control | What it does |
+| - | - |
+| **Posts per week** | From **1 per week** to **5 per week** |
+| **Start on** | The first day to schedule |
+| **Auto-schedule** | Gives every piece without a date a day, at your pace. Pipeline generation pieces go first, then the rest by search volume. Published pieces are skipped. |
+
+Auto-schedule spreads the pieces across weekdays. You can undo it in one step with Ctrl + Z.
+
 ## What each piece shows
+
+The plan is a sheet you edit like a spreadsheet. It is sorted by stage: Pipeline generation first, then Solution awareness, then Brand awareness.
 
 | Column | What it shows |
 | - | - |
-| Keyword | The search the piece targets |
-| Write | The next step: Write outline, Review outline, Write draft, Publish content or View post |
-| Cluster | Its group, with a Pillar badge on the main page |
-| Impact | Pipeline generation, Solution awareness or Brand awareness, from the bottom to the top of the funnel |
-| Volume, Difficulty | Monthly searches and how hard it is to rank |
-| Chance | High, Medium or Low chance to rank |
-| Status | Idea, Planned, Writing, In review or Published |
-| Due | The publish date |
-| Owner | Who is on it |
-| Job | New page or Update page |
+| **Keyword** | The search the piece targets. Click to edit. |
+| **Write** | The next step for the writer. See below. |
+| **Cluster** | Its group, with a **Pillar** badge on the main page |
+| **Impact** | **Pipeline generation**, **Solution awareness** or **Brand awareness**, from the bottom to the top of the funnel |
+| **Volume** | Monthly searches |
+| **Difficulty** | How hard it is to rank |
+| **Chance** | **High**, **Medium** or **Low** chance to rank |
+| **Score** | The agent's score for the pick |
+| **Suggested slug** | The page address it should get. Click to edit. |
+| **Status** | **Idea**, **Planned**, **Writing**, **In review** or **Published** |
+| **Due** | The publish date, or **No date** |
+| **Owner** | A workspace member, or **Unassigned** |
+| **Job** | **New page** or **Update page** |
+| **Theme** | Its theme. Click to edit. |
+| **Page URL** | The live page. Adding a URL to a new page marks it **Published**. |
+| **Notes** | Your notes |
+| **Now ranks** | Where you rank for it today |
+| **Why** | Why the agent picked it, with the AI that named it when there is one |
+| **Also covers** | Related keywords the same page covers |
+| **Source** | Where it came from, such as keyword research or bulk analysis |
 
-More columns hold the suggested slug, theme, page URL, notes, where you rank now, why the keyword was picked, and related keywords it also covers. You can add your own columns.
+**Idea** means planned with no date. If you set an idea to **Planned**, it gets next Monday until you move it. If you set a piece to **Idea**, its date is cleared.
 
-Click a keyword to open its deep dive, with its search volume, difficulty, intent, where you rank now, and every field above. Its steps run **Planned → Brief → Draft → Review → Published**.
+### The Write column
+
+| Button | What happens |
+| - | - |
+| **Write draft** | The writer researches and outlines the piece |
+| A busy tag, such as **Researching** or **Writing** | The writer is working |
+| **Review outline** | The outline is ready for your review |
+| **Publish content** | The draft is ready to publish |
+| **View post** | The piece is live. Opens the post. |
+| **Try again** | The last step failed. Hover for the reason. |
+
+See [Agentic Writer](/content/agentic-writer/) for each step.
 
 ## Work in bulk
 
-Tick several pieces to **Write drafts**, **Set status** or **Delete** them at once. **Export CSV** downloads the whole plan.
+Tick pieces to show the bulk bar.
+
+* **Write drafts** starts drafts for every ticked piece that is not written yet. It skips the outline review.
+* **Set status** changes the status of every ticked piece.
+* **Delete** removes them.
+* **Clear** unticks them.
+
+Paste keywords below the last row to add them as new ideas. **Export CSV** downloads the whole plan.
 
 :::tip
-Add keywords from anywhere in Research with **Add to calendar** or **Add to Content Plan**. They land in the same plan.
+Add keywords from anywhere in Research with **Add to calendar** or **Add to Content Plan**. They land in the same plan. Keywords already in it are skipped.
 :::
+
+## The keyword deep dive
+
+Click a keyword to open its deep dive. The top shows its stage, its status and its **Write** button. **In Drafts** opens it on the Drafts page once it is there.
+
+* **Workflow** shows its step: **Planned**, **Brief**, **Draft**, **Review**, **Published**.
+* Stats show **Search volume**, **Keyword difficulty**, **CPC**, **Search intent**, **Current ranking** (or **Not ranking**) and **SERP features**.
+* Fields you can edit: **Keyword**, **Suggested slug**, **Impact**, **Content status**, **Publish date**, **Owner**, **Job**, **Theme**, **Live URL** or **Page to update**, **Related keywords** and **Notes**.
+
+Click **Remove from Editorial Calendar** to delete it. Click **Editorial Calendar** at the top to go back.
 
 ## Calendar views
 
-The **Calendar** page shows the plan as a **List**, a **Month** or a **Week**.
+The **Calendar** page shows the plan as a **List**, a **Month** or a **Week**. Arrowsterr remembers your last view in this browser.
+
+* In **Month** and **Week**, drag a piece to another day to move it.
+* **Unscheduled** on the right lists pieces without a date. Search them, filter by **Impact**, **Volume**, **Difficulty** or **Theme**, and drag one onto a day.
+* Drag a piece back to **Unscheduled** to clear its date.
+* Click a day to see **Content for this day**. Type in **Add a keyword** to plan a new piece on that day.
 
 :::note
-If you clear the whole plan, **Restore the AI's plan** brings back the agent's picks.
+If you clear the whole plan, the page shows "Your Content Plan is empty". Click **Restore the AI's plan** to bring back the agent's last picks with fresh dates.
 :::
+
+## Common questions
+
+<details>
+<summary>Can I build a Content Plan on Free?</summary>
+
+No. The Content Plan starts on Starter. Free includes the Research tools and 1 article to try. See [Plans and billing](/workspace/plans-and-billing/).
+
+</details>
+
+<details>
+<summary>Why does Refresh plan show a date?</summary>
+
+Paid plans can refresh once every 30 days. The date is when the next refresh opens.
+
+</details>
+
+<details>
+<summary>Does a refresh replace my plan?</summary>
+
+No. A refresh adds new picks as ideas without dates. Your current pieces stay as they are.
+
+</details>
+
+<details>
+<summary>What does Pipeline generation mean?</summary>
+
+It is the bottom of the funnel: searches from people ready to buy. **Solution awareness** is the middle, where people compare options. **Brand awareness** is the top, where people are learning.
+
+</details>
+
+<details>
+<summary>How do I add my own keyword?</summary>
+
+Paste it below the last row of the plan, add it from Research, or open a day on the Calendar and type it in **Add a keyword**.
+
+</details>
+
+<details>
+<summary>Can I export the plan?</summary>
+
+Yes. Click **Export CSV** on the page. You can also export every website's plan under **Settings**, **Jobs**, **Imports and exports**.
+
+</details>
 
 ## Next steps
 
 <CardGrid>
   <LinkCard title="Agentic Writer" href="/content/agentic-writer/" description="Turn a planned keyword into an outline and a draft." />
   <LinkCard title="Research" href="/organic-research/research/" description="Find more keywords to plan." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="Send finished drafts to your site." />
 </CardGrid>

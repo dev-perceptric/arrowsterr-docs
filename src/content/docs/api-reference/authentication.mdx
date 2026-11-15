@@ -1,0 +1,103 @@
+---
+title: "Authentication"
+description: "Create an Arrowsterr API key, send it in the X-API-Key header or as a Bearer token, and handle the 401, 402 and 403 errors the API returns when a key fails."
+sidebar:
+  label: "Authentication"
+  order: 2
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Every API request needs an API key. A key belongs to one workspace, and every request reads and writes that workspace only. The API is on Pro and up.
+
+## Create a key
+
+1. In Arrowsterr, open **Settings > Workspace > Slack, API and MCP**.
+2. Under **API keys and Zapier**, type a **Key name**, like `Zapier`, and click **Create key**.
+3. Copy the key. Arrowsterr saves only a hash of it, so it is shown once.
+
+Only workspace admins can create and revoke keys. The list of keys shows each key's name, its first 14 characters and when it was last used.
+
+Keys start with `aw_live_`, for example `aw_live_Jx3kP9qLmT2vR8nW5yZ1aB4cD6eF7gH0`.
+
+:::caution
+Anyone with the key can read your workspace data and change your webhooks. Keep it on your server. If a key leaks, revoke it and create a new one.
+:::
+
+## Send the key
+
+Send the key in the `X-API-Key` header:
+
+```http
+X-API-Key: aw_live_your_key
+```
+
+Or send it as a Bearer token:
+
+```http
+Authorization: Bearer aw_live_your_key
+```
+
+If you send both headers, Arrowsterr uses `X-API-Key`.
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl https://app.arrowsterr.com/api/v1/me \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/me', {
+  headers: { Authorization: 'Bearer aw_live_your_key' },
+});
+const data = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/me",
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+data = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+Use [`GET /me`](/api-reference/me/) to test a key. It returns the workspace the key belongs to.
+
+## Revoke a key
+
+In **Settings > Workspace > Slack, API and MCP**, click **Revoke** next to the key. Anything that uses it stops working. Requests with a revoked key get a `401`.
+
+## Errors
+
+| Status | `error` | What to do |
+| - | - | - |
+| 401 | `Add your API key in the X-API-Key header.` | Send a key. It must start with `aw_live_`. |
+| 401 | `This API key is not valid.` | The key does not exist or was revoked. Create a new one. |
+| 402 | `This workspace is read-only.` | The workspace is read-only. Check its billing in **Settings > Workspace > Plans & billing**. |
+| 403 | `The API is on Pro and up.` | Upgrade the workspace to Pro or higher. |
+| 500 | `The API is not set up on the server.` | The server is missing its setup. Contact support. |
+
+## MCP server
+
+The MCP server at `https://app.arrowsterr.com/api/mcp` takes the same keys, as a Bearer token or in `X-API-Key`. It is on Starter and up. When the plan does not include it, the server returns `403` with `The MCP server is on Starter and up.` See [MCP tools](/api-reference/mcp-tools/).
+
+## Related
+
+<CardGrid>
+  <LinkCard title="API overview" href="/api-reference/" description="Base URL, errors and status codes." />
+  <LinkCard title="GET /me" href="/api-reference/me/" description="Test a key." />
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Which plans include the API." />
+</CardGrid>

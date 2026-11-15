@@ -1,0 +1,299 @@
+---
+title: "GET, POST, DELETE /webhooks"
+description: "List, create and delete webhook subscriptions with the Arrowsterr API. Subscribe an https URL to one event or to every event, up to 50 webhooks per workspace."
+sidebar:
+  label: "/webhooks"
+  order: 9
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+These endpoints manage your webhook subscriptions. A subscription sends an event to your URL each time it happens. Zapier uses the same endpoints as REST hooks. For the events and their payloads, see [Webhook events](/api-reference/webhooks/).
+
+| Method | Path | Does |
+| - | - | - |
+| GET | `/webhooks` | Lists your subscriptions and the events you can subscribe to |
+| POST | `/webhooks` | Subscribes a URL to an event |
+| DELETE | `/webhooks/{id}` | Stops a subscription |
+
+## GET /webhooks
+
+Returns every webhook subscription in the workspace, and every event name with a short description.
+
+```http
+GET https://app.arrowsterr.com/api/v1/webhooks
+```
+
+### Parameters
+
+This endpoint takes no parameters.
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl https://app.arrowsterr.com/api/v1/webhooks \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/webhooks', {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { webhooks, events } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/webhooks",
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+data = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`200 OK`
+
+```json
+{
+  "webhooks": [
+    {
+      "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+      "url": "https://example.com/arrowsterr-hook",
+      "event": "*",
+      "source": "api",
+      "created_at": "2026-10-02T08:15:22.401Z"
+    },
+    {
+      "id": "e1f2a3b4-c5d6-4e7f-9a8b-0c1d2e3f4a5b",
+      "url": "https://hooks.zapier.com/hooks/standard/1234567/abcdef123456/",
+      "event": "visibility.alert",
+      "source": "zapier",
+      "created_at": "2026-10-20T16:40:03.988Z"
+    }
+  ],
+  "events": {
+    "daily.result": "Every day, after a brand's AI answers are checked: its visibility and the change since the last check.",
+    "visibility.alert": "When a brand's AI visibility moves by your alert size, or a competitor overtakes it.",
+    "brief.ready": "When a content brief is ready.",
+    "post.published": "When a draft is published live to a CMS.",
+    "shopping.alert": "When AI Shopping finds your store at the wrong price, a price under your floor, an out-of-stock product, a new reseller, or a real drop in product share."
+  }
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `webhooks[].id` | string | The subscription's id. Use it to delete the subscription. |
+| `webhooks[].url` | string | Where Arrowsterr sends the event. |
+| `webhooks[].event` | string | The event name, or `*` for every event. |
+| `webhooks[].source` | string | `zapier` when the URL contains `zapier.com`, `api` for any other URL. |
+| `webhooks[].created_at` | string | When the subscription was made, as an ISO 8601 timestamp. |
+| `events` | object | Every event name, with a description of when it fires. |
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 500 | `The API is not set up on the server.` |
+
+## POST /webhooks
+
+Subscribes a URL to one event, or to every event.
+
+```http
+POST https://app.arrowsterr.com/api/v1/webhooks
+Content-Type: application/json
+```
+
+### Body parameters
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `url` | string | Yes | The URL to send events to. It must start with `https://` and contain no spaces. You can send `target_url` instead, which is the name Zapier uses. |
+| `event` | string | No | One of `daily.result`, `visibility.alert`, `brief.ready`, `post.published` or `shopping.alert`. Send `*` for every event. Default `*`. |
+
+A workspace can have up to 50 webhooks. Arrowsterr does not check for duplicates, so if you subscribe the same URL to the same event twice, you get each event twice.
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/v1/webhooks \
+  -H "X-API-Key: aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com/arrowsterr-hook", "event": "daily.result"}'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/webhooks', {
+  method: 'POST',
+  headers: {
+    'X-API-Key': 'aw_live_your_key',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    url: 'https://example.com/arrowsterr-hook',
+    event: 'daily.result',
+  }),
+});
+const webhook = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.post(
+    "https://app.arrowsterr.com/api/v1/webhooks",
+    headers={"X-API-Key": "aw_live_your_key"},
+    json={"url": "https://example.com/arrowsterr-hook", "event": "daily.result"},
+)
+webhook = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`201 Created`
+
+```json
+{
+  "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+  "url": "https://example.com/arrowsterr-hook",
+  "event": "daily.result",
+  "created_at": "2026-11-15T09:30:12.204Z"
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `id` | string | The new subscription's id. Save it so you can delete the subscription later. |
+| `url` | string | The URL you sent. |
+| `event` | string | The event name, or `*`. |
+| `created_at` | string | When the subscription was made, as an ISO 8601 timestamp. |
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 400 | `Send an https url.` The `url` is missing, does not start with `https://`, has a space, or the body is not valid JSON. |
+| 400 | `Unknown event. Use one of: daily.result, visibility.alert, brief.ready, post.published, shopping.alert.` |
+| 400 | `A workspace can have up to 50 webhooks.` Delete one first. |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 500 | `The API is not set up on the server.`, or a database error message |
+
+## DELETE /webhooks/\{id\}
+
+Stops a webhook subscription.
+
+```http
+DELETE https://app.arrowsterr.com/api/v1/webhooks/{id}
+```
+
+### Parameters
+
+| Name | In | Type | Required | Description |
+| - | - | - | - | - |
+| `id` | path | string | Yes | The subscription's id, from `POST /webhooks` or `GET /webhooks`. |
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl -X DELETE https://app.arrowsterr.com/api/v1/webhooks/5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const id = '5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d';
+const res = await fetch(`https://app.arrowsterr.com/api/v1/webhooks/${id}`, {
+  method: 'DELETE',
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { ok } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+webhook_id = "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d"
+res = requests.delete(
+    f"https://app.arrowsterr.com/api/v1/webhooks/{webhook_id}",
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+ok = res.json()["ok"]
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`200 OK`
+
+```json
+{
+  "ok": true
+}
+```
+
+The response is the same when no subscription in your workspace has that id. To check that a subscription is gone, call `GET /webhooks`.
+
+You can also stop a subscription without the API: answer a delivery with `410 Gone` and Arrowsterr deletes it. See [Unsubscribe with 410](/api-reference/webhooks/#unsubscribe-with-410).
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 500 | `The API is not set up on the server.` |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Webhook events" href="/api-reference/webhooks/" description="Every event and its payload." />
+  <LinkCard title="GET /samples/{event}" href="/api-reference/samples/" description="A sample payload for each event." />
+  <LinkCard title="API and webhooks guide" href="/developers/api/" description="Zapier and webhooks in short." />
+</CardGrid>

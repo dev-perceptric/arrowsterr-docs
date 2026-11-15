@@ -5,20 +5,38 @@ sidebar:
   label: "Alerts"
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr can tell you when a brand's AI visibility moves by your alert size, or when a competitor overtakes it. It checks after each daily run and sends the alert to Slack, email, or both. Visibility alerts are on Pro and up.
+Arrowsterr can tell you when a brand's AI visibility moves by your alert size, or when a competitor overtakes it. It checks after each daily run and sends the alert to email, Slack, your own webhooks, or all three. Visibility alerts are on Pro and up.
 
 ## What triggers an alert
 
-| Alert | Example |
-| - | - |
-| Visibility moved by your alert size | "AI visibility fell 6 points, to 28%" |
-| A competitor overtook you | "Revora overtook you" |
+After each daily check, Arrowsterr compares the brand's visibility with its last check before that. It only compares AIs that answered on both days, since Claude and Perplexity run once a week.
 
-The default alert size is 5 points. Each brand gets at most one alert email a day.
+| Alert | When it fires | Example |
+| - | - | - |
+| Visibility moved | Visibility rose or fell by at least your alert size | "AI visibility fell 6 points, to 28%" |
+| A competitor overtook you | A competitor is now above you, and was at or below you on the last check | "Revora overtook you: 34% vs your 31%" |
+
+The default alert size is 5 points. A brand gets at most one alert email a day.
+
+The alert email shows each AI's move and the first rival that passed you. It can also list the prompts you dropped out of since the check before.
+
+## Plans
+
+| Plan | Visibility alerts | Slack, Zapier and the API |
+| - | - | - |
+| Free | Not included | Not included |
+| Starter | Not included | Not included |
+| Pro | Included | Included |
+| Agency | Included | Included |
+| Enterprise | Included | Included |
+
+On Free and Starter, the **Visibility alerts** row in your notifications carries a **Pro and up** tag.
 
 ## Email alerts
+
+Each person in the workspace picks their own emails. Your choices change only the emails sent to you.
 
 <Steps>
 
@@ -28,38 +46,60 @@ The default alert size is 5 points. Each brand gets at most one alert email a da
 
 1. **Turn on Visibility alerts**
 
-   Switch **Visibility alerts** on. Each person picks their own email settings.
-
-   The same page has two more emails you can turn on or off: **Weekly summary**, and **Content Plan and drafts**. Every email has an unsubscribe link.
+   Tick **Visibility alerts** so it reads **On**. It is on by default.
 
 </Steps>
 
+The same page has two more emails:
+
+| Email | When it comes |
+| - | - |
+| **Weekly summary** | Monday morning: each brand's AI visibility for the week, against the week before, and the brands AI named most. It goes out from 8am in the workspace's time zone, set under **Settings**, **Workspace**, **General**. |
+| **Visibility alerts** | When a brand's AI visibility moves by your alert size, or a competitor overtakes it. Checked after each daily run. |
+| **Content Plan and drafts** | When a Content Plan or a draft you started is ready, or didn't finish |
+
+Every email has an **Unsubscribe** link that turns off that kind of email for you.
+
 ## Slack alerts for the workspace
 
-An admin connects Slack once for the whole workspace.
+An admin or owner connects Slack once for the whole workspace. Every brand without its own channel uses it.
 
 <Steps>
 
 1. **Create a Slack webhook**
 
-   In Slack, go to **Apps → Incoming Webhooks → Add to Slack**, pick a channel, and copy the webhook address.
+   In Slack, go to **Apps**, then **Incoming Webhooks**, then **Add to Slack**. Pick a channel and copy the Webhook URL.
 
-1. **Add it to Arrowsterr**
+1. **Paste it into Arrowsterr**
 
-   Go to **Settings**, then under **Workspace** open **Slack, API and MCP**. Paste the webhook and click **Connect and send a test**.
+   Go to **Settings**, then under **Workspace** open **Slack, API and MCP**. Paste the webhook in the **Slack** card.
 
-1. **Set the default alert size**
+1. **Pick the default alert size**
 
-   Pick a **Default alert size** of 3, 5, 10 or 15 points and click **Save**.
+   Choose a **Default alert size** of 3, 5, 10 or 15 points.
+
+1. **Connect**
+
+   Click **Connect and send a test**. Arrowsterr says "Connected. Check Slack for a test message." The card then shows **Connected**.
 
 </Steps>
 
+To change the size later, pick a new **Default alert size** and click **Save**. To stop Slack alerts, click **Disconnect** and confirm. Brands with their own channel keep theirs.
+
+If the card says "AI apps, Slack, Zapier and the API are on Pro and up," your plan does not include Slack alerts.
+
 ## Slack alerts for one brand
 
-To send a brand's alerts to its own channel, or give it its own alert size, go to **Settings**, then under **Brand** open **Slack and alerts**.
+To send a brand's alerts to its own channel, or give it its own alert size, go to **Settings**, then under **Brand** open **Slack and alerts**. Pick the brand at the top if you have more than one.
 
-* **Slack channel** shows **Own channel**, **Workspace channel** or **Not connected**.
-* **Alert size** uses the workspace default unless you pick another size for this brand.
+| Setting | What it shows |
+| - | - |
+| **Slack channel** | **Own channel**, **Workspace channel** or **Not connected** |
+| **Alert size** | **Workspace default**, with the workspace's size, or 3, 5, 10 or 15 points for this brand |
+
+To give the brand its own channel, paste a Slack webhook and click **Connect and send a test**. To go back to the workspace channel, click **Disconnect**. Only admins and owners can change these settings.
+
+The alert size applies to the brand's alert emails and Slack messages.
 
 :::note
 Agencies can send each client's alerts to that client's own Slack channel this way.
@@ -67,14 +107,52 @@ Agencies can send each client's alerts to that client's own Slack channel this w
 
 ## Send alerts to your own tools
 
-The `visibility.alert` webhook event fires on the same triggers, so you can send alerts to Zapier or your own code. See [API and webhooks](/developers/api/).
+The `visibility.alert` webhook event fires on the same triggers, so you can send alerts to Zapier or your own code. The `daily.result` event fires after every daily check with the brand's visibility and its change. See [API and webhooks](/developers/api/).
 
-## Plans
+AI Shopping sends its own alerts to Slack and webhooks. See [AI Shopping](/ai-visibility/ai-shopping/).
 
-| Plan | Visibility alerts |
-| - | - |
-| Free | Not included |
-| Starter | Not included |
-| Pro | Included |
-| Agency | Included |
-| Enterprise | Included |
+## Common questions
+
+<details>
+<summary>Why didn't I get an alert today?</summary>
+
+An alert only goes out when visibility moved by at least your alert size, or a competitor passed you. A brand also needs a check before today to compare with. Check that **Visibility alerts** is on under **Notifications**, and that your plan is Pro or higher.
+
+</details>
+
+<details>
+<summary>Can I get alerts in Slack but no emails?</summary>
+
+Yes. Turn off **Visibility alerts** under **Settings**, **Account**, **Notifications**. Slack alerts keep coming as long as Slack is connected.
+
+</details>
+
+<details>
+<summary>Who can connect Slack?</summary>
+
+Admins and owners. Editors and viewers can see whether Slack is connected, but cannot change it. See [Team and roles](/workspace/team-and-roles/).
+
+</details>
+
+<details>
+<summary>Why does a small change on one AI not trigger an alert?</summary>
+
+The alert looks at the brand's visibility across the AIs checked on both days. A move on one AI only counts as far as it moves that total.
+
+</details>
+
+<details>
+<summary>Does each teammate get the alert email?</summary>
+
+Yes, unless they turned it off. Each member of the workspace gets their own copy with their own unsubscribe link.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="See the answers behind a move." />
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="See who passed you." />
+  <LinkCard title="API and webhooks" href="/developers/api/" description="Send alerts to Zapier or your own code." />
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Move up to Pro for alerts." />
+</CardGrid>

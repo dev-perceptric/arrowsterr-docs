@@ -1,0 +1,93 @@
+---
+title: "Build a content engine from plan to published post"
+description: "Build a Content Plan, auto-schedule its dates, write outlines and drafts with the Agentic Writer, and publish each article to your CMS on its due date."
+sidebar:
+  label: "Build a content engine"
+  order: 7
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+A content engine is a steady pace of pages that target the searches your buyers make. In Arrowsterr, the Content Plan picks the keywords, the Calendar gives each one a date, and the Agentic Writer turns each one into an article you publish to your site. This recipe sets up the whole chain once, so each week only needs a review.
+
+**Goal:** a 12-week plan where every piece goes from keyword to published post on its due date.
+
+**Plan:** Starter and up. The Content Plan starts on Starter.
+
+## Before you start
+
+* Connect your CMS on the **Integrations** page. Only admins can connect a site. See [Publishing](/content/publishing/).
+* Check the brand's **Tone of voice** under **Settings**, then **Brand**. The writer needs the brand's website and its tone of voice before it writes.
+
+<Steps>
+
+1. **Build the plan**
+
+   Under **Plan & Create**, open **Opportunities**. Click **Build my plan**. An agent studies your business and fills the plan with up to 120 keywords. You can follow its steps while it works, such as **Reading the sitemap** and **Grouping keywords into pages**.
+
+1. **Set your pace**
+
+   Pick **Posts per week**, from 1 to 5, and a **Start on** date. Match the pace to your plan's article limit:
+
+   | Plan | Articles a month | A pace that fits |
+   | - | - | - |
+   | Starter | 3 | Under 1 a week |
+   | Pro | 20 | Up to 4 a week |
+   | Agency | 60 | 5 a week, across several brands |
+
+1. **Auto-schedule**
+
+   Click **Auto-schedule**. Every undated piece gets a **Due** date. Purchase-stage keywords go first, then the rest by search volume. You can undo it. Open **Calendar** and switch to **Month** or **Week** to see what ships when.
+
+1. **Prune the plan**
+
+   Look down the **Impact** and **Chance** columns. Delete pieces that do not fit your business: tick them and click **Delete**. Change the **Owner** on pieces a teammate will review.
+
+1. **Write the outlines**
+
+   Click **Write outline** on the next pieces due. The writer researches each topic and plans every section. Then click **Review outline**, check the H1, the slug, the meta and each section card, and click **Write draft**.
+
+   To write several at once, tick pieces and click **Write drafts**.
+
+1. **Skip the review step, if you like**
+
+   Once you trust the outlines, an admin can turn on **Write without review** under **Settings**, then **Workspace**, then **AI**. The draft then starts as soon as its outline is written.
+
+1. **Edit the drafts**
+
+   Open each draft from the **Drafts** page. The editor saves as you type. Use **Regenerate** with a note such as "Shorter intro" for a fresh draft. Regenerating does not count against your article limit.
+
+1. **Publish on the due date**
+
+   In a draft, click **Publish** and pick your site under **Publish to**. Choose **Schedule**. The date starts on the piece's due date, so you only need to check the time. Click **Schedule**. Arrowsterr confirms with "Scheduled."
+
+   When the post goes live, its status in the plan moves to **Published**.
+
+</Steps>
+
+## Your weekly routine
+
+Once the engine runs, each week takes a short pass:
+
+* On **Calendar**, check what is due this week and next.
+* Review the outlines and drafts for next week's pieces.
+* Schedule each finished draft to publish.
+
+On paid plans, click **Refresh plan** once every 30 days to add new keywords. Until then, the button shows the next refresh date.
+
+## What good looks like
+
+* Every piece in the next two weeks has a draft or a scheduled post.
+* The plan's **Status** column moves from **Planned** to **Published** at your pace.
+* Over time, the topics you publish on rise on the [Prompts](/ai-visibility/prompts/) page and on Google, in [Rank tracking](/organic-research/rank-tracking/).
+
+:::tip
+Track the keywords you publish for on the **Traffic** page. Create a project for your blog and add each keyword as its post goes live, so you see where it ranks each day.
+:::
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Every column, view and bulk action." />
+  <LinkCard title="Agentic Writer" href="/content/agentic-writer/" description="Outlines, drafts, modules and the editor." />
+</CardGrid>

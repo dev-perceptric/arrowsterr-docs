@@ -1,0 +1,87 @@
+---
+title: "Arrowsterr integrations: CMS, analytics, Slack and AI apps"
+description: "Every Arrowsterr integration in one place: publish to your CMS, read Google Analytics, send Slack alerts, run Zapier and connect Claude, ChatGPT or Cursor."
+sidebar:
+  label: "Overview"
+  order: 1
+---
+
+import { CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
+
+This page lists every integration Arrowsterr has, what each one does, which plan it needs and who can set it up. Click a name in the tables to open its setup guide.
+
+## Where you set them up
+
+Integrations live in four places in the app.
+
+| What | Where in Arrowsterr | Who can set it up |
+| - | - | - |
+| Publishing sites (CMS) | **Integrations**, under **Publish** in the sidebar | Admins |
+| Google Analytics | **Settings**, then **Brand**, then **Google Analytics** | Editors and admins |
+| Slack for one brand | **Settings**, then **Brand**, then **Slack and alerts** | Admins |
+| Slack for the workspace, API keys, Zapier and AI apps | **Settings**, then **Workspace**, then **Slack, API and MCP** | Admins |
+
+Publishing sites, Google Analytics and the brand Slack channel belong to one brand. Pick the brand first when your workspace has more than one.
+
+## Publish to your site
+
+Send finished drafts from Arrowsterr to your CMS as a draft, live, or on a schedule. Publishing works on every plan.
+
+| Integration | Plan | What it does | How you connect |
+| - | - | - | - |
+| [WordPress](/integrations/wordpress/) | <Badge text="All plans" variant="success" /> | One post per article, kept in sync, with categories, tags, images, SEO fields and schema | One-click approval in WordPress, or an application password |
+| [Webflow](/integrations/webflow/) | <Badge text="All plans" variant="success" /> | Adds an item to your blog collection | Sign in with Webflow, or a site API token |
+| [Framer](/integrations/framer/) | <Badge text="All plans" variant="success" /> | Adds an item to your blog collection and publishes the site | Project link and API key |
+| [Shopify](/integrations/shopify/) | <Badge text="All plans" variant="success" /> | Adds an article to your store's blog | Approve in Shopify, or an Admin API token |
+| [HubSpot](/integrations/hubspot/) | <Badge text="All plans" variant="success" /> | Adds a post to your HubSpot blog | Sign in with HubSpot, or a private app token |
+| [Ghost](/integrations/ghost/) | <Badge text="All plans" variant="success" /> | Adds a post with its SEO fields and schema | Admin API key and API URL |
+| [Wix](/integrations/wix/) | <Badge text="All plans" variant="success" /> | Adds a post to your Wix blog | API key and site ID |
+| [Webhook](/integrations/webhook/) | <Badge text="All plans" variant="success" /> | Sends each article as JSON to your own code | Your address and an optional signing secret |
+
+:::note
+Free includes one article to try with the Agentic Writer. See [Plans and billing](/workspace/plans-and-billing/) for article limits on each plan.
+:::
+
+## Measure and get alerts
+
+| Integration | Plan | What it does |
+| - | - | - |
+| [Google Analytics 4](/integrations/google-analytics/) | <Badge text="All plans" variant="success" /> | Counts visits from AI assistants to your pages and shows them on the Sources page |
+| [Slack](/integrations/slack/) | <Badge text="Pro and up" variant="caution" /> | Posts a message when AI visibility moves by your alert size or a competitor overtakes you |
+| [Zapier](/integrations/zapier/) | <Badge text="Pro and up" variant="caution" /> | Starts a Zap on daily results, visibility alerts, ready briefs and published posts. Invite only for now |
+
+## Use Arrowsterr from your AI app
+
+Arrowsterr runs a remote MCP server at `https://app.arrowsterr.com/api/mcp`. Your AI app reads your AI visibility, competitors, sources and Content Plan, and can add prompts or plan pieces when you ask.
+
+| Integration | Plan | How you connect |
+| - | - | - |
+| [Claude](/integrations/claude/) | <Badge text="Starter and up" variant="note" /> | Add a custom connector in Claude's settings |
+| [ChatGPT](/integrations/chatgpt/) | <Badge text="Starter and up" variant="note" /> | Turn on developer mode and create a connector |
+| [Claude Code](/integrations/claude-code/) | <Badge text="Starter and up" variant="note" /> | Run one command, then sign in with `/mcp` |
+| [Cursor](/integrations/cursor/) | <Badge text="Starter and up" variant="note" /> | Add the server to `mcp.json`, then click **Login** |
+
+Each MCP tool call uses 1 task from your plan. Keyword research uses 10.
+
+## Skills in Zippie
+
+[Skills](/integrations/skills/) are ready-made playbooks for Zippie, the AI agent inside Arrowsterr. They cover technical SEO, internal links, on-page fixes, AI visibility, reports and writing. Type `/` in a Zippie chat to pick one.
+
+## Plans at a glance
+
+| Integration | Free | Starter | Pro | Agency | Enterprise |
+| - | - | - | - | - | - |
+| Publishing sites | Yes | Yes | Yes | Yes | Yes |
+| Google Analytics | Yes | Yes | Yes | Yes | Yes |
+| MCP server (Claude, ChatGPT, Claude Code, Cursor) | No | Yes | Yes | Yes | Yes |
+| Slack alerts | No | No | Yes | Yes | Yes |
+| API keys and Zapier | No | No | Yes | Yes | Yes |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish a draft and update it later." href="/content/publishing/" />
+  <LinkCard title="MCP server" description="Every MCP tool and its task cost." href="/developers/mcp/" />
+  <LinkCard title="API and webhooks" description="Endpoints and events for your own tools." href="/developers/api/" />
+  <LinkCard title="Plans and billing" description="What each plan includes." href="/workspace/plans-and-billing/" />
+</CardGrid>

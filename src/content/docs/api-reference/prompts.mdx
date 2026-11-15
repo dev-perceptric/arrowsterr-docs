@@ -1,0 +1,115 @@
+---
+title: "GET /prompts"
+description: "Get every prompt Arrowsterr tracks for a brand, plus the topics that group them. See which questions the daily checks ask ChatGPT, Gemini and other AIs."
+sidebar:
+  label: "GET /prompts"
+  order: 6
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Returns the prompts Arrowsterr tracks for a brand, and the topics that group them. Daily checks ask every AI model these prompts.
+
+```http
+GET https://app.arrowsterr.com/api/v1/prompts?brand_id={brand_id}
+```
+
+## Parameters
+
+| Name | In | Type | Required | Description |
+| - | - | - | - | - |
+| `brand_id` | query | string | Yes | The brand's id, from [`GET /brands`](/api-reference/brands/). |
+
+## Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl "https://app.arrowsterr.com/api/v1/prompts?brand_id=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14" \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const brandId = '3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14';
+const res = await fetch(`https://app.arrowsterr.com/api/v1/prompts?brand_id=${brandId}`, {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { prompts, topics } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/prompts",
+    params={"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"},
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+data = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+## Response
+
+`200 OK`
+
+```json
+{
+  "brand": {
+    "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "name": "Acme"
+  },
+  "prompts": [
+    "best crm for startups",
+    "crm with the best email integration",
+    "hubspot alternatives for small teams",
+    "cheapest crm for a 5 person sales team"
+  ],
+  "topics": [
+    {
+      "name": "CRM for startups",
+      "prompts": ["best crm for startups", "cheapest crm for a 5 person sales team"]
+    },
+    {
+      "name": "CRM integrations",
+      "prompts": ["crm with the best email integration", "hubspot alternatives for small teams"]
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `brand` | object | The brand's `id` and `name`. |
+| `prompts` | array of strings | Every tracked prompt for the brand. `[]` when there are none. |
+| `topics` | array | The brand's topics. `[]` when there are none. |
+| `topics[].name` | string | The topic's name. |
+| `topics[].prompts` | array of strings | The prompts in that topic. |
+
+## Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `Brand not found. Get its id from /api/v1/brands.` The `brand_id` is missing or does not belong to this workspace. |
+| 500 | `The API is not set up on the server.` |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="GET /visibility" href="/api-reference/visibility/" description="How often AI names the brand." />
+  <LinkCard title="add_prompts MCP tool" href="/api-reference/mcp-tools/#add_prompts" description="Track new prompts from your AI app." />
+  <LinkCard title="Prompts in the app" href="/ai-visibility/prompts/" description="Add and organize prompts." />
+</CardGrid>

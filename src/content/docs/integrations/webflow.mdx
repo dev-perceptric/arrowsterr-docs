@@ -1,0 +1,152 @@
+---
+title: "Connect Webflow and publish to your blog collection"
+description: "Connect Webflow with a sign-in or a site API token, choose the blog collection and fields, and publish Arrowsterr drafts as live or draft CMS items."
+sidebar:
+  label: "Webflow"
+  order: 3
+---
+
+import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to connect a Webflow site to a brand, which fields Arrowsterr fills in your blog collection, how to disconnect, and what each error means. Publishing to Webflow works on every plan. Only admins can connect or disconnect a site.
+
+## Connect your site
+
+There are two ways to connect. When Arrowsterr offers **Sign in with Webflow**, use it. It finds your blog collection and its fields for you.
+
+<Tabs>
+  <TabItem label="Sign in with Webflow">
+
+<Steps>
+
+1. **Open Integrations**
+
+   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+
+1. **Pick Webflow**
+
+   Under **Connect where you publish**, find **Webflow** and click **Connect**.
+
+1. **Sign in**
+
+   Click **Sign in with Webflow**. A Webflow window opens. Sign in and pick your site. The button reads **Waiting for Webflow...** until you finish.
+
+1. **Check the result**
+
+   Arrowsterr shows **Webflow connected** with the collection it picked, like "Collection: Blog Posts". Click **Done**.
+
+</Steps>
+
+Arrowsterr asks Webflow to read your sites and read and write your CMS. It uses the first shared site that has a collection that looks like a blog and has a rich text field.
+
+  </TabItem>
+  <TabItem label="Site API token">
+
+<Steps>
+
+1. **Open the token form**
+
+   In **Integrations**, click **Connect** on **Webflow**. If you see **Sign in with Webflow**, click **Use a site token** instead.
+
+1. **Open Webflow**
+
+   Click **Open Webflow** and pick your site.
+
+1. **Make a token**
+
+   Open **Site settings**, then **Apps & integrations**, then **API access**. Generate a token with CMS read and write, then paste it into **API token**.
+
+1. **Copy the collection ID**
+
+   Open your blog collection's settings and copy its collection ID. Paste it into **Blog collection ID**.
+
+1. **Add field slugs (optional)**
+
+   If your collection uses different field names from Webflow's blog template, type the slugs of your rich text, summary and image fields.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr reads the collection and shows its name.
+
+</Steps>
+
+  </TabItem>
+</Tabs>
+
+### Fields for a site token
+
+| Field | Example | Required |
+| - | - | - |
+| **API token** | | Yes |
+| **Blog collection ID** | `64f1c2...` | Yes |
+| **Rich text field slug** | `post-body` | No. Arrowsterr uses `post-body` when empty |
+| **Summary field slug** | `post-summary` | No. Arrowsterr uses `post-summary` when empty |
+| **Image field slug** | `main-image` | No. Without it, no image is sent |
+
+## What Arrowsterr sends to Webflow
+
+| Publish panel field | Webflow field |
+| - | - |
+| **Title** | Name |
+| **Slug** | Slug |
+| Article body | Your rich text field |
+| **Schema (JSON-LD)** | Added to the end of the rich text field as a script |
+| **Meta description** | Your summary field |
+| **Featured image URL** | Your image field, when one is set |
+
+Interactive modules go into the body as self-contained frames. A broken module is left out.
+
+**Draft** saves the item as a draft. **Publish now** publishes the item live. **Schedule** saves it as a draft now and publishes it live at the time you pick, with the article as it is then.
+
+:::note
+Webflow does not send back the post's address, so the Publish panel shows no link after you publish.
+:::
+
+### Update an item
+
+Publish again, or click **Sync to CMS** on the draft, to update the same item. Once an item is live, the panel only offers **Live**. Sending it back as a draft would take it off your site.
+
+## Disconnect
+
+In **Integrations**, find the site under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Items already published stay on your site. You can also delete the API token in Webflow.
+
+If your workspace has more than one brand, use the **Brand** menu on the site's card to move it to another brand.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Webflow said no: ..." | Webflow turned down the test. Check the token has CMS read and write, and that the collection ID belongs to this site |
+| "Your browser blocked the Webflow window. Allow pop-ups for this site, or paste the keys." | Allow pop-ups, or click **Use a site token** |
+| "Webflow access was not allowed." | You turned down access in Webflow. Sign in again and allow it |
+| "No Webflow site was shared. Sign in again and pick your site." | Pick a site in the Webflow window |
+| "None of the shared sites has a blog collection with a rich text field. Add one in Webflow, then sign in again." | Add a collection with a rich text field in Webflow |
+| "The sign-in link expired. Try again." | Start again from **Connect** |
+| "You need admin access to connect a publishing site." | Ask an admin to connect the site |
+| "Webflow connected, but the site didn't show up. Reload and check Settings." | Reload the page and look under **Connected** |
+| "This post is live. Publish now updates it." | You tried to save a live item as a draft. Use **Live** to update it |
+| "Could not publish: ..." | Webflow returned an error. The text after it says why |
+
+## FAQ
+
+<details>
+<summary>What if I sign in with Webflow again?</summary>
+
+If you sign in again for the same collection, Arrowsterr refreshes that site.
+
+</details>
+
+<details>
+<summary>Why didn't my featured image show up?</summary>
+
+With a site token, Arrowsterr only sends the image when you fill in **Image field slug**. With **Sign in with Webflow**, it finds the image field for you when the collection has one.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="Framer" description="Publish to a Framer CMS collection." href="/integrations/framer/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+</CardGrid>

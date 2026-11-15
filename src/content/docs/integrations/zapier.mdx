@@ -1,0 +1,171 @@
+---
+title: "Use Zapier with Arrowsterr triggers and searches"
+description: "Connect Arrowsterr to Zapier with an API key, start Zaps on daily results, visibility alerts, ready briefs and published posts. Invite only, on Pro and up."
+sidebar:
+  label: "Zapier"
+  order: 12
+---
+
+import { Steps, CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
+
+This page shows how to connect Arrowsterr to Zapier, which triggers and searches the Zapier app has, what data each trigger sends, and how to stop a Zap. Zapier is on Pro and up. Only admins can create the API key it needs.
+
+:::caution[Invite only for now]
+The Arrowsterr app on Zapier is not public yet. Until it is, Arrowsterr shares an invite link with customers. Ask the Arrowsterr team for the link, then open it while signed in to Zapier.
+:::
+
+## Triggers
+
+Each trigger is an instant trigger. Zapier subscribes when you turn a Zap on and unsubscribes when you turn it off.
+
+| Trigger | When it fires |
+| - | - |
+| **Daily result** | Every day, after a brand's AI answers are checked: its visibility and the change since the last check |
+| **Visibility alert** | When a brand's AI visibility moves by your alert size, or a competitor overtakes it |
+| **Brief ready** | When a content brief is ready |
+| **Post published** | When a draft is published live to a CMS |
+
+## Searches
+
+| Search | What it finds |
+| - | - |
+| **Find brand** | A brand in your workspace, with its `id`, `name` and `domain` |
+| **Get visibility** | A brand's AI visibility by day |
+
+## Connect Zapier
+
+<Steps>
+
+1. **Create an API key**
+
+   In Arrowsterr, go to **Settings**. Under **Workspace**, open **Slack, API and MCP**. In the **API keys and Zapier** card, type a name like `Zapier` and click **Create key**.
+
+1. **Copy the key**
+
+   Arrowsterr shows "Copy your key now. It won't be shown again." Click **Copy**. Keys start with `aw_live_`.
+
+1. **Open the invite link**
+
+   Open the Arrowsterr invite link for Zapier and accept it.
+
+1. **Connect your account**
+
+   In a Zap, pick Arrowsterr and choose a trigger. When Zapier asks for your account, paste the key. Zapier checks it and names the connection after your workspace.
+
+1. **Test the trigger**
+
+   Zapier loads a sample for the trigger so you can map its fields. Turn the Zap on when you are done.
+
+</Steps>
+
+## Trigger data
+
+Every trigger sends JSON with an `event` field and the fields below. These are the samples Zapier shows.
+
+### Daily result
+
+```json
+{
+  "event": "daily.result",
+  "brand": { "id": "b_123", "name": "Acme", "domain": "acme.com" },
+  "day": "2026-10-10",
+  "visibility": 46,
+  "previous": 41,
+  "change": 5,
+  "competitors": [
+    { "name": "Competitor A", "visibility": 38 },
+    { "name": "Competitor B", "visibility": 27 }
+  ]
+}
+```
+
+### Visibility alert
+
+```json
+{
+  "event": "visibility.alert",
+  "brand": { "id": "b_123", "name": "Acme", "domain": "acme.com" },
+  "day": "2026-10-10",
+  "visibility": 34,
+  "previous": 41,
+  "change": -7,
+  "reasons": ["AI visibility fell 7 points", "Competitor A overtook you"]
+}
+```
+
+### Brief ready
+
+```json
+{
+  "event": "brief.ready",
+  "brand": { "id": "b_123", "name": "Acme", "domain": "acme.com" },
+  "keyword": "best crm for startups",
+  "item_id": "c_123",
+  "url": "https://app.arrowsterr.com/editorial-calendar"
+}
+```
+
+### Post published
+
+```json
+{
+  "event": "post.published",
+  "title": "Best CRM for startups",
+  "url": "https://acme.com/blog/best-crm-for-startups",
+  "cms": "wordpress"
+}
+```
+
+Visibility compares only the AIs checked on both days, since some AIs are checked weekly.
+
+## See and remove Zapier's webhooks
+
+Each Zap that is on makes one webhook in Arrowsterr. You can see them in **Settings**, then **Slack, API and MCP**, in the **Webhooks** card. Each one shows its event, the start of its address, **Zapier** and the date. An admin can click **Remove** to stop one.
+
+A workspace can have up to 50 webhooks.
+
+## Stop using Zapier
+
+- Turn the Zap off in Zapier. Zapier removes its webhook.
+- To cut off Zapier fully, click **Revoke** next to the key in the **API keys and Zapier** card. The box warns "Anything using it stops working." Click **Revoke**.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Add your API key in the X-API-Key header." | Paste the key into Zapier's account field |
+| "This API key is not valid." | The key is wrong or was revoked. Create a new one |
+| "The API is on Pro and up." | Upgrade the workspace on [Plans and billing](/workspace/plans-and-billing/) |
+| "This workspace is read-only." | Sort out billing for the workspace |
+| "A workspace can have up to 50 webhooks." | Turn off Zaps you don't use, or remove old webhooks |
+
+## FAQ
+
+<details>
+<summary>Can I use Zapier on Starter?</summary>
+
+No. Zapier needs an API key, and API keys are on Pro and up. <Badge text="Pro and up" variant="caution" />
+
+</details>
+
+<details>
+<summary>Can I get these events without Zapier?</summary>
+
+Yes. Subscribe your own address with the API. See [API and webhooks](/developers/api/).
+
+</details>
+
+<details>
+<summary>Does the key show again later?</summary>
+
+No. Arrowsterr only saves a fingerprint of it. The list shows its name, its first characters and when it was last used.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="API and webhooks" description="The endpoints Zapier uses." href="/developers/api/" />
+  <LinkCard title="Slack" description="Alerts straight to a Slack channel." href="/integrations/slack/" />
+  <LinkCard title="Plans and billing" description="Zapier is on Pro and up." href="/workspace/plans-and-billing/" />
+</CardGrid>

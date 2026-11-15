@@ -1,0 +1,469 @@
+---
+title: "MCP tools reference"
+description: "Every tool on the Arrowsterr MCP server with its input parameters, what it returns, whether it changes data and its task cost, plus the ready-made prompts."
+sidebar:
+  label: "MCP tools"
+  order: 12
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
+
+The Arrowsterr MCP server lets an AI app read your AI visibility, competitors, sources and Content Plan, and make changes when you ask. This page lists every tool and its inputs. To connect an app, see [Connect the MCP server](/developers/mcp/). The MCP server is on Starter and up.
+
+## Server
+
+```text
+https://app.arrowsterr.com/api/mcp
+```
+
+The server speaks JSON-RPC 2.0 over HTTP `POST`. Each request gets one JSON reply on the same `POST`. There is no event stream, so `GET` and `DELETE` return `405`. You can send one message or a batch (a JSON array). When a request holds only notifications, the server answers `202` with no body.
+
+Supported protocol versions: `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. If you ask for another version in `initialize`, the server answers with `2025-11-25`.
+
+| Method | Does |
+| - | - |
+| `initialize` | Returns the protocol version, server info and instructions for the model |
+| `ping` | Returns an empty result |
+| `tools/list` | Lists the tools on this page |
+| `tools/call` | Runs a tool |
+| `prompts/list` | Lists the [ready-made prompts](#ready-made-prompts) |
+| `prompts/get` | Returns a ready-made prompt's text |
+| `resources/list`, `resources/templates/list` | Return empty lists |
+
+## Authentication
+
+Sign in with OAuth from apps that support it, like Claude and ChatGPT. Apps without sign-in can send an [API key](/api-reference/authentication/) as `Authorization: Bearer aw_live_...` or in `X-API-Key`.
+
+| Status | `error` |
+| - | - |
+| 401 | `Sign in to Arrowsterr, or send your API key as a Bearer token or in X-API-Key.` The response has a `WWW-Authenticate` header that points to the OAuth metadata. |
+| 401 | `Add your API key in the X-API-Key header.` or `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The MCP server is on Starter and up.` |
+
+## Tasks and limits
+
+- Each tool call uses 1 task from your plan.
+- `keyword_research` uses 10 tasks instead, unless the same search ran in the last 30 days. Then it uses none. If the search fails, the tasks are given back.
+- A workspace can make up to 60 tool calls a minute. Past that, the tool returns the error `Rate limit: 60 tool calls a minute. Wait a moment and try again.`
+
+## Call a tool
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/mcp \
+  -H "Authorization: Bearer aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": { "name": "get_ai_visibility", "arguments": { "brand": "acme.com", "days": 7 } }
+  }'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/mcp', {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer aw_live_your_key',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'tools/call',
+    params: { name: 'get_ai_visibility', arguments: { brand: 'acme.com', days: 7 } },
+  }),
+});
+const { result } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.post(
+    "https://app.arrowsterr.com/api/mcp",
+    headers={"Authorization": "Bearer aw_live_your_key"},
+    json={
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": "get_ai_visibility", "arguments": {"brand": "acme.com", "days": 7}},
+    },
+)
+result = res.json()["result"]
+```
+
+  </TabItem>
+</Tabs>
+
+A tool returns its data twice: as JSON text in `content`, for the model to read, and as an object in `structuredContent`. Tools that change data put a one-line summary before the JSON text.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"brand\":{\"name\":\"Acme\",\"domain\":\"acme.com\"},\"days\":7,\"topic\":\"all\",\"model\":\"all\",\"answers\":840,\"visibility\":42.3,...}"
+      }
+    ],
+    "structuredContent": {
+      "brand": { "name": "Acme", "domain": "acme.com" },
+      "days": 7,
+      "topic": "all",
+      "model": "all",
+      "answers": 840,
+      "visibility": 42.3,
+      "visibilityBefore": 39.1,
+      "sentiment": 71,
+      "sentimentBefore": 68,
+      "position": 2.4,
+      "positionBefore": 2.9,
+      "rank": "2 of 14",
+      "byModel": [
+        { "model": "ChatGPT", "visibility": 48.6, "before": 44.2, "answers": 280 },
+        { "model": "Gemini", "visibility": 37.9, "before": 36, "answers": 280 }
+      ],
+      "byTopic": [
+        { "topic": "CRM for startups", "prompts": 12, "visibility": 51.2 }
+      ],
+      "topCompetitors": [
+        { "name": "Northwind", "domain": "northwind.com", "visibility": 47.1, "position": 1.8, "sentiment": 74, "mentions": 396 }
+      ]
+    }
+  }
+}
+```
+
+### Errors
+
+When a tool fails, the result has `isError: true` and the message in `content`. The model can read it and try again. Common messages:
+
+| Message | Cause |
+| - | - |
+| `This workspace has no brands yet. Add one in the Arrowsterr app first.` | The workspace has no brands. |
+| `This workspace has 3 brands. Say which one: ...` | `brand` was left out and the workspace has more than one brand. |
+| `No brand matches "...". This workspace has: ...` | No brand matches `brand`. |
+| `No topic called "...". Topics: ...` | No topic matches `topic`. |
+| `No answers from "...". Models with answers: ...` | No AI model matches `engine`. |
+| `No AI answers for Acme in the last 30 days yet. Daily checks fill this in, or run a check in the app.` | There is no data for the period. |
+| `Acme has no Content Plan or Topic Bank yet. Open Content Plan in the app once to set it up.` | The Content Plan and Topic Bank tools need the plan set up first. |
+| `Rate limit: 60 tool calls a minute. Wait a moment and try again.` | The workspace made more than 60 calls in a minute. |
+
+An unknown tool name returns a JSON-RPC error with code `-32602` and the message `Unknown tool: <name>`.
+
+| Code | Message |
+| - | - |
+| `-32700` | `The body is not valid JSON.` |
+| `-32600` | `Send JSON-RPC 2.0.` or `Empty batch.` |
+| `-32601` | `Unknown method: <method>` |
+| `-32602` | `Unknown tool: <name>` or `Unknown prompt: <name>` |
+
+## Shared inputs
+
+Most tools take these inputs. They are listed again in each tool's table.
+
+| Name | Type | Description |
+| - | - | - |
+| `brand` | string | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | How many days back to look. Default 30, max 365. Changes are against the same number of days before. |
+| `topic` | string | Only this topic (a group of prompts). Leave out for all topics. |
+| `engine` | string | Only this AI model, like ChatGPT, Perplexity, Gemini, Claude or AI Overview. Leave out for all. |
+
+Names match without case. A part of a name works too, so `acme` finds `acme.com`.
+
+## Tools
+
+| Tool | Changes data | Tasks |
+| - | - | - |
+| [`list_brands`](#list_brands) | No | 1 |
+| [`get_ai_visibility`](#get_ai_visibility) | No | 1 |
+| [`get_visibility_trend`](#get_visibility_trend) | No | 1 |
+| [`get_prompts`](#get_prompts) | No | 1 |
+| [`get_prompt_answers`](#get_prompt_answers) | No | 1 |
+| [`get_competitors`](#get_competitors) | No | 1 |
+| [`get_cited_sources`](#get_cited_sources) | No | 1 |
+| [`get_content_plan`](#get_content_plan) | No | 1 |
+| [`get_topic_bank`](#get_topic_bank) | No | 1 |
+| [`keyword_research`](#keyword_research) | No | 10, or 0 for a search from the last 30 days |
+| [`add_to_content_plan`](#add_to_content_plan) | Yes | 1 |
+| [`update_content_plan`](#update_content_plan) | Yes | 1 |
+| [`remove_from_content_plan`](#remove_from_content_plan) | Yes, deletes | 1 |
+| [`add_prompts`](#add_prompts) | Yes | 1 |
+
+:::caution
+The server tells the model to confirm with you before it calls `add_to_content_plan` or `add_prompts`. `remove_from_content_plan` asks the model to confirm too.
+:::
+
+### list_brands
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Every brand this workspace tracks, with its topics and how many prompts each has. Start here to find brand names.
+
+This tool takes no inputs.
+
+**Returns** `brands`: a list with each brand's `id`, `name`, `domain`, `checkedDaily`, `prompts` (how many) and `topics` (each with `name` and a count of `prompts`).
+
+### get_ai_visibility
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+How often AI answers (ChatGPT, Perplexity, Gemini, Claude, Google AI Overview) name the brand. Returns visibility (% of answers that name it), sentiment (0 to 100), average position in the list, rank among brands, the change from the period before, and the split by model and by topic.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | How many days back to look. Default 30, max 365. Changes are against the same number of days before. |
+| `topic` | string | No | Only this topic (a group of prompts). Leave out for all topics. |
+| `engine` | string | No | Only this AI model, like ChatGPT, Perplexity, Gemini, Claude or AI Overview. Leave out for all. |
+
+**Returns** `brand`, `days`, `topic` and `model` (the filters used, `all` when left out), `answers`, `visibility`, `visibilityBefore`, `sentiment`, `sentimentBefore`, `position`, `positionBefore`, `rank` (like `2 of 14`), `byModel` (each with `model`, `visibility`, `before`, `answers`), `byTopic` (each with `topic`, `prompts`, `visibility`) and `topCompetitors` (up to 8, each with `name`, `domain`, `visibility`, `position`, `sentiment`, `mentions`).
+
+### get_visibility_trend
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Visibility by day for the brand and its top competitors, to see what moved and when.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | How many days back to look. Default 30, max 365. Changes are against the same number of days before. |
+| `topic` | string | No | Only this topic (a group of prompts). Leave out for all topics. |
+| `engine` | string | No | Only this AI model, like ChatGPT, Perplexity, Gemini, Claude or AI Overview. Leave out for all. |
+| `competitors` | array of strings | No | Brands to compare. Default: the 4 most named. The first 8 are used. |
+
+**Returns** the filters used, `brands` (the brand and the competitors compared) and `series`: one entry per day with `day` and each brand's visibility under its name.
+
+### get_prompts
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Every tracked prompt with the brand's visibility, position and sentiment, where each AI model ranked it in its latest answer, and the brands named most often for that prompt.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | How many days back to look. Default 30, max 365. Changes are against the same number of days before. |
+| `topic` | string | No | Only this topic (a group of prompts). Leave out for all topics. |
+| `engine` | string | No | Only this AI model, like ChatGPT, Perplexity, Gemini, Claude or AI Overview. Leave out for all. |
+
+**Returns** the filters used and `prompts`: each with `prompt`, `topic`, `answers`, `visibility`, `position`, `sentiment`, `latest` (each model's latest result, like `#2` or `not named`) and `mostNamed` (up to 5 brand names).
+
+### get_prompt_answers
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+The latest answer from each AI model for one prompt: the full text, the brands it named in order, the sites it cited, and where the brand ranked. Use it to see why a competitor wins a prompt.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `prompt` | string | Yes | The prompt, or a few words from it. |
+
+It looks at answers from the last 60 days.
+
+**Returns** `brand`, `prompt` (the tracked prompt that matched) and `answers`: one per model, with `model`, `at`, `brandRank`, `sentiment`, `brandsNamed` (up to 15, like `1. Northwind` or `2. Acme (you)`), `sitesCited` (up to 10 URLs) and `text` (the answer, up to 6,000 characters).
+
+### get_competitors
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Every brand AI names next to this one, with visibility, average position, sentiment and its quadrant: Leader (named often and high), Challenger (named often, lower), Niche King (named less, but high), Rising Star (named less and lower). Pass a topic to see who wins that niche. Also returns the most favorably described brand and the leader of each topic.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | How many days back to look. Default 30, max 365. Changes are against the same number of days before. |
+| `topic` | string | No | Only this topic (a group of prompts). Leave out for all topics. |
+| `engine` | string | No | Only this AI model, like ChatGPT, Perplexity, Gemini, Claude or AI Overview. Leave out for all. |
+| `limit` | number | No | How many brands. Default 15, max 50. |
+
+**Returns** the filters used, `answers`, `brands` (each with `name`, `domain`, `visibility`, `position`, `sentiment`, `mentions`, `quadrant`, and `you: true` on your brand), `mostFavorable` (`name` and `sentiment`) and `topicLeaders` (each with `topic`, `leader` and `youVisibility`).
+
+### get_cited_sources
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+The websites and pages AI answers link to for this brand's prompts, with how often and what kind of site each is (You, Competitor, UGC like Reddit, Reviews, Editorial, Reference, Corporate). Use it to find where to get mentioned.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | How many days back to look. Default 30, max 365. Changes are against the same number of days before. |
+| `topic` | string | No | Only this topic (a group of prompts). Leave out for all topics. |
+| `engine` | string | No | Only this AI model, like ChatGPT, Perplexity, Gemini, Claude or AI Overview. Leave out for all. |
+
+**Returns** the filters used, `answers`, `byType` (each `type` with its `share`), `sites` (up to 25, each with `domain`, `type`, `citedIn` like `18.5% of answers`) and `pages` (up to 25, each with `url`, `title`, `type`, `citedIn` and a count of `prompts`).
+
+### get_content_plan
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+The brand's Content Plan: each planned piece with its keyword, funnel stage, search volume, difficulty, status, due date and live URL.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `status` | string | No | Only pieces with this status. One of `planned`, `writing`, `review` or `published`. |
+
+**Returns** `brand` and `items` (up to 500, by due date): each with `id`, `keyword`, `stage`, `theme`, `volume`, `difficulty`, `intent`, `status`, `due_date`, `url`, `action`, `current_url` and `notes`.
+
+### get_topic_bank
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Keyword ideas saved for the brand but not planned yet, with volume, difficulty, intent and funnel stage.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+
+**Returns** `brand` and `keywords`: each with `keyword`, `volume`, `difficulty`, `intent`, `stage`, `theme`, `job` and `page`.
+
+### keyword_research
+
+<Badge text="Read only" variant="success" /> <Badge text="10 tasks" variant="caution" />
+
+Google keyword data from DataForSEO for the brand's market: search volume, difficulty (0 to 100), cost per click, intent and the 12-month trend. Uses 10 tasks from the plan, unless the same search ran in the last 30 days.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `keyword` | string | Yes | A seed keyword, like 'crm for agencies'. |
+| `mode` | string | No | `ideas`: broad ideas around the seed (default). `phrase`: keywords that contain it. `related`: what people also search. |
+| `limit` | number | No | How many keywords to return. Default 50, max 200. |
+
+**Returns** `keyword` (the seed as searched), `mode`, `market` (the brand's country, `United States` by default) and `keywords`: each with `keyword`, `volume`, `difficulty`, `cpc`, `intent` and `trend`.
+
+This tool needs the Organic Research toolset. It is the only tool that calls an outside service.
+
+### add_to_content_plan
+
+<Badge text="Changes data" variant="caution" /> <Badge text="1 task" variant="note" />
+
+Add keywords to the brand's Content Plan as planned pieces. Keywords already on the plan are skipped.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `items` | array of objects | Yes | Up to 50 pieces. |
+| `items[].keyword` | string | Yes | The keyword. |
+| `items[].stage` | string | No | Funnel stage: bofu ready to buy, mofu comparing, tofu learning. One of `bofu`, `mofu` or `tofu`. |
+| `items[].volume` | number | No | Search volume. |
+| `items[].difficulty` | number | No | Keyword difficulty. |
+| `items[].notes` | string | No | Angle or instructions for the writer. |
+| `items[].due_date` | string | No | YYYY-MM-DD |
+| `items[].update_url` | string | No | Set to improve an existing page instead of writing a new one. |
+
+**Returns** `brand`, `added` (how many were added) and `skipped` (how many were already on the plan). The text starts with a summary like `Added 3 of 4 to the Content Plan.`
+
+### update_content_plan
+
+<Badge text="Changes data" variant="caution" /> <Badge text="1 task" variant="note" />
+
+Change pieces already on the brand's Content Plan: status, due date, funnel stage, notes for the writer, the keyword, or the live URL. Find each piece by its id or keyword from get_content_plan. Only the fields you send change.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `items` | array of objects | Yes | Up to 50 changes. |
+| `items[].id` | string | No | The piece's id from get_content_plan. |
+| `items[].keyword` | string | No | The piece's keyword, when there is no id. |
+| `items[].new_keyword` | string | No | A new keyword for the piece. It must not already be on the plan. |
+| `items[].status` | string | No | One of `planned`, `writing`, `review` or `published`. |
+| `items[].stage` | string | No | Funnel stage: bofu ready to buy, mofu comparing, tofu learning. One of `bofu`, `mofu` or `tofu`. |
+| `items[].due_date` | string | No | YYYY-MM-DD, or an empty string to clear it. |
+| `items[].notes` | string | No | Angle or instructions for the writer. Replaces the old notes. |
+| `items[].url` | string | No | The live URL once it's published. |
+
+**Returns** `brand`, `updated` (the keywords of the pieces changed) and `not_found` (ids or keywords that matched nothing, or had nothing to change). The text starts with a summary like `Updated 2 pieces on the Content Plan.`
+
+### remove_from_content_plan
+
+<Badge text="Deletes data" variant="danger" /> <Badge text="1 task" variant="note" />
+
+Delete pieces from the brand's Content Plan, by id or keyword from get_content_plan. Their drafts in the writer stay. Confirm with the person first.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `ids` | array of strings | No | Piece ids from get_content_plan. The first 100 are used. |
+| `keywords` | array of strings | No | Keywords of pieces to delete, when there are no ids. The first 100 are used. |
+
+Send `ids`, `keywords` or both.
+
+**Returns** `brand` and `removed` (the keywords of the deleted pieces). The text starts with a summary like `Removed 2 pieces from the Content Plan.`
+
+### add_prompts
+
+<Badge text="Changes data" variant="caution" /> <Badge text="1 task" variant="note" />
+
+Start tracking new prompts for the brand under a topic. Daily checks ask every AI model these prompts. Respects the plan's prompt limit.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `topic` | string | Yes | The topic to add them to. A new topic is made if none has this name. |
+| `prompts` | array of strings | Yes | Questions a buyer would ask an AI, like 'best crm for small agencies'. Up to 20. |
+
+Prompts the brand already tracks are skipped. When the plan's prompt limit is reached, the rest go to `notAdded`. A brand can have up to 8 topics. A new topic fails when the brand already has 8.
+
+**Returns** `brand`, `topic`, `added` (the prompts now tracked) and `notAdded` (the prompts that did not fit in the plan's limit). The text starts with a summary like `Now tracking 3 more prompts. They are checked in the next daily run.`
+
+## Ready-made prompts
+
+The server offers three prompts your AI app can show as shortcuts. Get the list with `prompts/list` and the text with `prompts/get`. Each argument is cut to 200 characters.
+
+| Prompt | Arguments | Does |
+| - | - | - |
+| `weekly_ai_visibility_report` | `brand` (optional): Brand name or domain | A short client-ready summary of how AI answers talked about the brand this week. |
+| `find_content_gaps` | `brand` (optional): Brand name or domain | Prompts where competitors get named and the brand does not, turned into pieces for the Content Plan. |
+| `competitor_deep_dive` | `competitor` (required): The competitor's name. `brand` (optional): Your brand name or domain | Why one competitor wins in AI answers, and how to beat it. |
+
+When you leave out `brand`, the text says "my brand".
+
+<Tabs>
+  <TabItem label="weekly_ai_visibility_report">
+
+```text
+Write a weekly AI visibility report for {brand}. Use get_ai_visibility with days 7, then get_competitors and get_prompts for the same week. Lead with the one number that matters, then what went up, what went down and why, the competitor to watch, and 3 actions for next week. Plain language, short paragraphs.
+```
+
+  </TabItem>
+  <TabItem label="find_content_gaps">
+
+```text
+Find content gaps for {brand}. Use get_prompts to find prompts where the brand is not named, get_prompt_answers on the worst ones to see who wins and which sites get cited, and get_cited_sources for the sites to target. Suggest pages to write. Ask me before you call add_to_content_plan.
+```
+
+  </TabItem>
+  <TabItem label="competitor_deep_dive">
+
+```text
+Do a deep dive on {competitor} against {brand} in AI answers. Use get_competitors (overall and per topic), get_prompts, and get_prompt_answers on prompts where {competitor} beats us. Explain what AI says about them, which sites it cites for them, and a plan to win those prompts.
+```
+
+  </TabItem>
+</Tabs>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Connect the MCP server" href="/developers/mcp/" description="Add Arrowsterr to Claude, ChatGPT, Claude Code or Cursor." />
+  <LinkCard title="Authentication" href="/api-reference/authentication/" description="Create an API key for apps without sign-in." />
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Tasks and which plans include MCP." />
+</CardGrid>

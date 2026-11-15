@@ -5,54 +5,220 @@ sidebar:
   label: "Reports"
 ---
 
-Arrowsterr turns its pages into reports you can download, share or email on a schedule. The **Reports** page keeps all of them in three tabs: **Downloads**, **Schedules** and **Links**.
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+Arrowsterr turns its pages into reports you can download, share or email on a schedule. The **Reports** page, in the sidebar under **Reports**, keeps all of them in three tabs: **Downloads**, **Schedules** and **Links**.
+
+## Who can do what
+
+| Action | Who |
+| - | - |
+| Download a PDF | Everyone, including viewers |
+| Delete a PDF | Editors, admins and owners |
+| Share a link, change or revoke it | Editors, admins and owners |
+| Create, edit, pause or delete a schedule | Editors, admins and owners |
 
 ## Download a PDF
 
-Click **Download PDF** in the top bar of any page that has it. Pick a **Design**: **Arrowsterr**, or your **Brand Kit** for your own colors, fonts and logo. The PDF then shows up on the **Downloads** tab, with its brand, dates and design.
+These pages have **Download PDF** in the top bar:
 
-Reports you can download include:
+| Page | Report |
+| - | - |
+| Prompts | AI Visibility by Prompt |
+| Competitors | Competitive Analysis in AI Answers |
+| Sources | Sources AI Cites |
+| Research, Keywords | Keyword Report |
+| Research, Domains | Domain Report |
+| Research, Competitors | Keyword Gap |
 
-* AI Visibility by Prompt
-* Competitive Analysis in AI Answers
-* Sources AI Cites
-* Keyword Report
-* Domain Report
-* Keyword Gap
+<Steps>
 
-:::tip
-If a PDF takes longer than usual, click **Print this page instead**.
-:::
+1. **Set the page up**
+
+   Pick the **Time period**, **Topic** and **Model** you want. On Research, open the keyword, site or competitor you want. Research PDFs use saved results only.
+
+1. **Click Download PDF**
+
+   The window shows the report's title, the brand, and the dates and filters it covers.
+
+1. **Pick a design**
+
+   Choose **Arrowsterr**, or your brand's style. The brand style uses your Workspace Brand Kit and is on Agency and Enterprise. On other plans, it carries an **Agency** tag and stays off.
+
+1. **Download**
+
+   Click **Download**. It reads **Making your PDF…** while it works, then the file downloads.
+
+</Steps>
+
+If the PDF takes longer than usual, the window says so. Click **Print this page instead** to print the page from your browser.
+
+On Agency with no Workspace Brand Kit yet, click **Set up your Brand Kit**. See [Brand voice](/content/brand-voice/).
+
+## The Downloads tab
+
+Every PDF made from **Download PDF** or a schedule lands here, newest first.
+
+| Column | What it shows |
+| - | - |
+| **Report** | The report's name. A **Scheduled** tag marks PDFs a schedule made. |
+| **Brand** | The brand it covers |
+| **Dates** | The dates and filters, such as "Last 30 days · Pricing" |
+| **Design** | **Arrowsterr** or **Brand Kit** |
+| **Made** | When it was made |
+
+Each row shows **Download** when it is ready, **Making** while it works, or **Failed**. Hover **Failed** for the reason. Editors can click **Delete**. It deletes the file for everyone in the workspace.
+
+If the tab is empty, it says "Download a PDF from any page and it shows up here."
 
 ## Share a link
 
-On **Prompts** or **Competitors**, click **Share**, then **Copy link**. Anyone with the link can open the report. The **Links** tab lists every link with its views, when it expires, and whether it is **Open**, **Expired** or **Revoked**.
+<Steps>
 
-On Pro and up, open **Link settings** and turn on **Protect this link** to add a **Password** and an **Expires** date. To stop a link, revoke it. It stops opening for everyone at once.
+1. **Click Share**
+
+   On **Prompts** or **Competitors**, editors see a **Share** button in the top bar. Click it.
+
+1. **Copy the link**
+
+   Click **Copy link**. Anyone with the link can open a snapshot of the page.
+
+1. **Protect it (Pro and up)**
+
+   Under **Protect this link**, set an **Expires** date and a **Password**, then click **Save**.
+
+</Steps>
+
+| Message | What to do |
+| - | - |
+| "Passwords and expiry dates are on Pro and up." | Move up to Pro, or share the link without them. |
+| "Use a password of 6 to 100 characters." | Pick a longer or shorter password. |
+| "Pick an expiry date in the future." | Pick a later date. |
+| "This page is too large to share. Pick a topic or a model and try again." | Narrow the page with the filters, then share. |
+
+## The Links tab
+
+| Column | What it shows |
+| - | - |
+| **Report** | The page shared. A **Password** tag shows when it has one. |
+| **Brand** | The brand it covers |
+| **Shared** | When it was made |
+| **Views** | How many times it was opened. Hover for the last view. |
+| **Expires** | The expiry date, or **Never** |
+| **State** | **Open**, **Expired** or **Revoked** |
+
+On an open link, click **Copy link**. Editors also see **Settings**, to change the password and expiry, and **Revoke**. A revoked link stops opening for everyone at once. Share the page again for a new link.
 
 ## Schedule reports
 
-On the **Schedules** tab, create a schedule:
+Schedules email PDFs of your AI Visibility pages on a set day and time.
 
-| Field | What to set |
+<Steps>
+
+1. **Open the Schedules tab**
+
+   Click **New schedule**.
+
+1. **Fill in the schedule**
+
+   | Field | What to set |
+   | - | - |
+   | **Name** | What the schedule is called. Defaults to "Weekly report" or "Monthly report". |
+   | **Brand** | The brand it covers |
+   | **Pages** | Any of AI Visibility by Prompt, Competitive Analysis in AI Answers and Sources AI Cites |
+   | **Dates** | **Last 7 days**, **Last 30 days**, **Last 60 days** or **Last 90 days**, up to your plan's history |
+   | **Design** | **Arrowsterr**, or **Brand Kit** on Agency and Enterprise |
+   | **Repeats** | **Weekly** or **Monthly** |
+   | **Day** | A day of the week, or a day of the month from 1 to 28 |
+   | **Time**, **Time zone** | The hour it sends, and in which time zone |
+   | **Email addresses** | Up to 25 addresses, one per line |
+   | **Subject** | The email subject. Defaults to the brand and the name. |
+
+   Scheduled reports cover all topics and all models.
+
+1. **Save**
+
+   Click **Save**. The schedule starts as **Active**.
+
+</Steps>
+
+The list shows each schedule's **Pages**, **When**, **To**, **Next send** and **State**: **Active** or **Paused**.
+
+* **History** shows each send with its due date, its state such as **Sent** or **Sending**, and links to its PDFs.
+* **Pause** stops the emails. **Resume** starts them again.
+* **Edit** changes the schedule.
+* **Delete** stops it for good. PDFs it already made stay in Downloads.
+
+| Message | What to do |
 | - | - |
-| Name, Brand | What the schedule is called and which brand it covers |
-| Pages | The AI Visibility pages to include |
-| Dates | Last 7, 30, 60 or 90 days, up to your plan's history |
-| Design | Arrowsterr, or your Brand Kit with white-label |
-| Repeats | Weekly or Monthly, with a day, time and time zone |
-| Email addresses, Subject | Who gets it and the email subject |
-
-Each schedule shows its next send and whether it is **Active** or **Paused**, plus a history of what was sent.
+| "Scheduled reports are on Starter and up." | Click **Upgrade** to pick a plan. |
+| "Your plan has N active schedules. Pause one, or upgrade." | Pause a schedule, or move up a plan. |
+| "Pick at least one page." | Pick a page to send. |
+| "Add at least one email address." | Add an address. |
+| "Up to 25 email addresses." | Remove some addresses. |
+| "Check this address: ..." | Fix the address shown. |
 
 ## Limits by plan
 
-| Plan | Saved reports | Live links | Password and expiry | Schedules | White-label |
-| - | - | - | - | - | - |
-| Free | 1 | No | No | 0 | No |
-| Starter | 10 | Yes | No | 2 | No |
-| Pro | 50 | Yes | Yes | 10 | No |
-| Agency | Unlimited | Yes | Yes | Unlimited | Yes |
-| Enterprise | Unlimited | Yes | Yes | Unlimited | Yes |
+| Plan | Password and expiry | Active schedules | Brand Kit design |
+| - | - | - | - |
+| Free | No | 0 | No |
+| Starter | No | 2 | No |
+| Pro | Yes | 10 | No |
+| Agency | Yes | Unlimited | Yes |
+| Enterprise | Yes | Unlimited | Yes |
 
-Scheduled reports are on Starter and up. White-label reports, with your Brand Kit and nothing that says Arrowsterr, are on Agency.
+Paused schedules do not count toward your limit. Links and schedules you made before a downgrade keep working, except that schedules stop sending on Free.
+
+## Common questions
+
+<details>
+<summary>Why is the Brand Kit design grayed out?</summary>
+
+The Brand Kit design is on Agency and Enterprise. On those plans, it also needs a Workspace Brand Kit. Set one up under **Settings**, **Workspace**, **Workspace Brand Kit**.
+
+</details>
+
+<details>
+<summary>Why don't I see the Share button?</summary>
+
+Share is on the Prompts and Competitors pages, for editors, admins and owners. Viewers can download PDFs but cannot share links.
+
+</details>
+
+<details>
+<summary>Can a link show the latest numbers?</summary>
+
+A link opens a snapshot of the page as it was when you shared it. Share the page again to send newer numbers.
+
+</details>
+
+<details>
+<summary>What happens when I revoke a link?</summary>
+
+It stops opening for everyone at once. You cannot undo it. Share the page again to get a new link.
+
+</details>
+
+<details>
+<summary>Why can I only pick some date ranges in a schedule?</summary>
+
+The **Dates** menu only offers ranges within your plan's history.
+
+</details>
+
+<details>
+<summary>My PDF failed. What now?</summary>
+
+Hover **Failed** on the Downloads tab for the reason, then try **Download PDF** again. If it keeps taking too long, use **Print this page instead**.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Share or download your prompts report." />
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="Share the competitive analysis." />
+  <LinkCard title="Brand voice" href="/content/brand-voice/" description="Set up the Brand Kit for reports." />
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Get more schedules and white-label reports." />
+</CardGrid>

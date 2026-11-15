@@ -1,0 +1,84 @@
+---
+title: "Track your products in ChatGPT and AI Mode shopping"
+description: "Connect your catalog, pick the shopping prompts to track on ChatGPT and Google AI Mode, and act on flags for wrong prices, stock and resellers."
+sidebar:
+  label: "Track products in AI Shopping"
+  order: 8
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+When shoppers ask ChatGPT or Google AI Mode what to buy, the answer often comes with product cards. AI Shopping shows which products land in those cards, where yours sit, and at what price. This recipe sets it up and turns its flags into a short to-do list.
+
+**Goal:** know where your products show in AI product cards, and fix wrong prices and stock fast.
+
+**Plan:** AI Shopping shows for brands that sell products. Slack alerts for its flags need Pro and up.
+
+<Steps>
+
+1. **Turn it on for the brand**
+
+   Go to **Settings**, then under **Brand** open **AI Shopping**. On **Auto**, Arrowsterr decides if the brand sells products. Pick **On** if the page does not show in the sidebar. Add **Other names** your products go by on product cards, separated by commas.
+
+1. **Connect your catalog**
+
+   Open **AI Shopping** and click **Connect a store**. In the **Catalog** panel, add a source: **Connect Shopify**, **Connect Merchant Center** (then **Use this account**), or **Upload CSV**. Each source has **Sync now** and **Remove**.
+
+1. **Tell Arrowsterr what is yours**
+
+   Under **Is this yours?**, answer **Yes, ours** or **Not ours** for the products Arrowsterr finds. List the stores allowed to sell your products under **Your retailers** with **Add a store**, so their listings count too. Set a **Price floor** as a percent of your price, to flag sellers below it.
+
+1. **Pick your shopping prompts**
+
+   On the **Prompts** tab, click **Suggest prompts** for ideas from your catalog, or **Add** your own. Then **Track** them. Write them the way a shopper asks, such as "best running shoes for flat feet under $150". You can track up to 40, and each one runs twice a day on ChatGPT and AI Mode.
+
+1. **Wait for the first runs**
+
+   Until the first runs finish, the report shows **First answers on the way**. The **Product share by week** chart starts after two weeks of runs.
+
+1. **Read the report**
+
+   Pick **Both**, **ChatGPT** or **AI Mode**, and a range of 7, 30 or 90 days. On **Overview**, start with **Product share** and **Prompts you're in**. **Your products in AI answers** lists each product with its share, the store shown most and the price shown. Open **Products** and **Stores** for the detail behind it.
+
+1. **Work the flags**
+
+   Each flag points to one fix:
+
+   | Flag | What to do |
+   | - | - |
+   | **Your price differs** | Check the price in your store and your product feed |
+   | **Under your floor** | Contact the seller, or check your price floor |
+   | **Out of stock** | Restock, or check the stock in your feed |
+   | **Reseller** | Add the store to **Your retailers** if you approve it |
+   | **Not seen** | Write a prompt that fits the product, or improve its product page |
+
+1. **Run a deep check when it matters**
+
+   For a prompt you care about, run a **Deep check** on ChatGPT or AI Mode. It runs the prompt 20 times on that AI for a fuller picture. Use it before and after a big change, such as a new product page.
+
+</Steps>
+
+## Alerts
+
+On Pro and up, AI Shopping sends alerts to your Slack channel and to webhooks when:
+
+* A product shows a price from your store that differs from your catalog price
+* A product shows under your price floor
+* A product is out of stock but still shows
+* A store that is not on your retailer list sells your products
+* Your product share fell this week against last week
+
+Each alert is sent once. See [Alerts](/ai-visibility/alerts/) to connect Slack.
+
+## What good looks like
+
+* **Product share** and **Prompts you're in** rise over the weeks.
+* The **Your price differs** and **Out of stock** flags clear soon after you fix your feed.
+* Every store that sells your products is on **Your retailers**, or you know why it is not.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="AI Shopping" href="/ai-visibility/ai-shopping/" description="Every tab, stat and flag on the AI Shopping page." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Track brand questions across all 6 AIs." />
+</CardGrid>

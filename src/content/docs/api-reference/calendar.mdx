@@ -1,0 +1,142 @@
+---
+title: "GET /calendar"
+description: "Get every piece on a brand's Content Plan from the Arrowsterr API, with keyword, funnel stage, status, due date, owner, live URL and content brief status."
+sidebar:
+  label: "GET /calendar"
+  order: 8
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Returns every piece on a brand's Content Plan, the list the app shows on its Editorial Calendar. Pieces come back by due date, earliest first. Pieces with no due date come last.
+
+```http
+GET https://app.arrowsterr.com/api/v1/calendar?brand_id={brand_id}
+```
+
+## Parameters
+
+| Name | In | Type | Required | Description |
+| - | - | - | - | - |
+| `brand_id` | query | string | Yes | The brand's id, from [`GET /brands`](/api-reference/brands/). |
+
+## Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl "https://app.arrowsterr.com/api/v1/calendar?brand_id=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14" \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const brandId = '3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14';
+const res = await fetch(`https://app.arrowsterr.com/api/v1/calendar?brand_id=${brandId}`, {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { items } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/calendar",
+    params={"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"},
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+items = res.json()["items"]
+```
+
+  </TabItem>
+</Tabs>
+
+## Response
+
+`200 OK`
+
+```json
+{
+  "items": [
+    {
+      "id": "c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a",
+      "keyword": "best crm for startups",
+      "stage": "bofu",
+      "volume": 2400,
+      "difficulty": 41,
+      "status": "published",
+      "due_date": "2026-11-10",
+      "owner": "maria@acme.com",
+      "url": "https://acme.com/blog/best-crm-for-startups",
+      "action": "new",
+      "brief_status": "done"
+    },
+    {
+      "id": "9b7d2e4f-1a3c-4e5b-a6d8-7c9e0f1a2b3c",
+      "keyword": "crm data hygiene",
+      "stage": "tofu",
+      "volume": 590,
+      "difficulty": 22,
+      "status": "writing",
+      "due_date": "2026-11-24",
+      "owner": null,
+      "url": null,
+      "action": "update",
+      "brief_status": "running"
+    },
+    {
+      "id": "0e5f6a7b-8c9d-4e1f-b2a3-c4d5e6f7a8b9",
+      "keyword": "crm for real estate agents",
+      "stage": "mofu",
+      "volume": 1300,
+      "difficulty": 35,
+      "status": "planned",
+      "due_date": null,
+      "owner": null,
+      "url": null,
+      "action": "new",
+      "brief_status": null
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `items[].id` | string | The piece's id. |
+| `items[].keyword` | string | The piece's main keyword. |
+| `items[].stage` | string or null | Funnel stage: `bofu` (ready to buy), `mofu` (comparing) or `tofu` (learning). |
+| `items[].volume` | number or null | Monthly Google search volume. |
+| `items[].difficulty` | number or null | Keyword difficulty, 0 to 100. |
+| `items[].status` | string | `planned`, `brief`, `writing`, `review` or `published`. |
+| `items[].due_date` | string or null | The due date, as `YYYY-MM-DD`. |
+| `items[].owner` | string or null | Who the piece is assigned to. |
+| `items[].url` | string or null | The live URL once it is published. |
+| `items[].action` | string | `new` for a page to write, `update` for an existing page to improve. |
+| `items[].brief_status` | string or null | The content brief: `running`, `done` or `failed`. `null` when no brief was started. |
+
+## Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `No Editorial Calendar for this brand yet.` The brand has no Content Plan set up yet, or the `brand_id` is missing or wrong. |
+| 500 | `The API is not set up on the server.`, or a database error message |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="brief.ready webhook" href="/api-reference/webhooks/#briefready" description="Know when a brief is done." />
+  <LinkCard title="Content Plan MCP tools" href="/api-reference/mcp-tools/#get_content_plan" description="Read and change the plan from your AI app." />
+  <LinkCard title="Content Plan in the app" href="/content/content-plan/" description="Build and schedule your plan." />
+</CardGrid>

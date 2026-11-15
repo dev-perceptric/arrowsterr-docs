@@ -1,0 +1,200 @@
+---
+title: "Troubleshoot Arrowsterr messages and empty pages"
+description: "What each Arrowsterr error message and empty page means and what to do next, by area: sign-in, plans, prompts, research, content, publishing and reports."
+sidebar:
+  label: "Troubleshooting"
+  order: 4
+---
+
+This page lists the messages and empty pages you may see in Arrowsterr, grouped by area. Each one says what it means and what to do. Where a message has a number or a name in it, this page shows it as N or a short placeholder.
+
+## Sign-in and joining
+
+| Message | What it means | What to do |
+| - | - | - |
+| "That code is not right or has expired. Check the newest email." | The sign-in code was mistyped, or a newer email replaced it. | Open the newest email from Arrowsterr and use its code or link. |
+| "You were invited to a workspace. Use the email address the invite was sent to." | You opened an invite link. | Sign in with the same email address the invite went to. |
+| "That code is not right. Check the app and try the newest one." | The 6-digit code from your authenticator app did not match. | Type the code your app shows now. Codes change often, so use the newest one. |
+| "Please sign in again." | Your session ended. | Sign in again. |
+| **Pending invite** on a member | The person has not accepted yet. | Ask them to check their email. You can revoke the invite and send it again. |
+
+## Plans, tasks and limits
+
+| Message | What it means | What to do |
+| - | - | - |
+| "Your free trial has ended. Your data is safe." | The 7-day trial is over and the workspace moved to Free. | Pick a plan under **Settings**, then **Workspace**, then **Plans & billing**. Nothing was deleted. |
+| "This workspace is read-only. Your data is safe." | Billing needs fixing, so you can see your data but not change it. | An admin opens **Plans & billing**, then **Invoices & payment**, to update the card. |
+| "You've used this month's N tasks on *plan*. Buy a task pack to keep going, or they reset on *date*." | The month's tasks are used up, and any pack tasks you have do not cover this action. | Click **Buy tasks** for a task pack, or wait for the reset. Tracking prompts keeps running. |
+| "Your plan doesn't include *feature*. It starts on *plan*." | The feature is on a bigger plan. | An admin can click **Boost to** *plan* in the banner. |
+| "You've used today's N on-demand checks on *plan*. They reset tomorrow, or boost to *plan* now." | You used the day's on-demand checks. | Wait until tomorrow, or move up a plan. Daily checks still run. |
+| "Daily limit reached. This workspace used all its AI answers for today." | The workspace hit its cap of AI answers for the day, and the run stopped early. | Wait. It resets at midnight UTC. The next daily check fills in the rest. |
+| **Stopped at daily limit** in **Background actions** | A check hit the daily answer cap. | Same as above. |
+
+## Brands and prompts
+
+| Message | What it means | What to do |
+| - | - | - |
+| **Add your first brand**: "Ask an editor or admin to add one." | The workspace has no brands, and your role cannot add one. | Ask an editor or admin to add the brand. |
+| "Your first check is running. Scores fill in as each AI answers." | The first check started a moment ago. | Wait about 10 minutes. You can leave the page. |
+| **No results yet**: "They show up here after the next daily check." | No answers have come in for this brand, time period, topic or model yet. | Wait for the next check, or widen the **Time period** and set **Model** to **All models**. |
+| **Add the questions buyers ask** | The brand has no topics yet. | Click **+ Add topic** on the **Prompts** page, or import a CSV. |
+| "You have used all 25 prompts" in the **+ Add prompt** box | You reached the 25 prompts you can add by hand on the **Prompts** page. | Import more as a CSV under **Settings**, then **Jobs**, then **Imports and exports**. |
+| **+ Add topic** is greyed out | The brand has 8 topics, the most you can add by hand. | Add prompts to an existing topic, or import them. |
+| **Paused** next to a prompt | The prompt is past your plan's limit, usually after a downgrade. | Delete some prompts or move up a plan. It starts again when you have room. |
+| "No answer from *AI* for this prompt in this period." | That AI has not answered this prompt in the time period. | Pick a longer **Time period**. Claude and Perplexity are checked weekly. Free checks only ChatGPT and Google AI Overviews. |
+| "Not named yet" on the **Position** card | No answer in the period named your brand. | See [Win back a lost prompt](/recipes/win-back-a-lost-prompt/). |
+| "None in this period." under **Prompts they win** | This competitor does not beat you on any prompt in the time period. | Nothing to fix. Try a longer **Time period** to check. |
+
+## Imports and exports
+
+| Message | What it means | What to do |
+| - | - | - |
+| "No prompts found. Put one prompt per row, in a column named prompt (and topic, if you like)." | The file has no `prompt` column, or no rows. | Click **Get a template** and copy your prompts into it. |
+| "All N prompts are already in *brand*." | Every prompt in the file is already tracked. | Nothing to do. Check you picked the right **Brand**. |
+| "Your plan has room for N more prompts, and this file adds N. Remove some rows, or boost the plan." | The file has more new prompts than your plan has room for. | Remove rows, delete old prompts, or move up a plan. |
+| "Viewers can export, but only editors can import." | Your role is Viewer. | Ask an editor to import, or to change your role. |
+| "No AI answers for *brand* in the last N days." | No answers to export in that time. | Pick more days, or wait for the first check. |
+| "Saved the newest 5,000 answers. Pick fewer days for older ones." | The export hit the 5,000-row cap. | Export a shorter time span to get older answers. |
+| "The Content Plan is empty." | There is no plan to export. | Build the plan on **Opportunities** first. |
+| **Nothing has run yet** in **Background actions** | No checks, plan builds or drafts have run. | They show up here once they start. |
+
+## Google Analytics and Traffic
+
+| Message | What it means | What to do |
+| - | - | - |
+| "Ask an editor to connect Google Analytics." | Your role cannot connect it. | Ask an editor or admin. |
+| "That property is not on this Google account." | The Google account you signed in with cannot see that GA4 property. | Sign in with the Google account that has access to the property. |
+| "Google access was not allowed." | The Google sign-in was cancelled or access was declined. | Click **Connect Google Analytics** again and allow access. |
+| "Reconnect Google Analytics." | The connection to Google Analytics stopped working. | Connect it again under **Settings**, then **Brand**, then **Google Analytics**. |
+| **Track where you rank**: "Ask an editor to create a project." | There are no rank tracking projects, and your role cannot add one. | Ask an editor to click **New project**. |
+| **Checking** in the **Position** column | The first rank check has not finished. | Wait a few minutes. |
+| A position such as 100+ | The keyword was not found in the results Arrowsterr checked. | The page does not rank in that range yet. |
+
+## Research
+
+| Message | What it means | What to do |
+| - | - | - |
+| **Research isn't set up yet**: "Ask an editor to open Research once for *domain*." | Research has not been opened for this brand's site. | An editor opens **Research** once to set it up. |
+| "Enter a keyword of 2 to 80 characters, like crm for small business." | The keyword is too short or too long. | Type a keyword of 2 to 80 characters. |
+| "Up to 500 keywords at a time. This list has N." | The bulk list is over the cap. | Split it into lists of 500 or fewer. The same applies to sites. |
+| "Paste at least one keyword." | The bulk box is empty. | Paste keywords, one per line, or upload a CSV or TXT file. |
+| "You need editor access in this workspace to run a bulk analysis." | Your role is Viewer. | Ask an editor to run it. |
+| "Pick a different domain from your own." | You entered your own site as the competitor. | Type a competitor's domain. |
+| "That domain doesn't exist." | The domain could not be found. | Check the spelling. |
+
+## Content Plan
+
+| Message | What it means | What to do |
+| - | - | - |
+| "The Content Plan starts on Starter." | Free does not include the Content Plan. | Move up to Starter. Free can still use Research. |
+| "Refreshing the Content Plan every month is on paid plans." | Free and trial workspaces cannot refresh a plan. | Move up to a paid plan. |
+| "Your next refresh opens on *date*." | You refreshed the plan in the last 30 days. | Wait until that date. The **Next refresh** date also shows at the top. |
+| "Research is already running for this website." | A plan build is in progress. | Wait for it to finish. You can follow its steps on the page. |
+| "The last content plan stopped before it finished." | A plan build stopped part way. | Click **Build my plan** to start again. |
+| **Your Content Plan is empty** | You deleted every piece. | Click **Restore the AI's plan** to bring back the agent's picks. |
+| "Ask an editor to build the Content Plan." | Your role is Viewer. | Ask an editor. |
+
+## Agentic Writer
+
+| Message | What it means | What to do |
+| - | - | - |
+| **Add this brand's website**: "Drafts need it to write in the brand's voice." | The brand has no website saved. | Add the website in the brand's settings. |
+| "Fill in *fields* in Settings first." | The writer is missing brand settings, such as the tone of voice. | Fill in each field it names under **Settings**, then **Brand**. See [Brand voice](/content/brand-voice/). |
+| "This piece already has an outline. Write the draft instead." | You clicked to write an outline that exists. | Click **Write draft**. |
+| "Free includes 1 article to try. Get 3 a month on Starter." | You used Free's one article. | Move up to Starter. |
+| "This workspace used this month's N articles. Move up a plan for more, or ask us for a 10-article pack." | You reached the month's article limit. | Move up a plan, ask for a pack, or wait for the reset. **Regenerate** still works and does not count. |
+| **Replace your edits?** "This draft was edited by hand. Writing a new draft replaces those edits." | You clicked **Regenerate** on a draft you edited. | Confirm to replace it, or cancel and keep your edits. |
+| "This draft was deleted." | Someone deleted the draft. | Write a new draft from the plan. |
+| "Copy failed. Select the text and copy it." | Your browser blocked the copy. | Select the text and copy it by hand. |
+
+## Publishing
+
+| Message | What it means | What to do |
+| - | - | - |
+| "Connect a publishing site for this brand first." | The brand has no CMS connected. | An admin connects one on **Integrations**. |
+| **Admins connect sites** | Your role cannot connect a CMS. | Ask an admin. |
+| "Your browser blocked the WordPress window. Allow pop-ups for this site, or use an application password." | A pop-up blocker stopped the sign-in window. | Allow pop-ups for app.arrowsterr.com, or connect with an application password. The same applies to Webflow, Shopify and HubSpot. |
+| "The connection wasn't approved in WordPress." | You did not click **Yes, I approve of this connection**. | Connect again and approve it. |
+| "WordPress didn't send the connection back. Try again, or use an application password." | The WordPress approval did not finish. | Try again, or use an application password. |
+| "This user can't publish posts. Use an Author, Editor or Administrator." | The WordPress user's role is too low. | Connect with a user who can publish. |
+| "Arrowsterr Connector is not installed." | The WordPress plugin is missing. | Click **Download the plugin** and install it. Modules, SEO titles and schema need it. |
+| "Arrowsterr Connector *version* is out of date." | The plugin needs an update. | Download it again and upload it in WordPress. |
+| "The Admin API key looks like id:secret." | The Ghost key is in the wrong form. | Copy the full **Admin API key** from Ghost. |
+| "This project has no CMS collection. Add a blog collection in Framer first." | The Framer project has nowhere to put articles. | Add a blog collection in Framer, then connect again. |
+| "The site needs at least one member to write posts. Add yourself as a member in Wix." | Wix needs a member to own the posts. | Add yourself as a member in Wix. |
+| "That blog isn't in this store." | The Shopify blog ID does not match the store. | Check the blog ID. |
+| "The site answered N." | Your webhook returned an error code. | Check your code at that address and its signing secret. |
+| "That time has passed. It publishes now." | The schedule time is in the past. | Pick a later time, or let it publish now. |
+| **Edited in WordPress** or **Deleted in WordPress** | Someone changed the post in WordPress. | Click **Sync to CMS** to send your Arrowsterr version, or **Publish as new post**. |
+
+## Reports and share links
+
+| Message | What it means | What to do |
+| - | - | - |
+| **Your reports land here** | You have not downloaded a PDF yet. | Click **Download PDF** on any page. |
+| **Send reports on a schedule**: "Scheduled reports are on Starter and up." | Free has no schedules. | Move up to Starter. |
+| "Your plan has N active schedules. Pause one, or upgrade." | You reached your plan's schedule limit. | Pause or delete a schedule, or move up a plan. |
+| "Up to 25 email addresses." | The schedule has too many recipients. | Remove some, or make a second schedule. |
+| "Check this address: *address*." | An email address is not valid. | Fix the address. Put one per line. |
+| "Add at least one email address." or "Pick at least one page." | The schedule is missing recipients or pages. | Fill in the field. |
+| "Passwords and expiry dates are on Pro and up." | Your plan cannot protect links. | Move up to Pro. |
+| "Use a password of 6 to 100 characters." | The password is too short or too long. | Pick a password of 6 to 100 characters. |
+| "Pick an expiry date in the future." | The **Expires** date has passed. | Pick a later date. |
+| "This page is too large to share. Pick a topic or a model and try again." | The page holds too much data for one link. | Set **Topic** or **Model** in the top bar, then click **Share** again. |
+| "The link could not be copied. Open it and copy it from the address bar." | Your browser blocked the copy. | Open the link and copy it from the address bar. |
+| A PDF takes a long time | The PDF is still being made. | Click **Print this page instead**. |
+
+### What people opening your link may see
+
+| Message | What it means | What to do |
+| - | - | - |
+| **This report has a password** | The link is protected. | Type the password you were sent. |
+| "That password is not right." | The password does not match. | Check it with the person who sent the link. |
+| "Too many tries. Wait an hour, or ask for a new link." | Too many wrong passwords. | Wait an hour, or ask for a new link. |
+| "This report link has expired." | The link passed its **Expires** date. | Ask the sender for a new link. |
+| "This report is no longer shared." or "This link was revoked. Share the page again for a new one." | The sender revoked the link. | Ask the sender to share the page again. |
+| "This report link is not valid or was removed." | The address is wrong or the link was deleted. | Check the address, or ask for a new link. |
+| "This report can't be loaded right now. Try again in a few minutes." | A short outage. | Try again in a few minutes. |
+
+## Alerts and Slack
+
+| Message | What it means | What to do |
+| - | - | - |
+| "Slack alerts are on Pro and up." | Your plan does not include Slack. | Move up to Pro. |
+| "Connected. Check Slack for a test message." | The webhook works. | Check the channel for the test message. |
+| No alert after a big move | Each brand gets at most one alert email a day, and alerts fire only past your alert size. | Check the **Alert size** under **Settings**, then **Brand**, then **Slack and alerts**, and that **Visibility alerts** is on under **Notifications**. |
+
+## AI Shopping
+
+| Message | What it means | What to do |
+| - | - | - |
+| **AI Shopping** is missing from the sidebar | The brand is on **Auto**, and Arrowsterr found no products to sell. | Go to **Settings**, then **Brand**, then **AI Shopping**, and pick **On**. |
+| "No products found" next to **Auto** | Auto checked the brand and found no products. | Pick **On** if the brand does sell products. |
+| **Needs attention** on a catalog source | The source could not be read. | Click **Sync now**, or **Remove** it and connect again. |
+| **Pick an account** on Merchant Center | You connected Google but did not pick an account. | Pick the account and click **Use this account**. |
+| **First answers on the way** | The first shopping runs have not finished. | Wait for the runs. Each prompt runs twice a day. |
+| "The chart starts after two weeks of runs." | **Product share by week** needs two weeks of data. | Wait. |
+| **Too few runs** | There are not enough runs to show a share. | Pick a longer range, or run a **Deep check**. |
+| "No new prompts. Add your own above." | **Suggest prompts** found nothing new. | Type your own prompts and click **Add**. |
+
+## MCP server and API
+
+| Message | What it means | What to do |
+| - | - | - |
+| "You need to be an admin of a workspace to connect apps. Ask a workspace admin to connect it, or to make you an admin." | Only admins can connect AI apps. | Ask an admin. |
+| "Connecting AI apps is on Starter and up. Upgrade this workspace, or pick another one." | The workspace you picked is on Free. | Move up to Starter, or pick another workspace. |
+| "Rate limit: 60 tool calls a minute. Wait a moment and try again." | Your AI app made too many calls in a minute. | Wait a moment. Ask the app to do fewer steps at once. |
+| "This workspace has no brands yet. Add one in the Arrowsterr app first." | There is nothing to read yet. | Add a brand in the app. |
+| "This workspace has N brands. Say which one: ..." | Your question did not name a brand. | Name the brand or its domain in your question. |
+| "The plan tracks N prompts and all are in use. Remove some or upgrade." | `add_prompts` found no room. | Delete prompts or move up a plan. |
+| "A brand can have 8 topics. Add these to one of: ..." | The brand has 8 topics. | Ask the app to add the prompts to one of the topics it lists. |
+| "*brand* has no Content Plan or Topic Bank yet. Open Content Plan in the app once to set it up." | The brand has no plan. | Open **Opportunities** in the app and build the plan. |
+| "No AI answers for *brand* in the last N days yet. Daily checks fill this in, or run a check in the app." | No answers in that span. | Ask for more days, or wait for the next check. |
+| "Sign in to Arrowsterr, or send your API key as a Bearer token or in X-API-Key." | The request had no key or sign-in. | Connect through OAuth, or send an API key. |
+| API answers 401 | The key is missing or not valid. | Check the key under **Settings**, then **Workspace**, then **Slack, API and MCP**. |
+| API answers 402 | The workspace is read-only. | Fix billing under **Plans & billing**. |
+| API answers 403, or "Slack, Zapier and the API are on Pro and up." | The plan does not include the API. | Move up to Pro. |
+| "Brand not found. Get its id from /api/v1/brands." | The `brand_id` is wrong. | Call `GET /brands` for the right id. |
+| "A workspace can have up to 50 webhooks." | You reached the webhook cap. | Delete a subscription with `DELETE /webhooks/{id}`. |
+
+Still stuck? Ask Zippie in the app, or [contact us](https://arrowsterr.com/contact/).

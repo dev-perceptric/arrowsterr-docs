@@ -1,0 +1,172 @@
+---
+title: "Send Arrowsterr AI visibility alerts to Slack"
+description: "Connect a Slack incoming webhook for the workspace or one brand, pick an alert size of 3, 5, 10 or 15 points, and check the test message. On Pro and up."
+sidebar:
+  label: "Slack"
+  order: 11
+---
+
+import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This page shows how to send Arrowsterr alerts to Slack. You can connect one channel for the whole workspace, give a brand its own channel, and choose how big a move sends an alert. Slack alerts are on Pro and up. Only admins can connect or change them.
+
+## What Slack gets
+
+After each brand's daily check, Arrowsterr compares today's AI visibility with the last check. It posts to Slack when:
+
+- the brand's AI visibility rose or fell by at least the alert size, or
+- a competitor that was at or below the brand is now above it.
+
+Only the AIs checked on both days are compared, since some AIs run weekly.
+
+A message looks like this:
+
+> **Acme: AI visibility dropped**
+> • AI visibility fell 7 points, to 34%
+> • Competitor A overtook you: 38% vs your 34%
+>
+> Open Arrowsterr
+
+[AI Shopping](/ai-visibility/ai-shopping/) alerts go to the same channel, with the title "Acme: AI Shopping".
+
+## Create a Slack webhook
+
+<Steps>
+
+1. **Open Incoming Webhooks in Slack**
+
+   In Slack, go to **Apps → Incoming Webhooks → Add to Slack**.
+
+1. **Pick a channel**
+
+   Choose the channel for the alerts.
+
+1. **Copy the Webhook URL**
+
+   Copy the address Slack gives you. It starts with `https://hooks.slack.com/services/`.
+
+</Steps>
+
+## Connect Slack
+
+<Tabs>
+  <TabItem label="Whole workspace">
+
+<Steps>
+
+1. **Open Slack, API and MCP**
+
+   Go to **Settings**. Under **Workspace**, open **Slack, API and MCP**.
+
+1. **Paste the webhook**
+
+   In the **Slack** card, paste the Webhook URL.
+
+1. **Pick the default alert size**
+
+   Choose a **Default alert size**: 3, 5, 10 or 15 points.
+
+1. **Connect**
+
+   Click **Connect and send a test**. The button reads **Testing...** while it sends. You see "Connected. Check Slack for a test message." and the card shows **Connected**.
+
+</Steps>
+
+The test message in Slack reads **Arrowsterr is connected**, with the line "You'll get a message here when your AI visibility moves or a competitor overtakes you."
+
+To change the alert size later, pick a new **Default alert size** and click **Save**.
+
+  </TabItem>
+  <TabItem label="One brand">
+
+<Steps>
+
+1. **Open the brand's alerts**
+
+   Go to **Settings**. Under **Brand**, open **Slack and alerts**. If you have more than one brand, pick it in the **Brand** menu at the top.
+
+1. **Paste the webhook**
+
+   In the **Slack channel** card, paste the Webhook URL.
+
+1. **Connect**
+
+   Click **Connect and send a test**. You see "Connected. Check Slack for a test message." The card now says **Own channel**.
+
+1. **Pick an alert size (optional)**
+
+   In **Alert size**, keep **Workspace default** (it shows the workspace size, like "Workspace default (5 points)") or pick 3, 5, 10 or 15 points. Arrowsterr saves it right away.
+
+</Steps>
+
+The test message reads **Arrowsterr alerts for Acme**, with the line "You'll get a message here when Acme's AI visibility moves or a competitor overtakes it."
+
+  </TabItem>
+</Tabs>
+
+## Which channel and size a brand uses
+
+| Brand setting | Channel used | Alert size used |
+| - | - | - |
+| Has its own channel | The brand's channel | The brand's size, or the workspace default |
+| No channel of its own | The workspace channel | The brand's size, or the workspace default |
+| Neither is connected | No Slack message | |
+
+The **Slack channel** card on a brand shows **Own channel**, **Workspace channel** or **Not connected**. The default alert size is 5 points.
+
+## Alert size options
+
+| Option | Where | Sends an alert when visibility moves by at least |
+| - | - | - |
+| 3 points | Workspace and brand | 3 points |
+| 5 points | Workspace and brand | 5 points (the default) |
+| 10 points | Workspace and brand | 10 points |
+| 15 points | Workspace and brand | 15 points |
+| Workspace default | Brand only | The workspace's size |
+
+A competitor passing the brand sends an alert at any size.
+
+## Disconnect
+
+- **Workspace:** In the **Slack** card, click **Disconnect**. The box asks "Stop Slack alerts for brands without their own channel?" Click **Disconnect**. Brands with their own channel keep getting alerts.
+- **One brand:** In **Slack and alerts**, click **Disconnect**. The box says the brand's alerts go back to the workspace's channel. Click **Disconnect**.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Paste a Slack webhook URL. It starts with https://hooks.slack.com/services/." | Copy the Webhook URL from Slack's Incoming Webhooks page |
+| "Slack said no: Slack returned ..." | Slack turned down the test message. Make a new webhook in Slack and paste it again |
+| "Slack alerts are on Pro and up." | Upgrade on [Plans and billing](/workspace/plans-and-billing/) |
+| "Slack, Zapier and the API are on Pro and up." | Upgrade on [Plans and billing](/workspace/plans-and-billing/) |
+
+## FAQ
+
+<details>
+<summary>Why didn't I get an alert today?</summary>
+
+Visibility moved less than the alert size, and no competitor passed the brand. Or this is the brand's first check, so there is nothing to compare yet.
+
+</details>
+
+<details>
+<summary>Can editors connect Slack?</summary>
+
+No. Only admins can connect Slack or change the alert size.
+
+</details>
+
+<details>
+<summary>Does Slack replace email alerts?</summary>
+
+No. Email alerts are set by each person. See [Alerts](/ai-visibility/alerts/).
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Alerts" description="Email and Slack alerts, and what triggers them." href="/ai-visibility/alerts/" />
+  <LinkCard title="Zapier" description="Send the same events to other apps." href="/integrations/zapier/" />
+  <LinkCard title="Plans and billing" description="Slack is on Pro and up." href="/workspace/plans-and-billing/" />
+</CardGrid>

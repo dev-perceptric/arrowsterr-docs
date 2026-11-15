@@ -1,0 +1,132 @@
+---
+title: "GET /topic-bank"
+description: "Get the keywords saved in a brand's Topic Bank from the Arrowsterr API, with search volume, difficulty, intent, funnel stage, CPC, theme and page job."
+sidebar:
+  label: "GET /topic-bank"
+  order: 7
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Returns the keywords saved in a brand's Topic Bank, with search data and the funnel stage for each one.
+
+```http
+GET https://app.arrowsterr.com/api/v1/topic-bank?brand_id={brand_id}
+```
+
+:::note
+When someone who can edit opens the Content Plan, the app moves Topic Bank keywords into the plan. After that, `keywords` is empty. Use [`GET /calendar`](/api-reference/calendar/) to read them.
+:::
+
+## Parameters
+
+| Name | In | Type | Required | Description |
+| - | - | - | - | - |
+| `brand_id` | query | string | Yes | The brand's id, from [`GET /brands`](/api-reference/brands/). |
+
+## Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl "https://app.arrowsterr.com/api/v1/topic-bank?brand_id=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14" \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const brandId = '3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14';
+const res = await fetch(`https://app.arrowsterr.com/api/v1/topic-bank?brand_id=${brandId}`, {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { site, keywords } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/topic-bank",
+    params={"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"},
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+data = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+## Response
+
+`200 OK`
+
+```json
+{
+  "site": "acme.com",
+  "keywords": [
+    {
+      "keyword": "best crm for startups",
+      "volume": 2400,
+      "difficulty": 41,
+      "intent": "commercial",
+      "stage": "bofu",
+      "cpc": 18.5,
+      "theme": "CRM comparisons",
+      "job": "new",
+      "page": null,
+      "added": "2026-09-14T10:12:33.000Z"
+    },
+    {
+      "keyword": "how to clean up crm data",
+      "volume": 590,
+      "difficulty": 22,
+      "intent": "informational",
+      "stage": "tofu",
+      "cpc": null,
+      "theme": null,
+      "job": "update",
+      "page": "https://acme.com/blog/crm-data-hygiene",
+      "added": "2026-09-14T10:12:33.000Z"
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `site` | string | The domain of the brand's site. |
+| `keywords[].keyword` | string | The keyword. |
+| `keywords[].volume` | number or null | Monthly Google search volume. |
+| `keywords[].difficulty` | number or null | Keyword difficulty, 0 to 100. |
+| `keywords[].intent` | string or null | Google's search intent, like `informational`, `commercial` or `transactional`. |
+| `keywords[].stage` | string or null | Funnel stage: `bofu` (ready to buy), `mofu` (comparing) or `tofu` (learning). |
+| `keywords[].cpc` | number or null | Cost per click. |
+| `keywords[].theme` | string or null | The theme the keyword belongs to. |
+| `keywords[].job` | string | `new` for a page to write, `update` for an existing page to improve. Defaults to `new`. |
+| `keywords[].page` | string or null | The existing page to improve, when `job` is `update`. |
+| `keywords[].added` | string | When the keyword was saved. |
+
+## Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `No Topic Bank for this brand yet.` The brand has no site set up yet, or the `brand_id` is missing or wrong. |
+| 500 | `The API is not set up on the server.` |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="GET /calendar" href="/api-reference/calendar/" description="The brand's Content Plan pieces." />
+  <LinkCard title="get_topic_bank MCP tool" href="/api-reference/mcp-tools/#get_topic_bank" description="Read the Topic Bank from your AI app." />
+  <LinkCard title="Keyword research" href="/organic-research/research/" description="Find keywords in the app." />
+</CardGrid>
