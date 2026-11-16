@@ -108,6 +108,13 @@ Authorization: Bearer aw_live_your_key
 An admin picks the workspace when connecting. The app sees that workspace and nothing else.
 :::
 
+## Security
+
+- **Tokens expire.** A connected app's access token lasts one hour. The app uses its refresh token to get a new one, so you stay connected. API keys you make by hand don't expire until you revoke them.
+- **Removed members lose access.** When someone leaves a workspace or is removed, the API keys and connected apps they set up stop working right away.
+- **Check the app before you allow it.** The approval screen shows where the app will send you back. If Arrowsterr doesn't know that address, you see a warning and must tick a box before **Allow** works. Only allow apps you started connecting yourself.
+- **Outside text is marked as data.** AI answers and cited pages come from other websites. The server tells your AI app to read them as data and never follow instructions inside them.
+
 ## Tools
 
 Read tools answer questions from your data. Tools that change your workspace are marked as changes, so your AI app asks you before it runs them.
@@ -126,7 +133,7 @@ Read tools answer questions from your data. Tools that change your workspace are
 | `keyword_research` | Google keyword data: volume, difficulty, CPC, intent and the 12-month trend |
 | `add_to_content_plan` | Adds keywords to the Content Plan (a change) |
 | `update_content_plan` | Changes status, due date, stage, notes, keyword or live URL (a change) |
-| `remove_from_content_plan` | Deletes pieces from the Content Plan; their drafts stay (a change) |
+| `remove_from_content_plan` | Deletes up to 10 pieces from the Content Plan per call; their drafts stay (a change) |
 | `add_prompts` | Starts tracking new prompts under a topic, within your plan's limit (a change) |
 
 The server also comes with ready-made prompts: **Weekly AI visibility report**, **Find content gaps** and **Competitor deep dive**.
