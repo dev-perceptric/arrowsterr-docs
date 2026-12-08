@@ -21,7 +21,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Get started', items: ['index', ...['add-your-brand', 'first-prompts', 'read-your-results', 'connect-your-site', 'the-interface'].map((p) => `get-started/${p}`)] },
         group('AI Visibility', 'ai-visibility', ['prompts', 'competitors', 'sources', 'alerts', 'ai-shopping']),
-        group('Organic Research', 'organic-research', ['research', 'rank-tracking']),
+        group('SEO Research', 'organic-research', ['research', 'rank-tracking']),
         group('Content', 'content', ['content-plan', 'agentic-writer', 'publishing', 'brand-voice']),
         group('Reports', 'reports', ['reports']),
         group('Workspace', 'workspace', ['plans-and-billing', 'team-and-roles']),
