@@ -1,11 +1,11 @@
 ---
 title: "Arrowsterr API and webhooks"
-description: "Pull brands, AI visibility, prompts, your Topic Bank and Editorial Calendar from the Arrowsterr REST API, and get webhooks for daily results and alerts."
+description: "Pull brands, AI visibility, prompts, your Topic Bank and Content Plan from the Arrowsterr REST API, and get webhooks for daily results and alerts."
 sidebar:
   label: "API and webhooks"
 ---
 
-The Arrowsterr API gives your own tools read access to your brands, AI visibility, prompts, Topic Bank and Editorial Calendar, and sends webhooks when results change. It is on Pro and up.
+The Arrowsterr API gives your own tools read access to your brands, AI visibility, prompts, Topic Bank and Content Plan, and sends webhooks when results change. It is on Pro and up.
 
 ## Authentication
 
@@ -35,7 +35,7 @@ Base URL: `https://app.arrowsterr.com/api/v1`
 | GET | `/visibility?brand_id=…&days=30` | AI visibility by day, with the top competitors and the AIs checked that day |
 | GET | `/prompts?brand_id=…` | Tracked prompts and topics |
 | GET | `/topic-bank?brand_id=…` | Topic Bank keywords: volume, difficulty, intent, stage, CPC, theme, job |
-| GET | `/calendar?brand_id=…` | Editorial Calendar items with status, due date, brief status and live URL |
+| GET | `/calendar?brand_id=…` | Content Plan items with status, due date, brief status and live URL |
 | GET | `/webhooks` | Your webhook subscriptions and the list of events |
 | POST | `/webhooks` | Subscribe with `{ "url": "https://…", "event": "daily.result" }`, or `"*"` for all events. Returns `{ id }`. |
 | DELETE | `/webhooks/{id}` | Stop a subscription |
