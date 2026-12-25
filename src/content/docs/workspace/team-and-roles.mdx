@@ -1,39 +1,62 @@
 ---
-title: "Invite your team and set roles"
-description: "Invite people to your Arrowsterr workspace and choose their role: Owner, Admin, Editor or Viewer. See what each role can do and how many seats each plan has."
+title: "Workspace roles, permissions, seats and access control"
+description: "Role permission matrix for Arrowsterr workspaces, invite rules, seat counting, email domain access, SAML SSO, 2-step sign-in and access errors."
 sidebar:
   label: "Team and roles"
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Inviting your team means everyone sees the same numbers, and roles let you decide who can change things. This page shows what each role can do, how to invite someone, and how to let people from your company join on their own. You'll find it all under **Settings**, then **Members**.
+Access in Arrowsterr is granted per workspace. Each member has one of four roles, and the role applies to every brand in that workspace. A person can belong to several workspaces with a different role in each.
+
+## Requirements
+
+| Task | Role | Where |
+| - | - | - |
+| Invite, change roles, remove people | Admin | **Settings**, then **Members** |
+| Turn on email domain access | Admin | **Settings**, then **Identity and access** |
+| Secure your own account | Any | **Settings**, then **Password and security** |
+
+Seats depend on the plan. See [Seats](#seats).
 
 ## Roles
 
-| Role | What they can do |
-| --- | --- |
-| Owner | Full control. The person who made the workspace. |
-| Admin | Invites people, changes roles, renames the workspace |
-| Editor | Adds brands, edits prompts, runs checks |
-| Viewer | Sees the dashboard and prompts |
+Roles are cumulative: each one includes everything the roles below it can do.
 
-Some actions need a specific role:
+| Rank | Role | Scope |
+| - | - | - |
+| 4 | Owner | Full control, including deleting the workspace. The person who created it. One per workspace |
+| 3 | Admin | Members, billing, integrations and API keys |
+| 2 | Editor | Brands, prompts, research, content, publishing and reports |
+| 1 | Viewer | Read access, exports and PDFs |
 
-| Action | Who can do it |
-| --- | --- |
-| Connect a site for publishing | Admins |
-| Connect Slack, Microsoft Teams or Discord | Admins |
-| Make API keys and connect apps for Zippie | Admins |
-| Buy or change a plan | Admins |
-| Connect an AI app through MCP | Admins pick the workspace |
-| Connect Google Analytics | Editors and up |
-| Build the Content Plan, run research, write drafts | Editors and up |
-| Share a page as a link, or set up email reports | Editors and up |
-| Import prompts | Editors and up |
-| Export prompts and answers | Everyone, including viewers |
+## Permission matrix
 
-Imports and exports are under **Settings**, then **Imports and exports**, on the **Data** tab. When a viewer opens a tool they can't use, Arrowsterr shows a note to ask an editor.
+| Action | Viewer | Editor | Admin | Owner |
+| - | - | - | - | - |
+| See dashboards, prompts, research and drafts | Yes | Yes | Yes | Yes |
+| Export prompts and answers, download PDFs | Yes | Yes | Yes | Yes |
+| Ask Zippie questions | Yes | Yes | Yes | Yes |
+| Leave the workspace | Yes | Yes | Yes | No |
+| Add, edit or delete brands | No | Yes | Yes | Yes |
+| Edit and import prompts, run AI Shopping deep checks | No | Yes | Yes | Yes |
+| Run research, build the Content Plan, write drafts | No | Yes | Yes | Yes |
+| Publish and sync articles | No | Yes | Yes | Yes |
+| Share pages as links, schedule email reports | No | Yes | Yes | Yes |
+| Create and edit Zippie skills | No | Yes | Yes | Yes |
+| Connect Google Analytics | No | Yes | Yes | Yes |
+| Connect, move or disconnect a publishing site | No | No | Yes | Yes |
+| Connect Slack, Microsoft Teams or Discord | No | No | Yes | Yes |
+| Create and revoke API keys, remove webhooks | No | No | Yes | Yes |
+| Approve an AI app through MCP, connect apps for Zippie | No | No | Yes | Yes |
+| Buy or change a plan, buy task packs | No | No | Yes | Yes |
+| Invite and remove members, change roles | No | No | Yes | Yes |
+| Rename the workspace, change its picture | No | No | Yes | Yes |
+| Ask support to delete the workspace | No | No | No | Yes |
+
+The plan also limits what a role can do. An admin on Starter, for example, can't create an API key, because keys are on Pro and up. [Plans and billing](/workspace/plans-and-billing/) lists each plan's features.
+
+API keys and connected AI apps act on the workspace as a whole and don't inherit the role of the person who created them. The keys and apps a member set up stop working when that member leaves or is removed.
 
 ## Invite someone
 
@@ -45,38 +68,115 @@ Imports and exports are under **Settings**, then **Imports and exports**, on the
 
 1. **Create the invite**
 
-   Under **New invite**, type their email, pick a **Role** and click **Create invite**.
+   Under **New invite**, type the person's email, pick a **Role** and click **Create invite**. The default role is **Editor**. **Owner** can't be assigned.
 
-1. **Send them the link**
+1. **Send the link**
 
-   Arrowsterr shows a link for that person. Copy it and send it to them yourself, in an email or a chat. They sign in or create an account with the same email address to join.
+   Copy the link and send it yourself. Arrowsterr doesn't email it.
 
 </Steps>
 
-Until they accept, the invite stays under **Pending invite**, where you can copy the link again or click **Revoke**. A pending invite takes up a seat, so it helps to revoke the ones you no longer need.
+| Invite property | Behavior |
+| - | - |
+| Recipient | Must sign in or sign up with the invited email address |
+| Use | Single use |
+| Expiry | None. The link works until it's accepted or revoked |
+| Seat | Reserved while the invite is open |
+| Location | **Pending invite**, where an admin can copy the link again or click **Revoke** |
 
 ## Change a role or remove someone
 
-In **Members**, admins can pick a new role from the menu next to a person's name, or click **Remove**. The owner's role can't be changed there. If you'd like to leave a workspace yourself, click **Leave workspace**.
+In **Members**, an admin picks a new role from the menu next to a person, or clicks **Remove**. The owner's role can't be changed, and the owner can't be removed. Any other member can click **Leave workspace**.
 
-## Let people from your company join
+## Seats
 
-If your whole team uses the same company email address, you can skip the invites. Go to **Settings**, then **Identity and access**, and look for **Email domain access**. Once an admin with a company email turns it on, anyone with an address at that domain can join as a Viewer or an Editor. They still need a free seat. It doesn't work with shared email services such as Gmail, since anyone could have an address there.
+A seat is used by each member and each open invite, whatever the role.
 
-Single sign-on (SAML), which lets people sign in with your company's own login system, is on Enterprise. Email [sales@arrowsterr.com](mailto:sales@arrowsterr.com) to set it up.
+```text
+seats used = members + open invites
+```
 
-## Add a second step to your sign-in
+| Event | Condition |
+| - | - |
+| Creating an invite | Members plus open invites must be below the limit |
+| Accepting an invite | Members must be below the limit |
+| Joining through email domain access | Members must be below the limit. Open invites aren't counted, so someone who joins this way can take a seat held for an invite |
 
-Each person can protect their own account under **Settings**, then **Password and security**. Click **Turn on 2-step sign-in**, and Arrowsterr will ask for a code as well as your password. That way a leaked password isn't enough to get in.
+For example, a Pro workspace with 4 members and 1 open invite shows "5 of 5 seats". A second invite is refused until the first one is revoked.
 
-## Seats per plan
+### Seats per plan
 
 | Plan | Seats |
-| --- | --- |
+| - | - |
 | Free trial | 3 |
 | Starter | 2 |
 | Pro | 5 |
 | Agency | 15 |
 | Enterprise | Unlimited |
 
-If you run out of seats, you can move up a plan on [Plans and billing](/workspace/plans-and-billing/). Once your team is in, try setting up a [weekly email report](/reports/reports/), so everyone starts the week with the same numbers.
+After a move to a plan with fewer seats, no one is removed. New invites are refused until the count is below the limit.
+
+## Email domain access
+
+With **Email domain access** on, people who sign in with a confirmed email at your domain join the workspace without an invite.
+
+<Steps>
+
+1. **Open the setting**
+
+   Go to **Settings**, then **Identity and access**. The domain is taken from the email you're signed in with.
+
+1. **Turn it on**
+
+   Tick the box in the **Email domain access** card.
+
+1. **Set the role**
+
+   Pick **Viewer** or **Editor** for new people. The default is **Viewer**.
+
+</Steps>
+
+| Rule | Behavior |
+| - | - |
+| Domain match | Exact. `sales.acme.com` doesn't match `acme.com` |
+| Email services | Shared services such as Gmail can't be used |
+| Who can enable it | An admin or owner with an email at that domain. The rule stops applying if no admin or owner has one |
+| Several workspaces with the same domain | The person joins each one that has a free seat |
+| Full workspace | Skipped. An admin can free a seat, and the person joins at their next sign-in |
+| Turning it off | Members who already joined stay |
+
+## Single sign-on
+
+SAML single sign-on through Okta, Microsoft Entra or Google Workspace is on Enterprise. Email [sales@arrowsterr.com](mailto:sales@arrowsterr.com) to set it up.
+
+## Account security
+
+These settings belong to each person's account and apply to every workspace they're in. Open **Settings**, then **Password and security**.
+
+| Setting | Behavior |
+| - | - |
+| **2-step sign-in** | Click **Turn on 2-step sign-in** and scan the code with an authenticator app such as Google Authenticator, 1Password or Authy. Each sign-in, with a password or Google, then asks for a 6-digit code |
+| **Passkeys** | Click **Add a passkey** to sign in with Face ID, Touch ID, Windows Hello or a security key |
+| Devices | Lists the devices that signed in to the account |
+| **Sign out other devices** | Ends every session except the current one |
+
+An admin can't turn on 2-step sign-in for someone else.
+
+## Errors
+
+| Message | Cause | Fix |
+| - | - | - |
+| "This workspace uses all N seats on its plan. Boost the plan to add people." | No free seat | Remove a member, revoke an invite, or upgrade |
+| "This invite link is not valid or was already used." | The invite was accepted or revoked | Ask an admin for a new invite |
+| "This invite is for ... Sign in with that email to accept it." | You're signed in with another email | Sign in with the invited address |
+| "Only admins can change who gets in." | Your role is Editor or Viewer | Ask an admin |
+| "You don't have access to this. Ask a workspace admin." | The action needs a higher role | Ask an admin to change your role |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Seats, limits and add-ons per plan." />
+  <LinkCard title="Authentication" href="/api-reference/authentication/" description="API keys, scope and revocation." />
+  <LinkCard title="Integrations" href="/integrations/" description="Roles and plans for each connection." />
+  <LinkCard title="Reports" href="/reports/reports/" description="Share results with people who have no seat." />
+</CardGrid>

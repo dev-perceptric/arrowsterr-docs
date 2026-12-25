@@ -1,11 +1,20 @@
 ---
-title: "Arrowsterr plans, limits and billing"
-description: "Every Arrowsterr plan's price and limits, how the free trial works, how to upgrade, downgrade or cancel, and how tasks and task packs are billed."
+title: "Plans, limits, task accounting and billing"
+description: "Arrowsterr plan limits and prices, task costs, how monthly and pack tasks are used, resets and refunds, plan changes, workspace states and errors."
 sidebar:
   label: "Plans and billing"
 ---
 
-Arrowsterr has three self-serve plans and Enterprise. Every plan opens both toolsets, AI Visibility and SEO Research. If you only need one, untick the other for a lower price. You can try it free for 7 days first, with no card. This page helps you pick a plan that fits, and explains the trial, plan changes and tasks.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+A workspace has one plan, shared by all its brands and members. The plan sets the limits below and a monthly number of tasks. There are three self-serve plans and Enterprise. Each covers two toolsets, AI Visibility and SEO Research, and a plan with one toolset costs less.
+
+## Requirements
+
+| Action | Role | Where |
+| - | - | - |
+| See the plan, usage and task costs | Any | **Settings**, then **Plans & billing** |
+| Buy or change a plan, buy a task pack, open invoices | Admin | **Settings**, then **Plans & billing** |
 
 ## Plans
 
@@ -33,20 +42,41 @@ Arrowsterr has three self-serve plans and Enterprise. Every plan opens both tool
 | Reports in your own Brand Kit design | No | No | Yes | Yes |
 | SSO | No | No | No | Yes |
 
-The 6 AIs are ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews and Google AI Mode. Paying yearly saves 15%.
+- **AIs** are ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews and Google AI Mode. Claude and Perplexity are checked weekly, the others daily.
+- **Prompts**, **tasks** and **tracked visits** are pooled across the workspace's brands.
+- Yearly billing costs 15% less. Taxes are added at checkout where they apply.
 
-## Add-ons
+Enterprise adds custom volume, a security review and a named success manager. Email [sales@arrowsterr.com](mailto:sales@arrowsterr.com).
 
-Add these to any plan:
+### Toolsets
 
-| Add-on | Monthly | Billed yearly |
-| --- | --- | --- |
-| +25 prompts checked daily | $15/mo | $12.75/mo |
-| +1,000 tasks a month | $10/mo | $8.50/mo |
+| Toolset | Covers |
+| - | - |
+| AI Visibility | Prompts, Competitors, Analytics and alerts |
+| SEO Research | Keyword, domain and competitor research, the Content Plan, the AI Writer and publishing |
+
+To drop or add a toolset, tick or untick **AI Visibility** or **SEO Research** on the plan's card. An action outside the plan's toolset is refused with a message that names the missing one.
+
+### Add-ons
+
+Add-ons are set with the plus and minus buttons on a plan's card, and are billed with the plan.
+
+| Add-on | Monthly | Billed yearly | Maximum |
+| --- | --- | --- | --- |
+| +25 prompts checked daily | $15/mo | $12.75/mo | 40 steps, or 1,000 prompts |
+| +1,000 tasks a month | $10/mo | $8.50/mo | 100 steps, or 100,000 tasks |
+
+Extra prompts need the AI Visibility toolset.
+
+```text title="Example: Pro, billed monthly, with 50 more prompts and 2,000 more tasks"
+$89 + 2 × $15 + 2 × $10 = $139 a month
+prompts = 75 + 50 = 125
+tasks   = 4,000 + 2,000 = 6,000
+```
 
 ## Free trial
 
-Your workspace starts with a 7-day free trial, and you don't need a card. It opens both toolsets with these limits:
+A new workspace starts a 7-day trial with both toolsets. No card is needed.
 
 | | Free trial |
 | --- | --- |
@@ -57,24 +87,18 @@ Your workspace starts with a 7-day free trial, and you don't need a card. It ope
 | Competitors per brand | 10 |
 | History | 6 months |
 | Tracked visits a month | 25,000 |
-| AI Writer | 3 articles per brand, on top of your tasks |
+| AI Writer | 3 articles per brand. They don't use tasks |
 | MCP server | Yes |
+| Email reports on a schedule | 2 |
 | Slack, Teams, Discord, Zapier, API and visibility alerts | No |
 
-When the trial ends, the workspace goes read-only until an admin picks a plan. Your data stays safe, so you can carry on where you left off.
-
-## Change or cancel your plan
-
-Go to **Settings**, then **Plans & billing**. Only admins can buy or change a plan. Switch between **Monthly** and **Yearly** above the plans to compare prices.
-
-- **Upgrade:** pick a plan. It starts right away, and the difference is charged or credited today.
-- **Downgrade:** pick a smaller plan. Brands and prompts past the new limits are paused, not deleted.
-- **Cancel:** open **Invoices & payment** and cancel there. **Plans & billing** then shows the date your plan ends. After that, the workspace goes read-only until an admin picks a plan, and your data stays safe.
-- **Invoices:** open **Invoices & payment** to see invoices, change your tax details or update your card.
+When the trial ends, the workspace becomes [read-only](#workspace-states) until an admin picks a plan.
 
 ## Tasks
 
-A task is the unit Arrowsterr uses to count work. SEO Research, the AI Writer, MCP and Zippie run on tasks. Tracking prompts and publishing never use any. **Plans & billing** shows how many you've used, with a short price list under **Task costs**.
+A task is the unit that measures research, writing and AI work. Prompt tracking and publishing don't use tasks. **Plans & billing** shows **Tasks this month** and the balance of **Task packs**.
+
+### Task costs
 
 | Action | Tasks |
 | --- | --- |
@@ -93,22 +117,123 @@ A task is the unit Arrowsterr uses to count work. SEO Research, the AI Writer, M
 | Page refresh | 100 |
 | AI Writer article | 200 |
 
-Writing an article again is free. There are no monthly article caps: each article uses 200 tasks. Buy a task pack when tasks run out.
+Bulk keywords round up:
 
-Monthly tasks reset on your billing date.
+```text
+tasks = max(5, ceil(keywords / 10))
+
+ 30 keywords → max(5, 3)  = 5
+245 keywords → max(5, 25) = 25
+```
+
+An article's 200 tasks are charged once, when its first draft starts. Writing the same article again uses none. There's no separate monthly article cap.
+
+Site changes that Zippie prepares are charged per page or image. See [skill task costs](/integrations/skills/#task-costs).
+
+### How tasks are counted
+
+1. **Before an action runs**, its cost is taken from this month's plan tasks.
+1. **If the plan tasks don't cover it**, the rest is taken from task packs. One action can use both.
+1. **If both together don't cover it**, the action is refused and nothing is taken.
+
+```text title="Example: an article on Starter"
+plan tasks left   100
+pack balance    1,000
+article cost      200
+
+taken: 100 plan tasks + 100 pack tasks
+left:  0 plan tasks, 900 pack tasks
+```
+
+### Refunds
+
+Tasks return to the balance they came from, plan or pack, in these cases:
+
+| Case | Result |
+| - | - |
+| The request fails | All of its tasks are returned |
+| A keyword, domain, backlink, bulk or competitive analysis result was already saved, so no new research ran | All of its tasks are returned |
+| A SERP read whose result was already saved | Not returned |
+| A page refresh that finds nothing to change | All of its tasks are returned |
+| `keyword_research` or `domain_overview` through MCP, when the same search ran in the last 30 days | Free |
+| Any other MCP tool call | 1 task, also when the call returns an error |
+| An article whose draft started and then failed | Not returned. Starting the same article again uses no tasks |
+
+### Resets
+
+| Balance | Reset |
+| - | - |
+| Plan tasks on a paid plan | Monthly at 00:00 UTC on your billing date. A yearly plan also resets monthly |
+| Billing date on the 29th to 31st | The last day of shorter months |
+| No billing date yet, such as in the trial | The 1st of the month, UTC |
+| Pack tasks | Never expire |
+
+Unused plan tasks don't carry over.
 
 ### Task packs
 
-| Pack | Price |
-| --- | --- |
-| 1,000 tasks | $12 |
-| 5,000 tasks | $55 |
-| 20,000 tasks | $199 |
+| Pack | Price | Per 1,000 tasks |
+| --- | --- | --- |
+| 1,000 tasks | $12 | $12.00 |
+| 5,000 tasks | $55 | $11.00 |
+| 20,000 tasks | $199 | $9.95 |
 
-Pack tasks never expire and are used after your monthly tasks. They are added as soon as the payment goes through.
+A pack is a one-time payment, excluding tax. Its tasks are added when the payment is confirmed. In **Plans & billing**, go to **Task packs** and click **Buy**.
 
-## Enterprise
+The +1,000 tasks add-on costs less per task than the 1,000 and 5,000 packs, and its tasks don't carry over to the next month.
 
-Enterprise adds custom volume, unlimited seats and brands, SSO, a security review and a named success manager. To talk it over, email [sales@arrowsterr.com](mailto:sales@arrowsterr.com).
+## Change or cancel your plan
 
-Not sure which plan fits? Try the free trial for a few days, then check how many tasks you've used. That number usually makes the choice easier.
+Pick **Monthly** or **Yearly** above the plan cards, set the toolsets and add-ons, then click the button on the card.
+
+| Change | Takes effect | Billing |
+| - | - | - |
+| Upgrade | Immediately | The prorated difference is charged the same day |
+| Downgrade | Immediately | The prorated difference is credited the same day |
+| Toolset, add-on or billing period | Immediately | Prorated the same way |
+| Cancel | At the end of the paid period | Open **Invoices & payment** and cancel there |
+
+Changing the plan also removes a scheduled cancellation or downgrade.
+
+**Invoices & payment** opens the billing portal with invoices, tax details and the card on file. Promotion codes and tax IDs can be entered at checkout.
+
+### After a downgrade
+
+| Item | Behavior |
+| - | - |
+| Brands and prompts past the new limit | Paused, not deleted. The brands added first stay active |
+| Members past the seat limit | Keep access. New invites are refused |
+| Shared links and email reports | Existing ones keep working. New ones follow the new limits |
+| Slack, Teams, Discord and webhooks below Pro | Nothing is sent. The connections are kept |
+| API keys below Pro | REST API calls return `403` |
+| History past the new limit | Hidden, and shown again on a plan with longer history |
+
+## Workspace states
+
+| State | Shown as | Access |
+| - | - | - |
+| Trial | "N days left" | Trial limits |
+| Active | "Renews" and the date | Full |
+| Payment failed | **Payment failed** | Full while the payment is retried |
+| Cancellation scheduled | "Ends" and the date | Full until that date |
+| Read-only | **Read-only** | Data can be read. Checks, research, writing and publishing stop, and the API and MCP server return `402` |
+
+A workspace becomes read-only when the trial ends, when a canceled plan reaches its end date, or when a payment stays unpaid. Picking a plan restores access, and no data is deleted in the meantime.
+
+## Errors
+
+| Message | Cause | Fix |
+| - | - | - |
+| "You've used this month's 1,200 tasks on Starter. Buy a task pack to keep going, or ..." | The remaining tasks don't cover the action. The message ends with the reset date | Buy a pack, add an add-on, or wait for the reset |
+| "Your Starter plan has AI Visibility. Add SEO Research on the Billing page." | The action belongs to the other toolset | Tick the toolset on your plan's card |
+| "Your free trial has ended. Pick a plan to keep going. Your data is safe." | The trial is over | Pick a plan |
+| "This workspace is read-only until you pick a plan or billing is sorted out. Your data is safe." | The plan ended or is unpaid | Pick a plan, or update the card in **Invoices & payment** |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Limits" href="/reference/limits/" description="Every quota and cap in one place." />
+  <LinkCard title="Team and roles" href="/workspace/team-and-roles/" description="Permissions and seat counting." />
+  <LinkCard title="Reports" href="/reports/reports/" description="PDFs, shared links and email reports." />
+  <LinkCard title="Integrations" href="/integrations/" description="Plan and role for each connection." />
+</CardGrid>

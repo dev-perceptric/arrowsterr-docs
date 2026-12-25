@@ -1,6 +1,6 @@
 ---
-title: "Send Arrowsterr AI visibility alerts to Slack"
-description: "Connect a Slack incoming webhook for the workspace or one brand, pick an alert size of 3, 5, 10 or 15 points, and check the test message. On Pro and up."
+title: "Slack alerts: incoming webhooks, routing and payload"
+description: "Send visibility alerts to Slack through an incoming webhook. Trigger logic, brand and workspace routing, alert size, JSON payload, delivery and errors."
 sidebar:
   label: "Slack"
   order: 11
@@ -8,46 +8,56 @@ sidebar:
 
 import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Slack alerts tell your team when AI starts or stops naming you, so nobody has to check a dashboard to find out. You can connect one channel for the whole workspace, give a brand its own channel, and choose how big a move sends an alert. Slack alerts are on Pro and up. Only admins can connect or change them.
+Arrowsterr posts visibility alerts to Slack through an incoming webhook. A workspace has one default channel, and each brand can override it with its own.
 
-## What Slack gets
+## Requirements
 
-After each brand's daily check, Arrowsterr compares today's AI visibility with the last check. It posts to Slack when:
+| Requirement | Value |
+| - | - |
+| Plan | Pro, Agency or Enterprise |
+| Toolset | AI Visibility |
+| Role | Admin to connect, change or disconnect |
+| Tasks | None |
+| Auth | Slack incoming webhook URL, bound to one channel. It can post and can't read messages or files |
 
-- the brand's AI visibility rose or fell by at least the alert size, or
-- a competitor that was at or below the brand is now above it.
+## Trigger
 
-Only the AIs checked on both days are compared, since some AIs run weekly.
+Arrowsterr evaluates alerts for a brand each time its daily check finishes. It compares the brand's visibility with the previous check, using only the AIs that answered on both days. A message is sent when at least one condition is true:
 
-A message looks like this:
+| Condition | Line in the message |
+| - | - |
+| The absolute change is equal to or greater than the alert size | "AI visibility fell 7 points, to 34%" |
+| A competitor is above the brand now, and was at or below it on the previous check | "Competitor A overtook you: 38% vs your 34%" |
 
-> **Acme: AI visibility dropped**
-> • AI visibility fell 7 points, to 34%
-> • Competitor A overtook you: 38% vs your 34%
->
-> Open Arrowsterr
+```text title="Change, in percentage points"
+change = round((visibility now − visibility at the previous check) × 10) / 10
+```
 
-[AI Shopping](/ai-visibility/ai-shopping/) alerts go to the same channel, with the title "Acme: AI Shopping". You can also have Zippie post to the workspace channel on a schedule, like a Monday summary. See [Automations](/zippie/automations/).
+For example, 41% before and 34% now is a change of −7 points. At the default alert size of 5, that sends an alert. The previous check must fall within the last 14 days, so a brand's first check never sends one. [Alerts](/ai-visibility/alerts/#how-the-change-is-calculated) covers the calculation in full.
 
-If your team uses another app, the same alerts can go to [Microsoft Teams](/integrations/microsoft-teams/) or [Discord](/integrations/discord/).
+A message contains every reason that applied, one per line. Its title follows the direction of the change:
+
+| Title | Change |
+| - | - |
+| "Acme: AI visibility dropped" | Below 0 |
+| "Acme: AI visibility changed" | Above 0 |
+| "Acme: AI visibility alert" | 0, with a competitor overtake |
 
 ## Create a Slack webhook
-
-Arrowsterr posts through an incoming webhook, which is a private address Slack gives you for one channel. It can post to that channel, and it can't read your messages or files.
 
 <Steps>
 
 1. **Open Incoming Webhooks in Slack**
 
-   In Slack, go to **Apps → Incoming Webhooks → Add to Slack**.
+   Go to **Apps → Incoming Webhooks → Add to Slack**.
 
 1. **Pick a channel**
 
-   Choose the channel for the alerts.
+   Select the channel that receives the alerts.
 
 1. **Copy the Webhook URL**
 
-   Copy the address Slack gives you. It starts with `https://hooks.slack.com/services/`.
+   It starts with `https://hooks.slack.com/services/`. Anyone with the URL can post to the channel, so store it as a secret.
 
 </Steps>
 
@@ -60,27 +70,21 @@ Arrowsterr posts through an incoming webhook, which is a private address Slack g
 
 1. **Open Integrations**
 
-   Go to **Settings**, then **Integrations**.
-
-1. **Open the Slack window**
-
-   In the **Slack** card, click **Connect**.
+   Go to **Settings**, then **Integrations**. In the **Slack** card, click **Connect**.
 
 1. **Paste the webhook**
 
-   Paste the address into **Webhook URL** and click **Connect and send a test**. The button reads **Testing...** while it sends.
+   Paste the URL into **Webhook URL** and click **Connect and send a test**.
 
-1. **Check Slack**
+1. **Confirm the test message**
 
-   When the window says "Slack is connected", look for the test message in your channel and click **Done**. The card now shows **Connected**.
+   Slack receives **Arrowsterr is connected**. The URL is saved only when Slack accepts the test. Click **Done**.
 
-1. **Pick the default alert size**
+1. **Set the default alert size**
 
-   Back in the card, choose a **Default alert size** of 3, 5, 10 or 15 points and click **Save**.
+   Pick a **Default alert size** and click **Save**.
 
 </Steps>
-
-The test message in Slack reads **Arrowsterr is connected**, with the line "You'll get a message here when your AI visibility moves or a competitor overtakes you."
 
   </TabItem>
   <TabItem label="One brand">
@@ -89,99 +93,104 @@ The test message in Slack reads **Arrowsterr is connected**, with the line "You'
 
 1. **Open the brand's alerts**
 
-   Go to **Settings**. Under **Brand**, open **Slack and alerts**. If you have more than one brand, pick it in the **Brand** menu at the top.
+   Go to **Settings**. Under **Brand**, open **Slack and alerts** and select the brand in the **Brand** menu.
 
 1. **Connect a channel**
 
-   In the **Slack channel** card, click **Connect**. Paste the address into **Webhook URL** and click **Connect and send a test**.
+   In the **Slack channel** card, click **Connect**. Paste the URL into **Webhook URL** and click **Connect and send a test**.
 
-1. **Check Slack**
+1. **Confirm the test message**
 
-   Look for the test message in your channel and click **Done**. The card now says **Own channel**.
+   Slack receives **Arrowsterr alerts for Acme**. Click **Done**. The card shows **Own channel**.
 
-1. **Pick an alert size (optional)**
+1. **Set the alert size (optional)**
 
-   In **Alert size**, keep **Workspace default** (it shows the workspace size, like "Workspace default (5 points)") or pick 3, 5, 10 or 15 points. Arrowsterr saves it right away.
+   Pick a value in **Alert size**. It saves immediately.
 
 </Steps>
-
-The test message reads **Arrowsterr alerts for Acme**, with the line "You'll get a message here when Acme's AI visibility moves or a competitor overtakes it."
 
   </TabItem>
 </Tabs>
 
-## Which channel and size a brand uses
+## Channel routing
 
-| Brand setting | Channel used | Alert size used |
-| - | - | - |
-| Has its own channel | The brand's channel | The brand's size, or the workspace default |
-| No channel of its own | The workspace channel | The brand's size, or the workspace default |
-| Neither is connected | No Slack message | |
+| Card state | Brand channel | Workspace channel | Alerts go to |
+| - | - | - | - |
+| **Own channel** | Set | Any | The brand's channel only |
+| **Workspace channel** | Not set | Set | The workspace channel |
+| **Not connected** | Not set | Not set | Nowhere in Slack |
 
-The **Slack channel** card on a brand shows **Own channel**, **Workspace channel** or **Not connected**. The default alert size is 5 points.
+[AI Shopping](/ai-visibility/ai-shopping/) alerts, titled "Acme: AI Shopping", follow the same routing. [Automations](/zippie/automations/) post to the workspace channel only. A post longer than 2,800 characters is cut and links to the full chat.
 
-## Alert size options
+## Alert size
 
-| Option | Where | Sends an alert when visibility moves by at least |
-| - | - | - |
-| 3 points | Workspace and brand | 3 points |
-| 5 points | Workspace and brand | 5 points (the default) |
-| 10 points | Workspace and brand | 10 points |
-| 15 points | Workspace and brand | 15 points |
-| Workspace default | Brand only | The workspace's size |
+| Setting | Where | Values | Default |
+| - | - | - | - |
+| **Default alert size** | **Settings**, then **Integrations**, in the **Slack** card | 3, 5, 10 or 15 points | 5 points |
+| **Alert size** | **Settings**, then **Brand**, then **Slack and alerts** | **Workspace default**, 3, 5, 10 or 15 points | **Workspace default** |
 
-A competitor passing the brand sends an alert at any size.
+The brand's value takes precedence, and it applies to every alert channel. Competitor overtakes ignore the alert size.
+
+## Payload
+
+```json title="POST to the webhook URL"
+{
+  "text": "Acme: AI visibility dropped",
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Acme: AI visibility dropped*\n• AI visibility fell 7 points, to 34%\n• Competitor A overtook you: 38% vs your 34%"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [{ "type": "mrkdwn", "text": "<https://app.arrowsterr.com|Open Arrowsterr>" }]
+    }
+  ]
+}
+```
+
+Slack uses `text` for notifications and `blocks` for the message itself.
+
+## Delivery
+
+| Property | Value |
+| - | - |
+| Method | `POST` with a JSON body |
+| Timeout | 10 seconds |
+| Retries | None. A failed alert isn't sent again |
+| Isolation | A failure in Slack doesn't affect email, webhooks or other chat channels |
+| Plan check | Made at send time. Below Pro, nothing is sent and the connection is kept |
+
+## Programmatic access
+
+The same alert is available as the [`visibility.alert`](/api-reference/webhooks/#visibilityalert) event, with the numbers as JSON fields. Subscribe with [`POST /webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) or [Zapier](/integrations/zapier/).
 
 ## Disconnect
 
-- **Workspace:** In the **Slack** card, click **Disconnect**. The box asks "Stop Slack alerts for brands without their own channel?" Click **Disconnect**. Brands with their own channel keep getting alerts.
-- **One brand:** In **Slack and alerts**, click **Disconnect**. The box says the brand's alerts go back to the workspace's channel. Click **Disconnect**.
+| Scope | Where | Effect |
+| - | - | - |
+| Workspace | **Disconnect** in the **Slack** card | Brands without their own channel stop posting. Brands with one continue |
+| Brand | **Disconnect** in **Slack and alerts** | The brand falls back to the workspace channel |
 
-## Troubleshooting
+Disconnecting deletes the URL from Arrowsterr. Remove the webhook in Slack as well to invalidate it.
 
-| Message | What to do |
-| - | - |
-| "Something went wrong. Try again." right after you paste an address | Check that it starts with `https://hooks.slack.com/services/`. Any other address is turned down |
-| "We couldn't find that. It may have been moved or deleted." | Slack doesn't know this webhook anymore. Make a new one in Slack and paste it |
-| "Slack didn't accept that webhook. Check the URL. Try again. (Ref ...)" | Copy the whole address again. If it still fails, make a new webhook |
-| "Slack, Zapier and the API are on Pro and up." | Upgrade on [Plans and billing](/workspace/plans-and-billing/) |
+## Errors
 
-## FAQ
-
-<details>
-<summary>Why didn't I get an alert today?</summary>
-
-Visibility moved less than the alert size, and no competitor passed the brand. Or this is the brand's first check, so there is nothing to compare yet.
-
-</details>
-
-<details>
-<summary>Can editors connect Slack?</summary>
-
-No. Only admins can connect Slack or change the alert size.
-
-</details>
-
-<details>
-<summary>Does Slack replace email alerts?</summary>
-
-No. Email alerts are set by each person. See [Alerts](/ai-visibility/alerts/).
-
-</details>
-
-<details>
-<summary>Can I use Slack, Teams and Discord at the same time?</summary>
-
-Yes. Each one you connect gets the alerts. A brand can have its own channel in Slack only. Teams and Discord get every brand's alerts in one channel.
-
-</details>
+| Message | Cause | Fix |
+| - | - | - |
+| "Something went wrong. Try again." right after you paste a URL | The URL doesn't start with `https://hooks.slack.com/services/` | Paste the incoming webhook URL |
+| "We couldn't find that. It may have been moved or deleted." | Slack answered `404`: the webhook was removed | Create a new webhook |
+| "Slack didn't accept that webhook. Check the URL. Try again. (Ref ...)" | Slack rejected the test message | Copy the full URL again, or create a new webhook |
+| "Slack, Zapier and the API are on Pro and up." | The workspace is on Starter or the free trial | Upgrade in [Plans and billing](/workspace/plans-and-billing/) |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Alerts" description="Email and Slack alerts, and what triggers them." href="/ai-visibility/alerts/" />
+  <LinkCard title="Alerts" description="Trigger logic and every channel." href="/ai-visibility/alerts/" />
   <LinkCard title="Microsoft Teams" description="The same alerts in a Teams channel." href="/integrations/microsoft-teams/" />
   <LinkCard title="Discord" description="The same alerts in a Discord channel." href="/integrations/discord/" />
-  <LinkCard title="Zapier" description="Send the same events to other apps." href="/integrations/zapier/" />
-  <LinkCard title="Plans and billing" description="Slack is on Pro and up." href="/workspace/plans-and-billing/" />
+  <LinkCard title="Webhook events" description="Alert data as JSON." href="/api-reference/webhooks/" />
 </CardGrid>

@@ -1,17 +1,26 @@
 ---
-title: "Publish articles to your own site with a webhook"
-description: "Send each Arrowsterr article to your own code as JSON. See the payload, the X-Arrowsterr-Signature check, the id and url reply, and fixes for webhook errors."
+title: "Webhook publishing: payload, signature and response"
+description: "Receive Arrowsterr articles as signed JSON. Payload schema, HMAC-SHA256 verification in Node and Python, id and url response, timeouts, retries and errors."
 sidebar:
   label: "Webhook"
   order: 9
 ---
 
-import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to publish Arrowsterr articles to a site that has no built-in integration. Arrowsterr sends each article to an address on your site as JSON, and your code saves it. It covers the connect steps, the exact payload, how to check the signature, how to disconnect, and what each error means. The webhook works on every plan with SEO Research. Only admins can connect or disconnect it.
+The publishing webhook sends an article to your endpoint as a JSON `POST`. Use it for a site or CMS that has no built-in connector. Your endpoint stores the article and can return an `id` and a `url`, which Arrowsterr uses to match later updates and link to the live post.
+
+## Requirements
+
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research, or the free trial |
+| Role | Admin to connect or disconnect, editor to publish |
+| Tasks | None |
+| Endpoint | Public `https` URL that answers with a `2xx` status within 20 seconds |
 
 :::note
-This page is about publishing articles. Arrowsterr can also send events to your own tools: `daily.result`, `visibility.alert`, `brief.ready`, `post.published`, `draft.created`, `draft.updated` and `shopping.alert`. Those are set up with the API on Pro and up. See [Webhook events](/api-reference/webhooks/).
+This webhook carries articles. For events such as `daily.result` and `visibility.alert`, see [Webhook events](/api-reference/webhooks/). Event deliveries use a different payload and aren't signed.
 :::
 
 ## Connect your webhook
@@ -20,38 +29,43 @@ This page is about publishing articles. Arrowsterr can also send events to your 
 
 1. **Open Publishing sites**
 
-   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. The connection belongs to the brand on screen.
 
 1. **Pick Webhook**
 
    Find **Webhook** in the list and click **Connect**.
 
-1. **Paste your address**
+1. **Enter the endpoint**
 
-   Paste the address your site takes articles at into **Your site's address**. It must start with `https`.
+   Paste the URL into **Your site's address**.
 
-1. **Add a secret (optional)**
+1. **Add a secret (recommended)**
 
-   Add a **Signing secret** if your site checks the `X-Arrowsterr-Signature` header.
+   Enter a **Signing secret**. Without one, requests carry no signature and your endpoint can't authenticate them.
 
 1. **Test and connect**
 
-   Click **Test and connect**. Arrowsterr sends a test article to your address. Your site must answer with a 2xx status. You then see "The site answered the test".
+   Click **Test and connect**. Arrowsterr sends a `test` request. Any `2xx` answer saves the connection, and you see "The site answered the test".
 
 </Steps>
 
 ### Fields
 
-| Field | Example | Required |
+| Field | Required | Validation |
 | - | - | - |
-| **Your site's address** | `https://yoursite.com/api/articles` | Yes. An https address on the public internet |
-| **Signing secret** | | No |
+| **Your site's address** | Yes | `https`, resolves to a public IP address, no redirect |
+| **Signing secret** | No | Any text up to 2,000 characters |
 
-## What Arrowsterr sends
+## Request
 
-Each publish is one `POST` to your address with `Content-Type: application/json`. Your site has 20 seconds to answer. Arrowsterr does not follow redirects.
+```http title="Request"
+POST /api/articles HTTP/1.1
+Host: yoursite.com
+Content-Type: application/json
+X-Arrowsterr-Signature: sha256=<64 hex characters>
+```
 
-```json title="Request body"
+```json title="Body"
 {
   "event": "publish",
   "id": null,
@@ -66,97 +80,156 @@ Each publish is one `POST` to your address with `Content-Type: application/json`
 }
 ```
 
-| Field | What it holds |
-| - | - |
-| `event` | `publish` for a new article, `update` when Arrowsterr has an id for it, `test` for the connect test |
-| `id` | The id your site sent back last time, or `null` |
-| `status` | `published` or `draft` |
-| `title` | The **Title** field |
-| `slug` | The **Slug** field |
-| `description` | The **Meta description** field |
-| `image` | The **Featured image URL**, or `null` |
-| `html` | The article body as HTML. Interactive modules come as self-contained frames |
-| `schema` | The **Schema (JSON-LD)** field as text, or `null` |
-| `sent_at` | When Arrowsterr sent it, in UTC |
+| Property | Type | Description |
+| - | - | - |
+| `event` | string | `test` from the connect form, `publish` for the first send, `update` when Arrowsterr has an `id` for the article |
+| `id` | string or null | The `id` your endpoint returned earlier. `null` on the first send |
+| `status` | string | `published` or `draft` |
+| `title` | string | Up to 300 characters |
+| `slug` | string | Up to 120 characters. Can be empty |
+| `description` | string | Meta description, up to 400 characters. Can be empty |
+| `image` | string or null | Featured image URL |
+| `html` | string | Article body. Interactive modules are sandboxed iframes with inline code |
+| `schema` | string or null | JSON-LD as a serialized string. It isn't added to `html` |
+| `sent_at` | string | Send time, ISO 8601 in UTC |
 
-## Answer with an id and url
+Images inside `html` keep their original URLs. Your endpoint must copy them if you want to host them yourself.
 
-Your site can answer with JSON like this:
+## Response
+
+Answer with any `2xx` status. A JSON body is optional. Keep it under 20,000 characters, because Arrowsterr reads no further:
 
 ```json title="Response body"
 { "id": "123", "url": "https://yoursite.com/blog/best-crm-for-startups" }
 ```
 
-- Arrowsterr saves the `id` and sends it back on every update, so your code can change the same post.
-- If you send a `url` that starts with `http`, the **Publish** window shows it as the post's link.
-- If you send no `id`, Arrowsterr keeps the last one, or uses the slug.
+| Property | Type | Effect |
+| - | - | - |
+| `id` | string or number | Stored and sent back as `id` on every update. If you leave it out, Arrowsterr keeps the previous `id`, or uses the slug on the first send |
+| `url` | string | Must start with `http://` or `https://`. Shown as the post's link in the **Publish** window and sent in the `post.published` event |
 
-## Check the signature
+Treat `id` as the upsert key: create a record when it's `null`, and update the matching record otherwise.
 
-When you add a **Signing secret**, every request has an `X-Arrowsterr-Signature` header. Its value is `sha256=` followed by the hex HMAC-SHA256 of the exact request body, made with your secret.
+## Verify the signature
 
-Check it against the raw body before you parse it. Here is an example in Node.js:
+With a **Signing secret** set, every request has an `X-Arrowsterr-Signature` header:
 
-```js title="verify.js"
-import { createHmac, timingSafeEqual } from "node:crypto";
-
-export function signatureOk(rawBody, header, secret) {
-  const want = "sha256=" + createHmac("sha256", secret).update(rawBody).digest("hex");
-  return header.length === want.length && timingSafeEqual(Buffer.from(header), Buffer.from(want));
-}
+```text title="Signature"
+"sha256=" + hex( HMAC-SHA256( key = signing secret, message = raw request body ) )
 ```
 
-## Drafts, publishing and schedules
+Compute the HMAC over the raw bytes before any JSON parsing, because re-serialized JSON can differ from what was signed. Compare the two values in constant time.
 
-| You pick | What your site gets |
+<Tabs>
+  <TabItem label="Node.js">
+
+```js title="server.mjs"
+import express from "express";
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+const SECRET = process.env.ARROWSTERR_SIGNING_SECRET;
+const app = express();
+
+function signatureOk(rawBody, header, secret) {
+  const want = Buffer.from("sha256=" + createHmac("sha256", secret).update(rawBody).digest("hex"));
+  const got = Buffer.from(header ?? "");
+  return got.length === want.length && timingSafeEqual(got, want);
+}
+
+// express.raw keeps the body as a Buffer. The default limit is 100 KB, too small for most articles.
+app.post("/api/articles", express.raw({ type: "application/json", limit: "10mb" }), async (req, res) => {
+  if (!signatureOk(req.body, req.get("X-Arrowsterr-Signature"), SECRET)) return res.sendStatus(401);
+
+  const article = JSON.parse(req.body.toString("utf8"));
+  if (article.event === "test") return res.json({ ok: true });
+
+  const post = await savePost(article); // upsert on article.id
+  res.json({ id: post.id, url: post.url });
+});
+
+app.listen(3000);
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python title="app.py"
+import hashlib
+import hmac
+import os
+
+from flask import Flask, abort, jsonify, request
+
+SECRET = os.environ["ARROWSTERR_SIGNING_SECRET"].encode()
+app = Flask(__name__)
+
+
+def signature_ok(raw_body: bytes, header: str, secret: bytes) -> bool:
+    want = "sha256=" + hmac.new(secret, raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(want.encode(), header.encode())
+
+
+@app.post("/api/articles")
+def articles():
+    raw = request.get_data()  # read the bytes before parsing
+    if not signature_ok(raw, request.headers.get("X-Arrowsterr-Signature", ""), SECRET):
+        abort(401)
+
+    article = request.get_json()
+    if article["event"] == "test":
+        return jsonify(ok=True)
+
+    post = save_post(article)  # upsert on article["id"]
+    return jsonify(id=post.id, url=post.url)
+```
+
+  </TabItem>
+</Tabs>
+
+`savePost` and `save_post` stand for your own storage code. To limit replays, you can also reject requests whose signed `sent_at` is older than a few minutes.
+
+## Delivery by publish mode
+
+| **Publish as** | Requests sent |
 | - | - |
-| **Draft** | One request with `status: "draft"` |
-| **Publish now** | One request with `status: "published"` |
-| **Schedule** | A request with `status: "draft"` now, then an `update` with `status: "published"` at the time you picked, with the article as it is then |
+| **Draft** | One with `status: "draft"` |
+| **Publish now** | One with `status: "published"` |
+| **Schedule** | One with `status: "draft"` now. At the scheduled time, one `update` with `status: "published"` and the article as saved then |
 
-To update a post, open the article and click **Update**, or **Publish** if it isn't live yet. Once a post is live, **Publish as** only offers **Live**.
+Once an article is live, only `status: "published"` updates are sent.
+
+### Retries
+
+**Draft** and **Publish now** make one attempt, and a failure shows in the **Publish** window. A scheduled publish is attempted up to 8 times with exponential backoff.
+
+A timeout doesn't prove that your endpoint failed to store the article. If the first send times out after you saved it, the next one still has `"id": null`. Deduplicate on `slug` in that case.
 
 ## Disconnect
 
-In **Publishing sites**, find the webhook under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Arrowsterr stops sending articles. Posts your site already saved stay.
+In **Publishing sites**, find the webhook under **Connected sites**, click **Disconnect**, then confirm with **Disconnect**. Arrowsterr deletes the URL and the secret. Articles your site stored aren't affected. To rotate the secret, disconnect and connect again with the new one.
 
-## Troubleshooting
+## Errors
 
-| Message | What to do |
-| - | - |
-| "Use an https address on the public internet." | Use an `https` address. Private network addresses are blocked |
-| "Not a valid address." | Check the address for typos |
-| "The address redirected. Use the final address." | Paste the address the redirect goes to |
-| "That domain doesn't exist." | Check the domain name |
-| "That address points to a private network." | Use a public address |
-| "It took too long to answer." | Make your endpoint answer within 20 seconds |
-| "It couldn't be reached." | Check that your server is up and open to the internet |
-| "Your session ended. Sign in again to keep going." right after **Test and connect** | Your site answered the test with a 401. You're still signed in to Arrowsterr, so there's no need to sign in again. Check your signature code and secret |
-| "You don't have access to this. Ask a workspace admin." | Your site answered with a 403. Check what your code or firewall blocks |
-| "We couldn't find that. It may have been moved or deleted." | Your site answered with a 404. Check the path in the address |
-| "Webhook didn't accept these details. Check them. Try again. (Ref ...)" | Your site answered with another error status. Your own server logs will usually say why |
-| "Couldn't publish. Try again. (Ref ...)" | Your code returned an error status. Check your server logs for the request |
-
-## FAQ
-
-<details>
-<summary>Does Arrowsterr retry a failed publish?</summary>
-
-A failed **Publish now** shows the error in the **Publish** window, so you can publish again. A scheduled publish that fails is tried again by Arrowsterr's job queue.
-
-</details>
-
-<details>
-<summary>How do I tell a test from a real article?</summary>
-
-The test has `"event": "test"`, the title `Test` and the slug `test`. Answer it with a 2xx status and skip saving it.
-
-</details>
+| Message | Cause | Fix |
+| - | - | - |
+| "Use an https address on the public internet." | The URL isn't `https`, or the host isn't public | Use a public `https` URL |
+| "Not a valid address." | The URL can't be parsed | Check for typos |
+| "The address redirected. Use the final address." | The endpoint answered with a redirect. Redirects aren't followed | Enter the redirect's target |
+| "That domain doesn't exist." | DNS lookup failed | Check the hostname |
+| "That address points to a private network." | The host resolves to a private IP address | Expose the endpoint on a public address |
+| "It took too long to answer." | No response within 20 seconds | Store the article first and run slow work afterwards |
+| "It couldn't be reached." | Connection refused, reset or a TLS failure | Check the server, firewall and certificate |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | Your endpoint answered `401` | Check the secret and the signature code. Your Arrowsterr session is still valid |
+| "You don't have access to this. Ask a workspace admin." | Your endpoint answered `403` | Check your firewall or bot protection |
+| "We couldn't find that. It may have been moved or deleted." | Your endpoint answered `404` | Check the path |
+| "Webhook didn't accept these details. Check them. Try again. (Ref ...)" | Another non-`2xx` status during the test | Check your server logs |
+| "Couldn't publish. Try again. (Ref ...)" | A non-`2xx` status during a publish | Check your server logs |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
-  <LinkCard title="API and webhooks" description="Event webhooks for alerts and results." href="/developers/api/" />
-  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+  <LinkCard title="CMS publishing reference" description="Field limits, modes and shared behavior." href="/integrations/#fields-sent-to-a-cms" />
+  <LinkCard title="Webhook events" description="Seven event payloads for your own tools." href="/api-reference/webhooks/" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
+  <LinkCard title="Drafts API" description="Create and publish drafts over REST." href="/api-reference/drafts/" />
 </CardGrid>

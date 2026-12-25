@@ -1,6 +1,6 @@
 ---
-title: "Connect Contentful and publish to a content type"
-description: "Connect a Contentful space with a personal access token, choose the content type and fields, and publish Arrowsterr drafts as rich text or HTML entries."
+title: "Contentful connector: content type mapping and rich text"
+description: "Publish Arrowsterr articles to Contentful. Management API token, field ID mapping, rich text node rules, asset uploads, locales, versioning and errors."
 sidebar:
   label: "Contentful"
   order: 8.1
@@ -8,12 +8,17 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Once Contentful is connected, your finished drafts go straight into the content type your blog uses, with images and all. This page shows how to connect a space, how Arrowsterr picks the fields, and how to fix the errors you might see. Publishing to Contentful works on every plan with SEO Research. Only admins can connect or disconnect a site.
+The Contentful connector writes entries of one content type through the Content Management API. The content type's definition is read on every publish, so the article follows the current field types and rich text rules.
 
-## Before you start
+## Requirements
 
-- You need a content type for your blog posts, with a **Rich text** or **Long text** field for the article.
-- You need to be able to create a personal access token in Contentful.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research, or the free trial |
+| Role | Admin to connect or disconnect, editor to publish |
+| Tasks | None |
+| Contentful | A content type with a **Rich text** or **Long text** field, and a text field for the title |
+| Auth | Personal access token. It acts with the permissions of the user who created it |
 
 ## Connect your space
 
@@ -21,7 +26,7 @@ Once Contentful is connected, your finished drafts go straight into the content 
 
 1. **Open Publishing sites**
 
-   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. The connection belongs to the brand on screen.
 
 1. **Pick Contentful**
 
@@ -29,107 +34,116 @@ Once Contentful is connected, your finished drafts go straight into the content 
 
 1. **Copy the space ID**
 
-   Click **Open Contentful** and pick your space. The space ID is in **Settings**, under **General settings**. Paste it into **Space ID**.
+   Click **Open Contentful** and pick your space. The ID is in **Settings**, under **General settings**. Paste it into **Space ID**.
 
-1. **Make a token**
+1. **Create a token**
 
-   In Contentful, open **Settings**, then **CMA tokens**. Create a personal access token named `Arrowsterr`. Paste it into **Personal access token**.
+   In **Settings**, open **CMA tokens**. Create a personal access token named `Arrowsterr` and paste it into **Personal access token**.
 
 1. **Copy the content type ID**
 
-   In **Content model**, open your blog post type and copy its ID. Paste it into **Content type ID**.
-
-1. **Fill in the optional fields if you need them**
-
-   You can usually leave these empty, because Arrowsterr picks fields by their names. Type an ID when you want to choose a field yourself.
+   In **Content model**, open the blog post type, copy its ID and paste it into **Content type ID**.
 
 1. **Test and connect**
 
-   Click **Test and connect**. Arrowsterr reads the content type and tells you where articles will go, like "Content type: Blog Post. Articles go in body as rich text."
+   Click **Test and connect**. Arrowsterr reads the content type and the space's locales, then reports the target, such as "Content type: Blog Post. Articles go in body as rich text."
 
 </Steps>
 
 ### Fields
 
-| Field | Example | Required |
+| Field | Required | Default | Notes |
+| - | - | - | - |
+| **Space ID** | Yes | | Example: `a1b2c3d4e5f6` |
+| **Personal access token** | Yes | | Starts with `CFPAT-` |
+| **Content type ID** | Yes | | Example: `blogPost` |
+| **Environment** | No | `master` | |
+| **Title field ID** | No | Automatic | Accepts several IDs separated by commas |
+| **Body field ID** | No | Automatic | **Rich text** or **Long text** |
+| **Slug field ID** | No | Automatic | **Short text** |
+| **Description field IDs** | No | Automatic | Accepts several, like `excerpt, seoDescription` |
+| **Image field ID** | No | Automatic | **Media**, or a text field that receives the URL |
+| **Post address** | No | None | See [Live URLs](#live-urls) |
+
+An ID you enter must exist on the content type and have a compatible type. Otherwise the test fails.
+
+## Automatic field mapping
+
+An empty field ID is resolved from the content type. Disabled and omitted fields are ignored.
+
+| **Publish** window field | Contentful field chosen | If none matches |
 | - | - | - |
-| **Space ID** | `a1b2c3d4e5f6` | Yes |
-| **Personal access token** | `CFPAT-...` | Yes |
-| **Content type ID** | `blogPost` | Yes |
-| **Environment** | `master` | No. Arrowsterr uses `master` when empty |
-| **Title field ID** | `title` | No |
-| **Body field ID** | `body` | No |
-| **Slug field ID** | `slug` | No |
-| **Description field IDs** | `excerpt, seoDescription` | No. Put commas between them to fill more than one |
-| **Image field ID** | `featuredImage` | No |
-| **Post address** | `https://example.com/blog/{slug}` | No. See [Get a link to each live post](#get-a-link-to-each-live-post) |
+| Article body | A **Rich text** field whose name contains body, content, article, post or text, then the first **Rich text** field, then a **Long text** field with such a name | Error |
+| **Title** | The content type's entry title field, then a **Short text** field named title, name or headline | Error |
+| **Slug** | A **Short text** field named slug | Not sent |
+| **Meta description** | A text field whose name contains description, summary, excerpt, intro or teaser | Not sent |
+| **Featured image URL** | A single **Media** field whose name contains image, cover, hero, thumbnail, featured or photo | Not sent |
 
-## How Arrowsterr picks the fields
+Values are written to the space's **default locale** only. **Short text** values are cut to 255 characters. The slug is normalized to lowercase `a-z`, `0-9` and hyphens, up to 100 characters.
 
-When you leave a field ID empty, Arrowsterr looks for one that fits:
+## Rich text conversion
 
-| Part of the article | Field it picks |
+A **Long text** body receives the article's HTML with the **Schema (JSON-LD)** script appended. Your front end must render that field as HTML.
+
+A **Rich text** body receives a Contentful rich text document. The field's validation rules decide which nodes and marks are used:
+
+| HTML | Node | When the field doesn't allow the node |
+| - | - | - |
+| `h1` to `h6` | `heading-1` to `heading-6` | Bold paragraph |
+| `p` | `paragraph` | |
+| `ul`, `ol` | `unordered-list`, `ordered-list`, nested | One paragraph per item, starting with a bullet |
+| `blockquote` | `blockquote` | Italic paragraph |
+| `table` | `table` with header cells | One paragraph per row, cells joined with a vertical bar |
+| `pre` | Paragraph with the `code` mark | Plain paragraph |
+| `hr` | `hr` | Dropped |
+| `img` | `embedded-asset-block` | Dropped |
+| `a` | `hyperlink` | Plain text |
+| Bold, italic, underline, strikethrough, inline code | The matching mark | Mark removed |
+
+Interactive modules, JSON-LD, video, audio, forms and iframes aren't sent to a **Rich text** field.
+
+## Images
+
+Each image becomes a published asset, titled with the article's title. Contentful downloads the file from its public URL. The asset ID is derived from the image URL, so republishing reuses the asset. An image that Contentful hasn't processed after about 8 seconds is left out of that publish. The next publish tries it again.
+
+## Create and update
+
+| Action | Behavior |
 | - | - |
-| Article body | A **Rich text** field, preferring one named body, content, article, post or text. If there's none, a **Long text** field named body, content, article or post |
-| **Title** | The content type's entry title field, or a short text field named title, name or headline |
-| **Slug** | A short text field named slug |
-| **Meta description** | A text field with description, summary, excerpt, intro or teaser in its name |
-| **Featured image URL** | A media field with image, cover, hero, thumbnail, featured or photo in its name |
+| First publish | Creates an entry and stores its ID |
+| Later publishes | Reads the entry's current version, merges the mapped fields and saves. Other fields and locales keep their values |
+| Entry deleted in Contentful | A new entry is created |
+| **Draft** | Saves the entry without publishing |
+| **Publish now** | Saves and publishes the entry |
+| **Schedule** | Saves a draft, then publishes it at the chosen time |
 
-## Rich text or HTML
+Contentful enforces the content type's validations when an entry is published. A required field that Arrowsterr doesn't fill makes a live publish fail, although the entry is saved as a draft.
 
-The type of your body field decides how the article arrives, so it's worth a quick check before you connect.
+### Live URLs
 
-| Body field | What Arrowsterr sends |
-| - | - |
-| **Rich text** | Contentful's own rich text. Images are added to your space as published assets |
-| **Long text** | The article as HTML, with the **Schema (JSON-LD)** at the end. Your site should show that field as HTML |
-
-:::note
-Rich text can't hold interactive modules or schema, so a **Rich text** body goes without them. If those matter to you, use a **Long text** field.
-:::
-
-Arrowsterr fills your space's default language. Short text fields are cut at 255 characters, which is Contentful's limit. If an image can't be added, it's left out and the rest of the article still goes through.
-
-## Get a link to each live post
-
-Contentful keeps your content apart from your website, so it can't tell Arrowsterr where a post lives. If you fill in **Post address**, Arrowsterr can work it out. Type the address your posts use, with `{slug}` where the slug goes, like `https://example.com/blog/{slug}`. That way the **Publish** window shows a link once a post is live. If you leave it empty, publishing still works and there's just no link.
-
-## Publish and update
-
-Open a draft and click **Publish**, pick your Contentful site, and set **Publish as**:
-
-- **Draft** saves the entry as a draft.
-- **Publish now** saves the entry and publishes it.
-- **Schedule** saves a draft now and publishes it at the time you pick, with the article as it is then.
-
-To change an article you already sent, open it and click **Update**, or **Publish** if it isn't live yet. Arrowsterr updates the same entry, so you won't end up with two copies. Your other fields and languages stay as they are. If someone deleted the entry in Contentful, Arrowsterr makes it again. Once an article is live, **Publish as** only offers **Live**.
+Contentful doesn't know your site's URLs. Set **Post address** to a pattern such as `https://example.com/blog/{slug}` to get a link for live posts. Without `{slug}` in the pattern, the slug is added to the end. When the box is empty, the **Publish** window shows no link, and `url` in the `post.published` event is `null`.
 
 ## Disconnect
 
-In **Publishing sites**, find the site under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Articles already published stay in Contentful. To fully remove access, delete the token in Contentful too.
+In **Publishing sites**, click **Disconnect** under **Connected sites** and confirm. Entries stay in Contentful. Revoke the token in Contentful to end access there.
 
-## Troubleshooting
+## Errors
 
-| Message | What to do |
-| - | - |
-| "Your session ended. Sign in again to keep going." right after **Test and connect** | Contentful turned down the token. You're still signed in to Arrowsterr, so there's no need to sign in again. Copy the token again, or make a new one. |
-| "You don't have access to this. Ask a workspace admin." | Contentful knows the token, but it isn't allowed to do this. Check its rights in the steps above |
-| "We couldn't find that. It may have been moved or deleted." | Check the **Space ID**, the **Environment** and the **Content type ID** |
-| "This content type has no field ..." | Check the field ID you typed, or leave it empty so Arrowsterr picks one |
-| "This content type needs a Rich text or Long text field for the article." | Add one to the content type in Contentful |
-| "Type the ID of the title field." | Arrowsterr couldn't find a title field by name. Type its ID in **Title field ID** |
-| "The ... field can't hold ..." | The field you typed is the wrong type. The message says which type to use |
-| "Contentful didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what Contentful said |
-| "Couldn't publish. Try again. (Ref ...)" | Contentful returned an error. It can happen when your content type has a required field that Arrowsterr doesn't fill. Try once more, and if it fails again, send us the code after "Ref" |
-| "This post is live. Publish now updates it." | Use **Live** to update a live article |
+This table lists Contentful-specific messages. See [Shared errors](/integrations/#shared-errors) for the rest.
+
+| Message | Cause | Fix |
+| - | - | - |
+| "This content type has no field ..." | An ID you entered isn't on the content type | Correct the ID, or clear the box |
+| "This content type needs a Rich text or Long text field for the article." | No field can hold the body | Add one in **Content model** |
+| "Type the ID of the title field." | No title field was detected | Fill in **Title field ID** |
+| "The ... field can't hold ..." | The field's type is incompatible. The message names the type to use | Pick another field |
+| "We couldn't find that. It may have been moved or deleted." | Wrong space, environment or content type ID | Check the three IDs |
+| "Couldn't publish. Try again. (Ref ...)" | Often a failed validation or an empty required field | Check the content type's required fields |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="CMS publishing reference" description="Field limits, modes and shared behavior." href="/integrations/#fields-sent-to-a-cms" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
   <LinkCard title="Sanity" description="Publish to a Sanity dataset." href="/integrations/sanity/" />
-  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
 </CardGrid>
-
-Once your first article is in, open it in your CMS and give the layout a quick look. After that, you can publish the rest from Arrowsterr. Happy publishing!

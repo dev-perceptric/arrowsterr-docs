@@ -1,6 +1,6 @@
 ---
-title: "Connect Wix and publish posts to your Wix blog"
-description: "Connect a Wix site with an API key and your site ID, learn which fields Arrowsterr sends to Wix Blog, and fix the member and conversion errors you may see."
+title: "Wix connector: API key permissions and rich content"
+description: "Publish Arrowsterr articles to Wix Blog. API key permissions, site ID, rich content conversion, fields that aren't sent, update behavior and errors."
 sidebar:
   label: "Wix"
   order: 8
@@ -8,12 +8,19 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a Wix site to a brand, what Arrowsterr sends to each blog post, how to disconnect, and how to fix errors. Publishing to Wix works on every plan with SEO Research. Only admins can connect or disconnect a site.
+The Wix connector creates and updates Wix Blog posts through the Wix REST API. Wix stores posts as structured rich content, so the article's HTML is converted by Wix's own converter before each publish.
 
-## Before you start
+## Requirements
 
-- Your site needs Wix Blog.
-- Your site needs at least one member. Wix posts need a member as their writer, and Arrowsterr uses the site's first member.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research, or the free trial |
+| Role | Admin to connect or disconnect, editor to publish |
+| Tasks | None |
+| Wix | A site with Wix Blog and at least one site member |
+| Auth | Account API key with **Wix Blog** and **Members** permissions, plus the site ID |
+
+Wix requires every post to have a member as its writer. Arrowsterr assigns the first member the site returns.
 
 ## Connect your site
 
@@ -21,98 +28,78 @@ This page shows how to connect a Wix site to a brand, what Arrowsterr sends to e
 
 1. **Open Publishing sites**
 
-   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. The connection belongs to the brand on screen.
 
 1. **Pick Wix**
 
    Find **Wix** in the list and click **Connect**.
 
-1. **Open API Keys in Wix**
+1. **Create an API key**
 
-   Click **Open Wix**. It opens **API Keys** in your Wix account settings.
+   Click **Open Wix** to open **API Keys** in your account settings. Create a key named `Arrowsterr` with the **Wix Blog** and **Members** permissions, and paste it into **API key**.
 
-1. **Make a key**
+1. **Copy the site ID**
 
-   Create a key named `Arrowsterr` with the **Wix Blog** and **Members** permissions. Paste it into **API key**.
-
-1. **Find the site ID**
-
-   Open your site's dashboard. The site ID is the long code after `/dashboard/` in the address. Paste it into **Site ID**.
+   Open the site's dashboard. The ID is the part of the URL after `/dashboard/`. Paste it into **Site ID**.
 
 1. **Test and connect**
 
-   Click **Test and connect**. Arrowsterr checks that the site has a member and that it can convert an article for Wix.
+   Click **Test and connect**. The test reads a site member and converts a sample paragraph.
 
 </Steps>
 
 ### Fields
 
-| Field | Example | Required |
+| Field | Required | Example |
 | - | - | - |
-| **API key** | `IST.eyJ...` | Yes |
-| **Site ID** | `1a2b3c4d-...` | Yes |
+| **API key** | Yes | `IST.eyJ...` |
+| **Site ID** | Yes | `1a2b3c4d-...` |
 
-## What Arrowsterr sends to Wix
+## Field mapping
 
-Wix posts use Wix's own rich content format. Arrowsterr converts the article for Wix before it sends it.
-
-| **Publish** window field | Wix post field |
-| - | - |
-| **Title** | Title, up to 200 characters |
-| Article body | Rich content, converted from the article |
-| **Meta description** | Excerpt, up to 500 characters |
-| **Draft** or **Publish now** | Saved as a draft, or published |
+| **Publish** window field | Wix field | Notes |
+| - | - | - |
+| **Title** | `title` | Cut to 200 characters |
+| Article body | `richContent` | Converted from HTML by Wix |
+| **Meta description** | `excerpt` | Cut to 500 characters. Omitted when empty |
+| | `memberId` | The post's writer. Set on create only |
 
 :::caution
-Arrowsterr does not send the **Slug**, **Featured image URL** or **Schema (JSON-LD)** fields to Wix. Set them in Wix after you publish.
+**Slug**, **Featured image URL** and **Schema (JSON-LD)** aren't sent to Wix. Set them in the Wix editor. Wix's converter also decides how tables, embeds and interactive modules arrive, so check those in the post.
 :::
 
-When a post goes live, the **Publish** window shows its address from Wix.
+## Create and update
 
-**Schedule** saves a draft now and publishes it at the time you pick, with the article as it is then.
+| Action | Behavior |
+| - | - |
+| First publish | Creates a post and stores its ID |
+| Later publishes | Updates the same post by ID |
+| **Draft** | Saves a draft |
+| **Publish now** | Saves and publishes the post. Arrowsterr then reads its URL from Wix |
+| **Schedule** | Saves a draft, then publishes it at the chosen time |
 
-### Update a post
-
-Open the article and click **Update**, or **Publish** if it isn't live yet. Arrowsterr changes the same post, so you won't end up with two copies. Once a post is live, **Publish as** only offers **Live**.
+An update replaces the title, content and excerpt. The slug, cover image and SEO settings you set in Wix aren't in the update. If the post was deleted in Wix, the update fails and Arrowsterr doesn't recreate it.
 
 ## Disconnect
 
-In **Publishing sites**, find the site under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your site. To fully remove access, delete the API key in your Wix account.
+In **Publishing sites**, click **Disconnect** under **Connected sites** and confirm. Posts stay in Wix. Delete the API key in your Wix account to revoke access there.
 
-## Troubleshooting
+## Errors
 
-| Message | What to do |
-| - | - |
-| "The site needs at least one member to write posts. Add yourself as a member in Wix." | Add yourself as a site member in Wix, then connect again |
-| "Wix didn't convert the article." | Wix could not convert the test text. Try again, then check the API key's permissions |
-| "Your session ended. Sign in again to keep going." right after **Test and connect** | Wix turned down the key. You're still signed in to Arrowsterr, so there's no need to sign in again. Copy the **API key** again, or make a new one. |
-| "You don't have access to this. Ask a workspace admin." | Wix knows the key, but it's missing a permission. Check the permissions in the steps above |
-| "We couldn't find that. It may have been moved or deleted." | Check the **Site ID** |
-| "Wix didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what Wix said |
-| "Wix didn't save the post." | Publish again |
-| "Couldn't publish. Try again. (Ref ...)" | Wix returned an error. Try once more, and if it fails again, send the code after "Ref" to support@arrowsterr.com |
-| "This post is live. Publish now updates it." | Use **Live** to update a live post |
+This table lists Wix-specific messages. See [Shared errors](/integrations/#shared-errors) for the rest.
 
-## FAQ
-
-<details>
-<summary>Who shows as the writer of each post?</summary>
-
-The first member of your Wix site.
-
-</details>
-
-<details>
-<summary>Why is my post missing its featured image?</summary>
-
-Arrowsterr does not send the featured image to Wix. Add it in the Wix editor.
-
-</details>
+| Message | Cause | Fix |
+| - | - | - |
+| "The site needs at least one member to write posts. Add yourself as a member in Wix." | The site has no members | Add a site member, then connect again |
+| "Wix didn't convert the article." | Wix's converter returned no document | Try again, then check the key's permissions |
+| "Wix didn't save the post." | Wix returned no post ID | Publish again |
+| "You don't have access to this. Ask a workspace admin." | The key lacks **Wix Blog** or **Members** | Add both permissions |
+| "We couldn't find that. It may have been moved or deleted." | Wrong **Site ID**, or the post was deleted | Copy the ID from the dashboard URL |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
-  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
-  <LinkCard title="Webhook" description="Send articles to your own code." href="/integrations/webhook/" />
+  <LinkCard title="CMS publishing reference" description="Field limits, modes and shared behavior." href="/integrations/#fields-sent-to-a-cms" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
+  <LinkCard title="Webhook" description="Send articles to your own endpoint." href="/integrations/webhook/" />
 </CardGrid>
