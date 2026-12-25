@@ -1,141 +1,192 @@
 ---
-title: "Get work done with Zippie"
-description: "Chat with Zippie to read your AI visibility, check your site, write drafts and prepare fixes. See what it can do, which files it reads and what it costs."
+title: "Zippie: context, file limits, site fixes and permissions"
+description: "How Zippie answers: which context it loads, file and message limits, task costs, how site fixes are approved and undone, and what each role can do."
 sidebar:
   label: "Chat with Zippie"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Zippie is the assistant built into Arrowsterr. You ask in your own words, and it reads your data, checks your site or starts the work for you. That way you can get an answer without knowing which page holds it.
+Zippie is the assistant in Arrowsterr. It answers questions from the workspace's data, runs checks on websites, and starts jobs such as drafts, page refreshes and site fixes. Changes to drafts and live pages wait for your approval.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Role to chat | Any, viewers included |
+| Role to write, edit the plan or prepare fixes | Editor, admin or owner |
+| Task cost | 3 per message, plus the cost of any job it starts |
+| Articles, page refreshes and site fixes | A plan with SEO Research |
+| Connected apps | Starter or higher. An admin connects them. |
 
 ## Start a chat
 
-Click **New chat** at the top of the sidebar. You can type a question, or pick one of the suggestions if you're not sure where to begin.
-
-Zippie is on every other page too. Type in the **Ask Zippie anything** bar at the bottom, or click **Ask Zippie** at the top to open a panel beside your work. Zippie knows which page you're on, so you can ask "why did this drop?" and it knows what "this" is. If your question is about something else, click the × on the page's chip first.
-
-* Press Enter to send, and Shift + Enter for a new line.
-* Type **/** to pick a [skill](/zippie/skills/), which is a ready-made job.
-* After an answer, **Follow-ups** suggests what to ask next.
-
-A message can be up to 4,000 characters.
-
-## What Zippie can do
-
-| Job | For example |
+| Entry point | Behavior |
 | - | - |
-| Explain your numbers | "Where are we losing to competitors in ChatGPT?" |
-| Check a site or a page | "Audit my homepage" or "Can ChatGPT read my site?" |
-| Work on your Content Plan | "Add these five keywords to the plan for next month" |
-| Write | "Write the article for best crm for startups" |
-| Improve a draft | "Make the intro shorter and add a section on pricing" |
-| Refresh a live page | "Refresh our pricing guide so it wins back clicks" |
-| Prepare fixes for your site | "Write alt text for the images that don't have any" |
+| **New chat** in the sidebar | Opens a full-page chat with suggestions |
+| **Ask Zippie anything** bar, or **Ask Zippie** at the top | Opens a panel next to the current page |
 
-What Zippie can see depends on what you've connected. For example, it reads clicks and visits once Search Console and Google Analytics are set up. The plug icon in the message box shows what's connected and helps you add the rest.
+In the panel, the current page is attached as context and shown as a chip. Click × on the chip to remove it. Enter sends, Shift + Enter adds a line, and **/** opens the list of [skills](/zippie/skills/). **Follow-ups** suggests next questions.
 
-It also helps to be specific. Name the page, the keyword or the dates you care about, because Zippie can then skip the guessing and get to your answer sooner.
+## How an answer is built
 
-## You approve every change
+1. Zippie loads the context listed below.
+2. It selects a skill, if you picked one or your message matches one.
+3. It calls tools, for example to read visibility data or fetch a page. Each step shows in the chat.
+4. It writes the answer, with cards for any change that needs approval.
 
-Zippie prepares changes, and you decide what happens to them. Edits to an outline or a draft appear as a card with the old and the new text, and nothing changes until you click **Apply**.
+An answer runs for up to about 4 minutes. A step that takes too long is stopped, and Zippie answers with what it has and names the unfinished step. Split a large request into several messages. Articles run in the background and aren't affected by this limit.
 
-Fixes for your live site work in a similar way.
+### Context
 
-<Steps>
+| Source | Loaded with each message |
+| - | - |
+| Chat history | The latest 40 entries, tool results included. Older entries drop out of context and stay visible in the chat. |
+| [Knowledge](/zippie/knowledge/) | Workspace pages and your own Personal pages, up to 15,000 characters per page and 60,000 in total. Longer pages are read in parts when needed. |
+| Skills | Names and descriptions of up to 80 skills, plus the full text of the one in use |
+| Current page | The page or piece the panel was opened on |
+| Pictures | The 5 most recent in the chat |
 
-1. **Ask for the fix**
+### Data access
 
-   Zippie can prepare image alt text, SEO titles and meta descriptions, structured data, FAQ sections and internal links.
+| Data | Requires |
+| - | - |
+| Brands, prompts, AI answers, competitors, citations, Content Plan, drafts | Nothing further |
+| Google clicks, impressions and positions | Search Console connected |
+| Sessions and conversions | Google Analytics connected |
+| Files, docs and other apps | The app connected in **Settings > Integrations** |
 
-1. **Read each change**
+The plug icon in the message box lists connections. Analytics questions cover the last 7, 28 or 90 days, with 28 as the default. Zippie shows what it will do and waits for a yes before it writes to a connected app.
 
-   Click **Approve** or **Skip** on each one, or use **Approve all** when they all look right.
-
-1. **Apply them**
-
-   Click **Apply** and confirm. If you change your mind, **Undo** puts the old version back.
-
-</Steps>
-
-These fixes work on WordPress and Ghost sites for now, and they need a plan with SEO Research. On WordPress, SEO titles, meta descriptions and structured data also need the [Arrowsterr Connector plugin](/content/publishing/#the-wordpress-plugin).
-
-## Share a file
-
-Click **Attach a file**, or paste a screenshot into the message box. Zippie reads it and uses it in the answer.
+### Request limits
 
 | Limit | Value |
 | - | - |
-| Files in one message | Up to 5 |
-| Size | Up to 10 MB each |
-| Documents | PDF (scanned pages too), Word (.docx), text, Markdown and HTML |
+| Message length | 4,000 characters |
+| Site crawl | 150 pages, from the sitemap or the homepage's links |
+| Link check | 60 URLs |
+| Edits on one draft card | 20 |
+| Outline sections | 30 |
+
+## Share a file
+
+Use **Attach a file**, or paste a screenshot into the message box.
+
+| Limit | Value |
+| - | - |
+| Files per message | 5 |
+| File size | 10 MB each |
+| Documents | PDF, Word (.docx), text, Markdown and HTML |
 | Data | Excel (.xlsx, .xlsm), CSV, JSON and XML |
 | Images | PNG, JPG, WebP and GIF |
+| Text kept per file | 1,000,000 characters |
+| Scanned PDF pages read | 60 |
 
-If it's something Zippie should always know, like a price list, try adding it to [Knowledge](/zippie/knowledge/) instead. You'll only need to share it once.
+The first 40,000 characters of a file go with the message. The rest is stored with the chat, and Zippie searches it or reads it in parts of up to 40,000 characters. For large spreadsheets, name the sheet or column you need, so the relevant part is read first.
+
+Files belong to one chat. Add a file to [Knowledge](/zippie/knowledge/) to make it available in every chat.
+
+## Jobs
+
+| Job | Example request |
+| - | - |
+| Explain metrics | "Where are we losing to competitors in ChatGPT?" |
+| Audit a site or page | "Can ChatGPT read my site?" |
+| Edit the Content Plan | "Add these five keywords to the plan for next month" |
+| Write an article | "Write the article for best crm for startups" |
+| Edit a draft | "Make the intro shorter and add a section on pricing" |
+| Refresh a live page | "Refresh our pricing guide so it wins back clicks" |
+| Prepare site fixes | "Write alt text for the images that don't have any" |
+
+A page refresh compares the last 28 days of Search Console data with the 28 days before.
+
+## Approvals
+
+| Change | Approval |
+| - | - |
+| Outline or draft edit | A card with the old and new text. **Apply** saves it. |
+| Site fix | **Approve** or **Skip** for each change, then **Apply** |
+| Knowledge page | **Save to Knowledge** |
+| Skill | **Save skill** |
+| Publishing | You select the site and click **Publish** |
+
+Zippie doesn't publish an article from a chat. Scheduled publishing is a separate setting in [Autopilot](/content/agentic-writer/#let-autopilot-write-for-you).
+
+## Site fixes
+
+Site fixes edit pages that are already live on a connected site.
+
+<Steps>
+
+1. **Request the fix**
+
+   Name the fix and, optionally, the pages or the number of pages.
+
+1. **Review the changes**
+
+   Each change shows the current and the proposed value. Use **Approve**, **Skip** or **Approve all**.
+
+1. **Apply**
+
+   Click **Apply** and confirm. **Undo** restores the previous value of every changed field.
+
+</Steps>
+
+| Fix | Default pages | Tasks | WordPress | Ghost |
+| - | - | - | - | - |
+| Image alt text | 10 | 2 per image | Yes | Yes |
+| SEO titles and meta descriptions | 20 | 1 per page | With the plugin | Yes |
+| Structured data | 50 | 1 per 10 pages, minimum 1 | With the plugin | Yes |
+| FAQ sections, 3 to 5 questions | 5 | 5 per page | Yes | Yes |
+| Internal links, up to 3 per page | 10 | 3 per page | Yes | Yes |
+
+One request covers up to 50 pages. Structured data adds `Article`, `WebPage` or `FAQPage` JSON-LD to pages that have none. If Yoast SEO or Rank Math is installed, schema is left to that plugin. The plugin is the [Arrowsterr Connector](/content/publishing/#the-wordpress-plugin).
 
 ## Tasks
 
-Each message uses 3 tasks. Reading your Arrowsterr data is included in that. Bigger jobs add their own cost:
+Each message costs 3 tasks, which includes reading data in Arrowsterr. Jobs add:
 
 | Job | Extra tasks |
 | - | - |
-| Write a new article | 200 |
-| Refresh a live page | 100 |
-| Research the top 10 results for a keyword | 20 |
-| Image alt text | 2 for each image |
-| SEO titles and meta descriptions | 1 for each page |
-| Structured data | 1 for every 10 pages |
-| FAQ sections | 5 for each page |
-| Internal links | 3 for each page |
+| New article | 200 |
+| Page refresh | 100 |
+| Top 10 results for a keyword | 20 |
+| Site fixes | See [Site fixes](#site-fixes) |
 
-See [Plans and billing](/workspace/plans-and-billing/) for how many tasks your plan has.
+```text
+SEO titles for 20 pages = 3 + 20 × 1 = 23 tasks
+```
 
-## Find your chats
+See [Plans and billing](/workspace/plans-and-billing/) for monthly allowances.
 
-Your chats are listed in the sidebar, with the newest ones under **Recents**. Chats about articles are grouped under **Content writing**, and answers from your [automations](/zippie/automations/) are under **Automation runs**. Use **Search chats** to find an older one.
+## Chats and visibility
 
-Open a chat's menu to **Pin**, **Rename**, **Copy link**, **Archive** or **Delete** it. Only the person who started a chat, or an editor, can change it.
+| Group | Contents |
+| - | - |
+| **Recents** | Latest chats |
+| **Content writing** | Chats about articles, Autopilot runs included |
+| **Automation runs** | Answers from [automations](/zippie/automations/) |
+
+**Search chats** finds older chats. The chat menu has **Pin**, **Rename**, **Copy link**, **Archive** and **Delete**, available to the person who started the chat and to editors.
 
 :::note
-Everyone in your workspace can see its chats. That makes it easy to share an answer, but keep it in mind before you paste anything private.
+Chats are visible to everyone in the workspace. Don't paste credentials or private data into a chat.
 :::
 
-## Who can do what
+## Errors
 
-Everyone in the workspace can chat with Zippie, viewers included. Editors, admins and owners can also have it write, change the Content Plan and prepare fixes.
-
-## Common questions
-
-<details>
-<summary>Can Zippie publish without asking me?</summary>
-
-No. In a chat, Zippie can get an article ready, and then you pick the site and click **Publish**. If you'd like articles to go out on a schedule, you can turn on [Autopilot](/content/agentic-writer/#let-autopilot-write-for-you) yourself.
-
-</details>
-
-<details>
-<summary>Can Zippie use my other apps?</summary>
-
-An admin can connect apps such as Google Drive or Notion in **Settings > Integrations**. Zippie asks before it writes anything to them.
-
-</details>
-
-<details>
-<summary>Can Zippie be wrong?</summary>
-
-It can, like any AI. It works from your real data when it can, but it's a good habit to check important facts before you share or publish them.
-
-</details>
+| Message | Cause | Resolution |
+| - | - | - |
+| "... is too big. Keep files under 10 MB." | The file is too large | Split or compress it |
+| "Couldn't open ... Save it as a PNG or JPG and try again." | Unsupported or damaged image | Convert the image |
+| "Couldn't read ... Try a text copy of it." | No readable text in the file | Upload a text version |
+| "Editing existing pages works with WordPress and Ghost for now." | The site is on another platform | Apply the change in that platform |
 
 ## Related
 
-To get better answers from day one, try giving Zippie a page or two about your business next. Enjoy the help!
-
 <CardGrid>
-  <LinkCard title="Knowledge" href="/zippie/knowledge/" description="Teach Zippie about your business." />
-  <LinkCard title="Skills" href="/zippie/skills/" description="Run a ready-made job, or write your own." />
-  <LinkCard title="Automations" href="/zippie/automations/" description="Have Zippie work on a schedule." />
-  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="See how articles get written." />
+  <LinkCard title="Knowledge" href="/zippie/knowledge/" description="Business facts Zippie and the writer read." />
+  <LinkCard title="Skills" href="/zippie/skills/" description="Built-in skills and the SKILL.md format." />
+  <LinkCard title="Automations" href="/zippie/automations/" description="Scheduled and event-driven runs." />
+  <LinkCard title="MCP server" href="/developers/mcp/" description="Use Arrowsterr data from your own AI app." />
 </CardGrid>

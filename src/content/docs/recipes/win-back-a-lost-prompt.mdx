@@ -1,6 +1,6 @@
 ---
-title: "Win back a prompt a competitor took from you"
-description: "Find a prompt a competitor wins in AI answers, read the answer and its sources, then plan, write and publish the page that wins it back."
+title: "Runbook: win back a prompt from a competitor"
+description: "Find a prompt a competitor wins, extract the queries and pages behind the answer, publish a page that targets them, and verify it, with an MCP script."
 sidebar:
   label: "Win back a lost prompt"
   order: 1
@@ -8,73 +8,151 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-When AI names a competitor and skips you, the answer shows you why. This recipe takes one of those prompts from the **Competitors** page to a published article, then shows you how to tell if it worked.
+This runbook takes one prompt from a competitor's **Prompts won** table to a published page, then measures whether AI answers changed.
 
-**Goal:** get named again on a prompt a competitor wins.
+## Requirements
 
-**Plan:** any plan with both toolsets. The Content Plan and the AI Writer are on every plan with SEO Research, Starter included.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with both toolsets |
+| Role | Editor. Connecting a publishing site requires Admin. |
+| Tasks | About 210: 10 for the keyword lookup and 200 for the article. Zippie messages use 3 each. |
+| Setup | A connected [publishing site](/content/publishing/#connect-a-site) |
+
+## Inputs
+
+| Input | Where it comes from |
+| - | - |
+| Prompt | **Prompts won** in the competitor's panel |
+| Search queries | **Search queries** on the answer |
+| Cited pages | **Linked sites** on the answer, and **Top sources** in the panel |
+| Claims about the winner | **Full answer** |
+
+An answer counts as won by the competitor when it names them and leaves you out, or places them above you. **Won** shows the count, such as "4 of 6".
+
+## Procedure
 
 <Steps>
 
-1. **Find the prompt they win**
+1. **Select the prompt**
 
-   Open **Competitors** and click the competitor in the **Competitive analysis** list, or click its logo on the chart. In its panel, go to **Prompts won**. Each row is a prompt where they are named and you are not, or where they rank above you. The **Won** column shows how many answers they won, such as "4 of 6", and **Models** shows which AIs.
+   On **Competitors**, click the competitor in the **Competitive analysis** list or on the chart, and go to **Prompts won**. Pick a prompt with a high **Won** count across several **Models**. One lost answer on one AI is usually variance.
 
-   Pick a prompt with a high **Won** count across several AIs. A gap that shows on many answers is worth more work than one odd answer.
+1. **Extract the evidence**
 
-1. **Read the answer**
+   Open the prompt on **Prompts** and read each AI's tab. Record the order in **Brand mentions**, the pages in **Linked sites**, the **Search queries**, and the attributes that **Full answer** credits to the winner, such as a price or an integration.
 
-   Open **Prompts**, set **Topic** to the prompt's topic, and click the prompt. Check each AI's tab. Look at:
+1. **Classify the cited pages**
 
-   * **Brand mentions**: who is named, in what order
-   * **Linked sites**: the pages the AI linked
-   * **Search queries**: what the AI searched for before it answered
-   * **Full answer**: what it says about the winner
-
-   The search queries tell you the words to target. The full answer tells you what the winner has that you lack, such as a price, a feature list or a comparison.
-
-1. **Check the sources behind them**
-
-   Back in the competitor's panel, read **Top sources**. These are the sites AI cites when it names them, with **Their site** on the ones they own and **You** on yours. For the exact pages, click **New chat** and ask Zippie "Which pages does AI cite for this topic?"
-
-   If the winner's own page is cited, you need a better page. If a review site, a list or a forum is cited, see [Get cited by the sites AI trusts](/recipes/get-cited-by-the-sites-ai-trusts/).
+   | Cited page | Action |
+   | - | - |
+   | The competitor's own page | Publish a page on the same query. Continue with this runbook. |
+   | A review site, list or forum | Get named there. Follow [Get cited by trusted sites](/recipes/get-cited-by-the-sites-ai-trusts/). |
+   | Your page, with the brand unnamed | Update that page so it states the attribute the answer looks for. |
 
 1. **Plan the page**
 
-   Open **Research**, then **Keywords**. Type the words from the AI's search queries and click **Analyze**. Click **Add to Content plan** to put the keyword in your Content Plan. To compare your site with the winner's, use the **Competitors** tab instead, click **Compare**, tick keywords in the **Opportunity** segment and click **Add to Content plan**.
+   In **Research**, then **Keywords**, enter a search query from step 2, click **Analyze**, then **Add to Content plan**. To compare whole sites, use the **Competitors** tab, click **Compare**, and select keywords in the **Opportunity** segment.
 
-   Arrowsterr confirms with a note such as "1 added to the Content plan."
+1. **Write the article**
 
-1. **Write it with the AI Writer**
-
-   Open **Content plan**, click the piece and click **Write outline**. When it's ready, open **Review outline** and check the title, the reader and each section. Make sure a section covers what the full answer gave the winner credit for. Then click **Write draft**.
+   Open the piece on **Content plan** and click **Write outline**. In **Review outline**, confirm that a section covers each attribute from step 2, then click **Write draft**. Writing usually takes 10 to 20 minutes.
 
 1. **Publish**
 
-   Open the draft, click **Publish** and pick your site under **Publish to**. Set **Publish as** to **Publish now**, or to **Schedule** with a date and time. See [Publishing](/content/publishing/).
+   In the draft, click **Publish**, select the site under **Publish to**, and set **Publish as** to **Publish now** or **Schedule**.
 
-1. **Watch the prompt**
+1. **Measure**
 
-   Go back to **Prompts** and open the same prompt after the next checks. **Last checked** shows when each AI last answered. ChatGPT, Gemini, Google AI Overviews and Google AI Mode are checked daily on every plan. Claude and Perplexity are checked weekly, so give them a week.
-
-   For a side-by-side view, open **Competitors**, pick both brands in the **Battle card**, and split **Visibility comparison** **By prompt**. The **Gap** column shows who leads and by how many points.
+   After the next checks, open the prompt and compare. In the **Battle card**, split **Visibility comparison** **By prompt** to read the **Gap** in points.
 
 </Steps>
 
-## What good looks like
+## Expected output
 
-* Your page shows in **Linked sites** with the **You** tag.
-* Under **Brand mention stability**, your **Mention rate** climbs, and newer **Checks** show you named.
-* The prompt drops out of the competitor's **Prompts won**, or its **Won** count falls.
-* On **Analytics**, the **AI referrals** tab lists your new page once an AI assistant sends it a visit, with how many tracked prompts cite it.
+* A published page, with its piece at **Published** and its URL on the piece.
+* A baseline for the prompt: mention rate, position and cited pages before publication.
 
-:::tip
-AI answers change from check to check. Judge the result on **Mention rate** over several checks, and leave single answers aside.
-:::
+## Verify
+
+| Signal | Where | Passing result |
+| - | - | - |
+| Citation | **Linked sites** | Your URL with the **You** tag |
+| Mentions | **Brand mention stability** | **Mention rate** rises over several checks |
+| Competitive position | **Prompts won** | The prompt leaves the table, or **Won** falls |
+| Traffic | **Analytics**, **AI referrals** | The page is listed with sessions |
+
+ChatGPT, Gemini, Google AI Overviews and Google AI Mode are checked daily. Claude and Perplexity take up to a week to show a change. An AI has to find and use the page first, so a published page has no guaranteed effect or timing.
+
+## Automate
+
+This script uses the [MCP server](/api-reference/mcp-tools/) to list prompts where your brand has low visibility and another brand is named. It prints the winner and the cited pages for the weakest three. It uses 1 task per call, so 4 in total.
+
+```js title="lost-prompts.mjs"
+const BRAND = process.env.BRAND ?? 'acme.com';
+
+async function tool(name, args) {
+  const res = await fetch('https://app.arrowsterr.com/api/mcp', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.ARROWSTERR_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
+  });
+  const { result, error } = await res.json();
+  if (!res.ok || !result) throw new Error(error?.message ?? error ?? `HTTP ${res.status}`);
+  if (result.isError) throw new Error(result.content[0].text);
+  return result.structuredContent;
+}
+
+const { prompts } = await tool('get_prompts', { brand: BRAND, days: 30 });
+const lost = prompts
+  .filter((p) => p.answers >= 10 && p.visibility < 30 && p.mostNamed.length)
+  .sort((a, b) => a.visibility - b.visibility)
+  .slice(0, 3);
+
+for (const p of lost) {
+  console.log(`\n${p.prompt} [${p.topic}]: ${p.visibility}% of ${p.answers} answers`);
+  const { answers } = await tool('get_prompt_answers', { brand: BRAND, prompt: p.prompt });
+  for (const a of answers) {
+    console.log(`  ${a.model}: you ${a.brandRank ? `#${a.brandRank}` : 'not named'}, first ${a.brandsNamed[0] ?? 'none'}`);
+    for (const url of a.sitesCited.slice(0, 3)) console.log(`    ${url}`);
+  }
+}
+```
+
+To plan a page from the result, call [`add_to_content_plan`](/api-reference/mcp-tools/#add_to_content_plan). Keywords already on the plan are skipped, so a repeat call is safe:
+
+```js
+await tool('add_to_content_plan', {
+  brand: BRAND,
+  items: [
+    {
+      keyword: 'best crm for startups',
+      stage: 'bofu',
+      due_date: '2027-01-15',
+      notes: 'Cover email sync and pricing under $50. AI credits Northwind for both.',
+    },
+  ],
+});
+```
+
+The `find_content_gaps` [MCP prompt](/api-reference/mcp-tools/#ready-made-prompts) runs a similar analysis inside your AI app and asks before it adds pieces.
+
+## Errors
+
+| Error | Cause | Fix |
+| - | - | - |
+| `No AI answers for ... in the last 30 days yet.` | The brand has no answers in the period | Wait for the next check or raise `days` |
+| `... has no Content Plan or Topic Bank yet.` | The plan was never set up | Open **Content plan** in the app and click **Build my plan** |
+| "None in this period." in **Prompts won** | The competitor beats you on no prompt | Select a longer **Time period** or another competitor |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="The quadrant, battle card and competitor panel." />
-  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="From keyword to outline to draft." />
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/#open-a-competitor" description="Prompts won, top sources and share of voice." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Outline, draft and editor reference." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="Sites, scheduling and post states." />
+  <LinkCard title="MCP tools" href="/api-reference/mcp-tools/" description="Inputs and return values of each tool." />
 </CardGrid>

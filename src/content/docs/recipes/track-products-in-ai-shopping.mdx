@@ -1,6 +1,6 @@
 ---
-title: "Track your products in ChatGPT and AI Mode shopping"
-description: "Connect your catalog, pick the shopping prompts to track on ChatGPT and Google AI Mode, and act on flags for wrong prices, stock and resellers."
+title: "Runbook: track products in AI Shopping"
+description: "Connect a product catalog, track shopping prompts on ChatGPT and Google AI Mode, resolve price and stock flags, and route shopping.alert webhooks."
 sidebar:
   label: "Track products in AI Shopping"
   order: 8
@@ -8,77 +8,156 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-When shoppers ask ChatGPT or Google AI Mode what to buy, the answer often comes with product cards. AI Shopping shows which products land in those cards, where yours sit, and at what price. This recipe sets it up and turns its flags into a short to-do list.
+This runbook sets up AI Shopping for one brand: catalog, retailers, prompts, report and alerts. It measures whether your products appear in product cards on ChatGPT and Google AI Mode, and at what price.
 
-**Goal:** know where your products show in AI product cards, and fix wrong prices and stock fast.
+## Requirements
 
-**Plan:** AI Shopping shows for brands that sell products. Alerts for its flags need Pro and up.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with AI Visibility. Alerts and webhooks need Pro or higher. |
+| Role | Editor. Connecting Shopify, Slack, Teams or Discord requires Admin. |
+| Tasks | 0 for scheduled runs |
+| Catalog | Shopify, Google Merchant Center, or a CSV of up to 5 MB |
+
+## Inputs
+
+| Input | Rule |
+| - | - |
+| Catalog CSV | Needs a `title` or `name` column. Include `id`, `url`, `price`, `currency` and `gtin` for matching and price checks. See [CSV files](/ai-visibility/ai-shopping/#csv-files). |
+| **Other names** | Comma-separated names your products use on cards |
+| **Retailers** | Up to 30 stores allowed to sell your products |
+| **Price floor** | A percentage of your price |
+| Shopping prompts | Up to 40 |
+
+A minimal catalog file:
+
+```csv
+id,title,url,price,currency,gtin
+GL3-BLK,Glide 3 Running Shoe,https://acme.com/products/glide-3,120.00,USD,00012345678905
+GLM-WHT,Glide Mini,https://acme.com/products/glide-mini,80.00,USD,00012345678912
+```
+
+## Procedure
 
 <Steps>
 
-1. **Turn it on for the brand**
+1. **Enable the page**
 
-   Go to **Settings**, then under **Brand** open **AI Shopping**. On **Auto**, Arrowsterr decides if the brand sells products. Pick **On** if the page does not show in the sidebar. Add **Other names** your products go by on product cards, separated by commas.
+   Under **Settings**, then **Brand**, then **AI Shopping**, select **On** if **Auto** found no products. Fill in **Other names**.
 
-1. **Connect your catalog**
+1. **Connect the catalog**
 
-   Open **AI Shopping** and click **Connect a store**. Add a source: **Shopify**, **Google Merchant Center** (then **Use this account**), or **Upload CSV**. For Shopify, connect the store first under **Content plan**, then **Publishing sites**. Each source has **Sync now** and **Remove**. Later, open the same panel with **Catalog**.
+   On **AI Shopping**, click **Connect a store** and add **Shopify**, **Google Merchant Center** or **Upload CSV**. Shopify must first be connected under **Content plan**, then **Publishing sites**. For Merchant Center, select the account and click **Use this account**. The catalog syncs daily, and **Sync now** forces a read.
 
-1. **Tell Arrowsterr what is yours**
+1. **Resolve product matches**
 
-   Under **Is this yours?**, answer **Yes, ours** or **Not ours** for the products Arrowsterr finds. List the stores allowed to sell your products under **Retailers**, with **Add a store**, so their listings count too. Set a **Price floor** as a percent of your price, to flag sellers below it.
+   Under **Is this yours?**, answer **Yes, ours** or **Not ours**. Matches decide which cards count toward your product share.
 
-1. **Pick your shopping prompts**
+1. **Set retailers and the price floor**
 
-   On the **Prompts** tab, click **Suggest prompts** for ideas from your catalog, or **Add** your own. Then **Track** them. Write them the way a shopper asks, such as "best running shoes for flat feet under $150". You can track up to 40, and each one runs twice a day on ChatGPT and AI Mode.
+   Add stores under **Retailers** with **Add a store**, and set **Price floor**. **Reseller** flags appear only after you list at least one retailer.
 
-1. **Wait for the first runs**
+1. **Track prompts**
 
-   Until the first runs finish, the report shows **No answers yet**. The **Product share by week** chart starts after two weeks of runs.
+   On **Prompts**, click **Suggest prompts** or **Add**, then **Track**. Each prompt runs twice a day, about 12 hours apart, on both AIs.
 
 1. **Read the report**
 
-   Pick **Both AIs**, **ChatGPT** or **AI Mode**, and a range of 7, 30 or 90 days. On **Overview**, start with **Product share** and **Prompt coverage**, the number of prompts your products show up in. The **Products** table lists each product with its **Product share**, **Avg position**, **Top store** and **Price shown**. Open **Stores** to see who sells your products in the answers, and **Sources** for the pages behind them.
+   Select the AI and a range of 7, 30 or 90 days. Read **Card rate** first. When few answers show cards, a low product count says little about your products.
 
-1. **Work the flags**
+1. **Resolve flags**
 
-   Each flag points to one fix:
+   | Flag | Trigger | Fix |
+   | - | - | - |
+   | **Your price differs** | Your store's card is outside the catalog price range by more than $1 or 2%, whichever is greater | Align the store page and the product feed |
+   | **Under your floor** | A card shows a price below the floor percentage | Contact the seller or change the floor |
+   | **Out of stock** | The catalog marks the product out of stock and it still shows | Restock, or correct the feed |
+   | **Reseller** | A store outside **Retailers** sells the product | Add the store, or contact it |
+   | **Not seen** | No answer has shown the product | Add a prompt that fits it, or improve its page and feed data |
 
-   | Flag | What to do |
-   | - | - |
-   | **Your price differs** | Check the price in your store and your product feed |
-   | **Under your floor** | Contact the seller, or check your price floor |
-   | **Out of stock** | Restock, or check the stock in your feed |
-   | **Reseller** | Add the store to **Retailers** if you approve it |
-   | **Not seen** | Write a prompt that fits the product, or improve its product page |
+   Price checks are skipped when the card and the catalog use different currencies.
 
-1. **Run a deep check when it matters**
+1. **Run a deep check around a change**
 
-   For a prompt you care about, run a **Deep check** on ChatGPT or AI Mode. It runs the prompt 20 times on that AI for a fuller picture. Use it before and after a big change, such as a new product page.
+   **Deep check** runs one prompt 20 times on one AI. Run it before and after a change, such as a new product page.
 
 </Steps>
 
-## Alerts
+## Metrics
 
-On Pro and up, AI Shopping sends alerts to your Slack, Teams or Discord channel and to webhooks when:
+```text
+card rate      = runs with product cards / runs × 100
+product share  = runs with cards that include your product / runs with cards × 100
+price floor    = catalog price × floor % / 100
+```
 
-* A product shows a price from your store that differs from your catalog price
-* A product shows under your price floor
-* A product is out of stock but still shows
-* A store that is not on your retailer list sells your products
-* Your product share fell this week against last week
+Example: with 40 prompts, 7 days give 40 × 2 runs × 2 AIs × 7 = 1,120 runs. If 700 show cards and 210 of those include your product, card rate is 62.5% and product share is 30%. With a $120 catalog price and an 80% floor, a card at $95 is flagged because the floor is $96.
 
-Each alert is sent once. See [Alerts](/ai-visibility/alerts/) to connect a channel.
+A share needs at least 10 runs. Below that, the report shows **Too few runs**.
 
-## What good looks like
+## Expected output
 
-* **Product share** and **Prompt coverage** rise over the weeks.
-* The **Your price differs** and **Out of stock** flags clear soon after you fix your feed.
-* Every store that sells your products is on **Retailers**, or you know why it is not.
+* The catalog source shows a recent sync and a product count.
+* **Product share**, **Avg card position**, **Prompt coverage** and **Card rate** show values after the first runs.
+* **Product share by week** appears after two weeks of runs.
+
+## Verify
+
+1. Open **Products** and confirm that **Price shown** and **Top store** match a live answer.
+2. Fix one flagged price, wait for the next sync and two more runs, and confirm that new cards carry the right price.
+3. Compare product share over equal ranges. A change is colored only when both ranges have 30 runs or more and the difference is significant at the 5% level.
+
+## Automate
+
+AI Shopping sends the [`shopping.alert`](/api-reference/webhooks/#shoppingalert) webhook. Subscribe to it:
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/v1/webhooks \
+  -H "X-API-Key: aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com/hooks/a-long-random-path", "event": "shopping.alert"}'
+```
+
+Each delivery holds up to 8 text reasons. This handler sorts them into queues:
+
+```js title="shopping-hook.mjs"
+import express from 'express';
+
+const ROUTES = [
+  [/not your catalog price$/, 'feed'],
+  [/under your price floor$/, 'pricing'],
+  [/is out of stock but shows/, 'inventory'],
+  [/isn't on your retailer list$/, 'channel'],
+  [/^Product share fell/, 'marketing'],
+];
+
+export const route = (reason) => ROUTES.find(([re]) => re.test(reason))?.[1] ?? 'triage';
+
+const app = express();
+app.post(`/hooks/${process.env.HOOK_SECRET}`, express.json(), (req, res) => {
+  const { event, brand, day, reasons } = req.body ?? {};
+  if (event !== 'shopping.alert') return res.sendStatus(400);
+  res.sendStatus(200); // answer within 10 seconds, then process
+  for (const reason of reasons) console.log(JSON.stringify({ queue: route(reason), brand: brand.domain, day, reason }));
+});
+app.listen(process.env.PORT ?? 3000);
+```
+
+The same product issue is sent at most once a day, and the same reseller at most once a month. Deliveries aren't signed or retried. The REST API and MCP server have no endpoint for the shopping report, so read historical numbers in the app.
+
+## Errors
+
+| Message | Cause | Fix |
+| - | - | - |
+| **AI Shopping** is missing from the sidebar | **Auto** found no products | Select **On** in the brand's settings |
+| **Needs attention** on a source | The source couldn't be read | Click **Sync now**, or remove and reconnect it |
+| "The file is over 5 MB. Split it or use Merchant Center." | The CSV is too large | Use Merchant Center for a large catalog |
+| "Connect the Shopify store first. Open Content plan, then Publishing sites." | The store isn't connected | An admin connects it there |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="AI Shopping" href="/ai-visibility/ai-shopping/" description="Every tab, stat and flag on the AI Shopping page." />
-  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Track brand questions across all 6 AIs." />
+  <LinkCard title="AI Shopping" href="/ai-visibility/ai-shopping/" description="Tabs, metrics, flags and catalog fields." />
+  <LinkCard title="Alerts" href="/ai-visibility/alerts/" description="Channels for shopping and visibility alerts." />
+  <LinkCard title="Webhook subscriptions" href="/api-reference/webhook-subscriptions/" description="Create, list and delete subscriptions." />
 </CardGrid>

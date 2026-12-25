@@ -1,165 +1,369 @@
 ---
-title: "Write articles with the AI Writer"
-description: "Turn a planned keyword into a researched outline and a full draft in your brand voice, with facts checked against sources, then edit, score and export it."
+title: "AI Writer: pipeline, content score and fact check"
+description: "How the AI Writer turns a keyword into a sourced draft: research, outline, writing, editing and fact check stages, score formulas, Autopilot and errors."
 sidebar:
   label: "AI Writer"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-The AI Writer takes a keyword from your [Content Plan](/content/content-plan/) and gives you back a researched draft in your brand voice. It checks facts against its sources and can add blocks such as a calculator or an FAQ, so you can spend your time on the parts only you know.
+The AI Writer converts a [Content Plan](/content/content-plan/) piece into a draft in your brand voice. It collects sources from Google and AI answers, writes an outline, drafts each section, edits against your rules and checks every claim against the collected sources before saving.
 
-Editors, admins and owners can write, edit and publish. Viewers can read drafts.
+## Requirements
 
-## From keyword to draft
+| Item | Value |
+| - | - |
+| Toolset | SEO Research |
+| Plan | Starter, Pro, Agency, Enterprise or trial |
+| Role to write and edit | Editor, admin or owner |
+| Role to read | Any |
+| Task cost | 200 per new article. Rewriting the same piece costs 0. |
+| Typical run time | 10 to 20 minutes: about 3 to 6 for the outline, 5 to 10 for the draft |
+
+## Start a draft
 
 <Steps>
 
-1. **Pick a piece**
+1. **Select a piece**
 
-   In the sidebar, under **Content**, open **Content plan**. Don't see your keyword? Click **Add piece** and type it in.
+   Open **Content plan**. To write for a keyword that isn't listed, click **Add piece** first.
 
 1. **Click Write**
 
-   Zippie researches the topic, plans an outline and writes the draft from it, all in one go. On a piece's own page, the button reads **Write draft**.
+   **Write** runs research, outline and draft in sequence. On a piece's page, the button is **Write draft**. **Write outline** stops after the outline.
 
-1. **Follow along**
+1. **Track the stage**
 
-   A tag shows the step: **Researching**, **Outlining**, **Writing**, **Editing**, **Checking facts**, **Adding images**, **Adding blocks**, then **Saving**. This usually takes 10 to 20 minutes, and you can leave the page while it works.
+   The tag changes as the run advances. The run is server-side, so closing the page doesn't affect it.
 
 1. **Edit and publish**
 
-   When the piece is **Ready**, open it to read and edit the draft. Then click **Publish** to send it to your site. See [Publish to your CMS](/content/publishing/).
+   When the status is **Ready**, open the piece, edit the draft and click **Publish**. See [Publishing](/content/publishing/).
 
 </Steps>
 
-To write several at once, tick pieces in the **List** tab and click **Write**. You can also ask [Zippie](/zippie/zippie/) in a chat, for example "write the article for best crm for startups".
+To start several pieces, select them in the **List** tab and click **Write**. In a chat, [Zippie](/zippie/zippie/) accepts requests such as "write the article for best crm for startups".
 
-:::tip
-Add notes to the piece before you start, such as who it's for and what to leave out. The writer reads them, so your first draft usually needs fewer changes.
-:::
+**Notes** on the piece are passed to every stage. A change request on an outline can hold up to 300 characters.
 
-## Check the outline first
+## Pipeline
 
-If you'd like a say before the draft is written, open the piece and click **Write outline** instead. The writer stops when the outline is done, and the piece shows **Review outline**.
+| Tag | Stage | Saved output |
+| - | - | - |
+| **Researching** | Reads ranking pages, cited pages, questions and AI answers | Source set |
+| **Outlining** | Extracts fact notes and writes the outline | Outline |
+| **Writing** | Drafts one section at a time | Each section |
+| **Editing** | Applies your rules, voice and line edits | Edited sections |
+| **Checking facts** | Repairs or removes unsupported claims | Checked draft |
+| **Adding images** | Places screenshots, charts and other images | Images |
+| **Adding blocks** | Builds the interactive blocks in the outline | Blocks |
+| **Saving** | Writes the document, metadata and FAQ schema | Draft |
 
-| Part | What you can do |
+Each stage saves its output, so a retry resumes at the first unfinished step.
+
+### Research
+
+Sources are collected for the piece's keyword:
+
+* Google's top 10 organic results, People Also Ask questions and the AI Overview
+* AI answers to the topic, and up to 15 of the pages they cite. Pages cited by more engines are read first.
+* Question searches related to the keyword, with volumes
+* Answers from your own closest tracked prompts. They inform the angle and are never used as a source for facts.
+* Your sitemap, for internal links
+
+Pages are fetched with robots.txt rules applied. Pages behind a login and private network addresses are skipped. An article needs at least 5 readable pages, and up to 16 sources go into the outline and draft. Research for a piece is saved and reused when you regenerate its outline.
+
+### Outline
+
+The writer extracts **fact notes** from the sources first. Each note carries a verbatim quote from its page, and a note whose quote can't be found on the page is discarded. The outline is then built from the notes, the search data and the structure of Google's top 5 pages.
+
+| Element | Rule |
 | - | - |
-| **Plan** | See the searcher's intent, the format, the length and the reader |
-| **Titles** | Pick a title with **Use** |
-| Google preview | Click **Edit** to change the title, the URL and the meta description |
-| **Outline** | Open a section to change its heading, subheadings and **Key points** (up to 8), or to remove it. **Add H2** adds a section. |
-| **Coverage** | See topics the outline could still cover, and add one with **Add as H2** |
+| Titles | Up to 5 options |
+| Section headings | Each H2 matches a real search or a topic that ranking pages share. Headings that match neither are replaced once. |
+| Word target | Based on the length of the top 5 pages. Minimum 600, maximum 12,000. |
+| Entities | Up to 40 names and terms the article must use |
+| FAQ | From People Also Ask and AI answers |
+| Internal links | Only pages found in your sitemap |
+| Interactive blocks | Up to 2, and only where a block does something text can't |
+| Unconfirmed facts | Listed for an editor and never stated as fact in the draft |
 
-Happy with it? Click **Write draft**, then **Write**. You can also click **Export brief** to save the outline as a Markdown file, which helps when a person will write the piece.
+A **Pipeline generation** keyword produces a list-format article. For lists and comparisons, the writer also reads each featured product's own page and its pricing page, so prices come from the vendor.
 
-## Edit a draft
+### Writing
 
-The editor saves as you type, and the top shows **Saved**, **Saving** or **Not saved**. You'll also see the word count, the reading time and a **Score**, next to the average score of the pages that rank on top.
+Sections are written in order. Each one receives the outline, its fact notes and the sections already written. Facts are cited with a link to the source page.
 
-* Type **/** to add headings, text, lists, a quote, a table, a divider or an image.
-* The same menu has ready-made blocks: **Calculator**, **Sample-size checker**, **FAQ accordion**, **Trend chart**, **Rating scale** and **Checklist**.
-* Paste or drop in an image of up to 10 MB. Click it to add **Alt text**, which describes the image for people who can't see it, and a **Caption**.
-* Click **Export** to save the article as **HTML**, **Markdown** or a **Google Doc (.doc)**, or to copy it.
-* Press Ctrl + K (Cmd + K on a Mac) for a menu of commands, or **?** to see the keyboard shortcuts.
+### Editing
 
-### Go back to an older version
+The edit runs in passes:
 
-Click **Versions** to see earlier copies. Arrowsterr saves one before your first edit of each visit, then every ten minutes as you work. You can also name one and click **Save version** before a big change. **Read** shows a version, and **Restore** brings it back.
+1. A flow pass removes repeated points and contradictions between sections.
+2. A rule check flags lines that break the active [rules](#rules).
+3. Sections with findings are rewritten, for up to two rounds, followed by a sentence-length pass.
+4. A polish pass applies line edits in your brand voice.
+5. The draft is scored. A draft with low coverage, or with little that the ranking pages don't already say, gets one revision round.
 
-### Write it again
+Every rewrite is compared with the original in code before it's accepted. The rewrite is discarded, and the original kept, when any of these is true:
 
-Writing the same piece again is free. If you've edited the draft by hand, Arrowsterr asks **Replace your edits?** first, so your work isn't lost by accident.
+| Check | Rejected when |
+| - | - |
+| Values | A number, amount, percentage, date or quotation is lost or added |
+| Links | A link is lost or added |
+| Names | Your brand's name or a featured name disappears |
+| Certainty | A hedge such as "may" or "likely" is removed, which would strengthen the claim |
+| Length | More than 30% of the words are gone |
+
+The revision round can add a value or link when it exists in the collected sources.
+
+### Fact check
+
+The fact check compares every sentence, list item and table row with the source pages.
+
+| Result | Action |
+| - | - |
+| Supported by a source, common knowledge, or your brand describing itself | Kept |
+| Unsupported, and a source supports a corrected version | Rewritten to match the source and cited |
+| Unsupported, with no usable source | Removed |
+| Link to a page outside the sources, your sitemap picks and your domain | Link removed, text kept |
+
+A correction is accepted only when every value it introduces appears in the sources. Table rows are removed when unsupported and are never rewritten. The fact check always runs, even with every claim skill turned off.
+
+### Final checks
+
+Before saving, the writer looks for leftover markers, doubled words, repeated paragraphs, wrong weekdays in dates and lists whose length doesn't match the text ("5 steps" followed by 4 items). A draft with a finding is still saved as **Ready**. Autopilot doesn't send it to your site and reports the reason in its chat.
+
+### Images and blocks
+
+An image that can't be captured is replaced by a note in the draft with what to add. An interactive block that fails validation is rebuilt once, then dropped with a note in its place.
+
+### Schema
+
+If the draft has an FAQ section, its questions and answers are saved as `FAQPage` JSON-LD in **Schema (JSON-LD)**:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does a CRM cost for a startup?",
+      "acceptedAnswer": { "@type": "Answer", "text": "..." }
+    }
+  ]
+}
+```
+
+No other schema type is generated during writing. [Zippie](/zippie/zippie/#site-fixes) can add `Article` and `WebPage` schema to live pages.
+
+### Retries
+
+A failed step is retried up to 4 times with an increasing wait. If it still fails, the writer tries again after 30 minutes and after 2 hours. When every retry fails, the piece moves to **Needs attention** with **Try again**.
+
+## Content score
+
+The **Score** in the editor is a term coverage score from 0 to 100. **Top pages average** is the mean of the same score across Google's top pages (up to 10), so both numbers use one scale.
+
+For each term in the outline's entity list, the writer counts occurrences on the ranking pages. Counting ignores case and accents and includes plurals.
+
+| Value | Definition |
+| - | - |
+| Range low, high | 25th and 75th percentile of the counts, among pages that use the term |
+| Weight 3 | At least 60% of the pages use the term |
+| Weight 2 | At least 30% |
+| Weight 1 | Below 30% |
+
+```text
+credit(term) = min(1, count / low)
+credit(term) = 0.75    when count > high + max(2, ⌈high / 2⌉)
+
+score = round(100 × Σ(credit × weight) / Σ(weight))
+```
+
+Worked example:
+
+| Term | Range | Weight | Count in draft | Credit |
+| - | - | - | - | - |
+| crm | 4 to 9 | 3 | 6 | 1.00 |
+| pipeline | 4 to 6 | 2 | 1 | 0.25 |
+| data import | 1 to 2 | 1 | 0 | 0.00 |
+
+```text
+score = 100 × (1.00×3 + 0.25×2 + 0×1) / 6 = 58
+```
+
+The score recalculates as you type. It measures term coverage only: it doesn't predict a ranking. A draft with no outline has no score.
+
+## Draft check score
+
+The REST API and MCP return a second score, which checks a draft against its outline and the house rules. It works on any draft, imported ones included.
+
+```text
+score = 100 − deductions        minimum 0
+```
+
+| Check | Deduction |
+| - | - |
+| Under 60% of the word target | 25 |
+| 60% to under 85% of the word target | 10 |
+| Under 600 words, with no word target | 15 |
+| Missing outline sections | round(30 × missing / total) |
+| Missing entities | round(15 × missing / total) |
+| No H2 heading | 10 |
+| No links | 5 |
+| House rule findings | 2 each, up to 30 |
+
+```text
+1,840 words against a target of 2,000 (92%)     0
+1 of 6 sections missing                        −5
+1 of 5 entities missing                        −3
+2 house rule findings                          −4
+score                                          88
+```
+
+See [`GET /drafts/{id}/score`](/api-reference/drafts/#get-draftsidscore) for the response.
+
+## Review the outline
+
+**Write outline** stops the run with the piece on **Review outline**.
+
+| Part | Editable |
+| - | - |
+| **Plan** | Read-only: intent, format, length and reader |
+| **Titles** | Select one with **Use** |
+| Google preview | Title, URL slug and meta description, with **Edit** |
+| **Outline** | Heading, subheadings and up to 8 **Key points** per section. Sections can be added with **Add H2**, or removed. |
+| **Coverage** | Topics the outline doesn't cover yet, added with **Add as H2** |
+
+Removing a section also removes its images, blocks and featured example. Renaming a section keeps them. **Write draft** starts the draft, and **Export brief** downloads the outline as Markdown.
+
+## Editor
+
+Changes autosave. The top bar shows **Saved**, **Saving** or **Not saved**.
+
+| Feature | Details |
+| - | - |
+| Slash menu | **/** inserts headings, text, lists, quotes, tables, dividers and images |
+| Interactive blocks | **Calculator**, **Sample-size checker**, **FAQ accordion**, **Trend chart**, **Rating scale**, **Checklist** |
+| Images | Up to 10 MB, with **Alt text** and **Caption** |
+| **Export** | **HTML**, **Markdown**, **Google Doc (.doc)**, or copy |
+| Shortcuts | Ctrl + K (Cmd + K on a Mac) opens commands, **?** lists shortcuts |
+
+### Versions
+
+A version is saved before the first edit of a visit, then every 10 minutes while you edit. **Save version** creates a named one. When an import, the API or MCP replaces the text, the previous text is saved first, and the newest 50 versions are kept. **Restore** replaces the current text with the selected version.
+
+### Rewrite a piece
+
+A rewrite of the same piece costs 0 tasks. If the draft has manual edits, **Replace your edits?** asks for confirmation.
 
 ## Set how the writer works
 
-Open **Settings > Brand > Writing** to shape every article for the brand. Your changes there save themselves.
+**Settings > Brand > Writing** applies to every article for the brand. Changes autosave.
 
 ### Rules
 
-The **Rules** tab has house rules you can turn on or off, such as **Short paragraphs**, **Talk to the reader** and **9th grade words**. **Facts from sources** is always on, because it keeps made-up claims out of your articles. Under **Your rules**, you can add up to 30 of your own.
+| Type | Limits |
+| - | - |
+| House rules | 12, each on or off. **Facts from sources** can't be turned off. |
+| **Your rules** | Up to 30, with a name of up to 80 characters and an instruction of up to 600 |
+
+House rules cover paragraph and sentence length, list frequency, reader address, example introductions, tone, punctuation, endings and vocabulary.
 
 ### Skills
 
-The **Skills** tab lists the editing passes each draft goes through. They cover style, polish and claims. All of them are on to start with except **Copy edit**. The fact check runs even if you turn off every claim skill.
+The **Skills** tab controls the methods used in the style, polish and claim passes. Every skill is on by default except **Copy edit**.
 
 ### Knowledge
 
-The **Knowledge** tab picks which pages about your business the writer reads. Add one with **New page**, **Upload** or **Add a link**. The writer reads up to 12,000 characters in all, so it helps to keep these pages short and current. Personal pages are never read. See [Knowledge](/zippie/knowledge/).
+The **Knowledge** tab, with **New page**, **Upload** and **Add a link**, selects the Workspace pages the writer reads, up to 12,000 characters in total. Pages are read in order, and text beyond the limit is cut. Personal pages are never read. Knowledge informs statements about your brand and isn't cited as a source. See [Knowledge](/zippie/knowledge/).
 
 ## Let Autopilot write for you
 
-Autopilot picks the best pieces from your Content Plan and writes them on a schedule, so your plan keeps moving on busy weeks. In **Settings > Brand > Writing**, click **Set up Autopilot**.
+Autopilot selects pieces and starts the writer on a schedule. Configure it in **Settings > Brand > Writing** with **Set up Autopilot**, then click **Turn on Autopilot**. **Turn off** stops future runs.
 
-| Question | Your choices |
-| - | - |
-| When should Zippie write? | Every day or weekdays, at a time you pick, with 1 to 3 articles per run |
-| How far should it go? | **The outline**, so you can review it, or **The full draft** |
-| Where do finished drafts go? | **Keep on the Content plan**, **Send as a draft** to your site, or **Publish live** |
+| Setting | Values | Default |
+| - | - | - |
+| Days | Every day, or weekdays | Every day |
+| Time | On the hour, 0 to 23, in the workspace's time zone | 8:00 AM |
+| Articles per run | 1 to 3 | 1 |
+| How far it goes | **The outline** or **The full draft** | **The full draft** |
+| Finished drafts | **Keep on the Content plan**, **Send as a draft** or **Publish live** | **Keep on the Content plan** |
 
-Then click **Turn on Autopilot**. A good rule is to start with **Keep on the Content plan** and read the first few drafts, so you know how they sound before anything reaches your site. You can come back and click **Turn off** at any time.
+### Selection order
+
+Autopilot considers pieces with no outline or draft that aren't published, and takes the highest scores:
+
+```text
+score = log10(volume + 10) × ease × stage × due
+
+ease   (100 − KD) / 100, minimum 0.15. KD unknown → 0.6
+stage  Pipeline generation 1.4, Solution awareness 1.15, other 1
+due    overdue 1.4, within 7 days 1.3, within 30 days 1.1, other 1
+```
+
+```text
+volume 990, KD 30, Pipeline generation, due in 5 days
+score = 3.0 × 0.70 × 1.4 × 1.3 = 3.82
+```
+
+### Execution
+
+* Autopilot runs once per day for each brand. The run starts shortly after the selected hour.
+* It runs with the access of the person who turned it on, and each article costs 200 tasks.
+* Each run creates a chat under **Content writing** with the pieces it started and the result for each.
+* **Send as a draft** and **Publish live** use the first site connected to the brand.
+* **Publish live** schedules the post for 9:00 UTC on the piece's due date. A piece with no due date, or a past one, is published when the draft is done.
+* A draft held by the [final checks](#final-checks) stays in **Drafts**.
 
 ## Articles and tasks
 
-The AI Writer is on every plan with SEO Research, Starter included. On Starter, Pro and Agency, each new article uses 200 tasks. That covers the research, the outline and the writing. Editing, publishing and writing the same piece again don't use more.
+A new article costs 200 tasks for research, outline and draft. The tasks are returned if no draft is created. Pieces started from a chat or from the piece's own page also use 3 tasks for the Zippie message.
 
-| Plan | Tasks a month | About this many articles |
+| Plan | Monthly allowance | Articles, if tasks go to nothing else |
 | - | - | - |
-| Trial | 500 | 3 drafts for each brand |
-| Starter | 1,200 | 6 |
-| Pro | 4,000 | 20 |
-| Agency | 12,000 | 60 |
-| Enterprise | 50,000 | 150 articles a month |
+| Trial | 500 tasks | 3 drafts per brand |
+| Starter | 1,200 tasks | 6 |
+| Pro | 4,000 tasks | 20 |
+| Agency | 12,000 tasks | 60 |
+| Enterprise | 50,000 tasks | 150 articles |
 
-When you start from a chat or from a piece's own page, Zippie does the work in a chat, so the usual 3 tasks for a message are added.
+Trial and Enterprise count articles. Other plans draw from the workspace's shared task balance.
 
-The trial and Enterprise count articles in place of tasks. Everywhere else, tasks are shared by the whole workspace, so other work like research draws from the same number.
-
-| Message | What to do |
+| Related job | Tasks |
 | - | - |
-| "You've used this month's N tasks on..." | Buy a task pack in **Settings > Plans & billing**, or wait for your tasks to reset. |
-| "This brand used this month's N drafts." | On the trial, each brand has 3 drafts. Pick a plan to write more. |
-| "Your plan doesn't include drafts. They start on Starter." | Your plan has AI Visibility only. Add SEO Research to write. |
+| Refresh of a live page | 100 |
+| Top 10 results for a piece | 20 |
 
-If a draft can't start, its outline stays saved. The piece shows **Try again** with the reason, so you can pick up where it stopped.
+## Programmatic access
 
-## Common questions
+| Interface | Operation |
+| - | - |
+| REST | [`GET /drafts`](/api-reference/drafts/#get-drafts), [`GET /drafts/{id}/score`](/api-reference/drafts/#get-draftsidscore), [`GET /drafts/{id}/brief`](/api-reference/drafts/#get-draftsidbrief) |
+| MCP | [`get_brief`](/api-reference/mcp-tools/#get_brief), [`get_draft`](/api-reference/mcp-tools/#get_draft), [`score_draft`](/api-reference/mcp-tools/#score_draft), [`get_brand_voice`](/api-reference/mcp-tools/#get_brand_voice) |
+| Webhooks | [`brief.ready`](/api-reference/webhooks/#briefready) when an outline is finished |
 
-<details>
-<summary>Can I write a draft without the Content Plan?</summary>
+Starting the AI Writer isn't available through the REST API.
 
-Every draft belongs to a piece on the plan, but adding one is quick. Click **Add piece**, type the keyword, then click **Write**.
+## Errors
 
-</details>
+| Message | Cause | Resolution |
+| - | - | - |
+| "You've used this month's N tasks on..." | The task balance is below 200 | Buy a task pack in **Settings > Plans & billing**, or wait for the reset |
+| "This brand used this month's N drafts." | Trial limit of 3 drafts per brand | Move to a paid plan |
+| "Your plan doesn't include drafts. They start on Starter." | The plan has AI Visibility only | Add SEO Research |
+| "The research didn't finish: ..." | Too few pages could be read | Click **Try again**, or use a broader keyword |
+| "Zippie couldn't finish the outline." | The outline stage failed after its retries | Click **Try again** |
+| "Zippie couldn't finish this draft." | A draft stage failed after its retries | Click **Try again**. Finished sections are kept. |
 
-<details>
-<summary>Can I bring in an article I wrote somewhere else?</summary>
-
-Yes. You can upload a file, link a Google Doc or read in a live page. See [Import drafts](/content/import-drafts/).
-
-</details>
-
-<details>
-<summary>Will the writer publish on its own?</summary>
-
-Only if you set Autopilot to **Publish live**. In every other case, a person clicks **Publish**.
-
-</details>
-
-<details>
-<summary>Where did the Writer page go?</summary>
-
-Writing now happens on **Content plan**. Open a piece to see its outline or draft, or use the **Drafts** tab to see everything in progress.
-
-</details>
+If the draft can't start because of the task balance, the outline is kept and the piece shows the reason with **Try again**.
 
 ## Related
 
-To get drafts that sound like you, try setting your brand voice next, since every article is written from it. Enjoy your first draft!
-
 <CardGrid>
-  <LinkCard title="Content Plan" href="/content/content-plan/" description="Pick and schedule the keywords to write." />
-  <LinkCard title="Brand voice" href="/content/brand-voice/" description="Set how the writer sounds." />
-  <LinkCard title="Publishing" href="/content/publishing/" description="Send drafts to your site." />
-  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Tasks on each plan, and task packs." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="Keyword selection, clustering and scheduling." />
+  <LinkCard title="Brand voice" href="/content/brand-voice/" description="Persona, voice, Brand Kit and guidelines." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="CMS connections, field mapping and schedules." />
+  <LinkCard title="Drafts API" href="/api-reference/drafts/" description="Push, score and publish drafts from code." />
 </CardGrid>

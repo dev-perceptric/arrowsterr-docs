@@ -1,6 +1,6 @@
 ---
-title: "Arrowsterr recipes: step-by-step playbooks"
-description: "Step-by-step playbooks that chain Arrowsterr features to win prompts, get cited, onboard agency clients, send reports and publish content on a schedule."
+title: "Runbooks for AI visibility, content and client work"
+description: "Technical runbooks for Arrowsterr with requirements, steps, expected output and verification, plus an automated variant on the REST API, MCP server or webhooks."
 sidebar:
   label: "All recipes"
   order: 0
@@ -8,27 +8,48 @@ sidebar:
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Each recipe here chains several Arrowsterr features into one job. It tells you the goal, the plan you need, and the steps in order. It ends with what good looks like, so you know when the work paid off.
+Each recipe is a runbook for one job. It lists the requirements and inputs, the procedure in the app, the expected output, how to verify it, and a script that automates it.
+
+| Recipe | Plan | Role | Automated with |
+| - | - | - | - |
+| [Weekly visibility review](/recipes/weekly-visibility-review/) | Any with AI Visibility | Viewer | REST API |
+| [Win back a lost prompt](/recipes/win-back-a-lost-prompt/) | Any with both toolsets | Editor | MCP server |
+| [Get cited by trusted sites](/recipes/get-cited-by-the-sites-ai-trusts/) | Any with AI Visibility | Viewer | MCP server |
+| [Track products in AI Shopping](/recipes/track-products-in-ai-shopping/) | Any with AI Visibility | Editor | Webhooks |
+| [Build a content engine](/recipes/build-a-content-engine/) | Any with SEO Research | Editor | REST API |
+| [Run Arrowsterr from Claude](/recipes/run-arrowsterr-from-claude/) | Any | Admin to connect | MCP server |
+| [Agency client onboarding](/recipes/agency-client-onboarding/) | Agency | Admin | MCP server and REST API |
+| [Monthly client report](/recipes/monthly-client-report/) | Any | Editor | REST API |
+
+## Script conventions
+
+The scripts run on Node.js 18 or later, or Python 3.9 or later, and share these conventions:
+
+* **Credential:** the `ARROWSTERR_API_KEY` environment variable holds a key that starts with `aw_live_`. An admin creates it on Pro or higher. See [Authentication](/api-reference/authentication/).
+* **Brand id:** `BRAND_ID` is the `id` from [`GET /brands`](/api-reference/brands/). MCP tools also accept the brand's name or domain.
+* **Dates:** days are UTC calendar days in `YYYY-MM-DD` format.
+* **Cost:** REST calls use no tasks. MCP tool calls use 1 task each unless the page says otherwise.
+* **Schedule:** daily checks start between 00:00 and 20:00 UTC, so schedule a daily script for early the next day, or trigger it with [`daily.result`](/api-reference/webhooks/#dailyresult).
 
 ## Win more AI answers
 
 <CardGrid>
-  <LinkCard title="Win back a lost prompt" href="/recipes/win-back-a-lost-prompt/" description="Find a prompt a competitor wins, see why, then write and publish the page that wins it back." />
-  <LinkCard title="Get cited by the sites AI trusts" href="/recipes/get-cited-by-the-sites-ai-trusts/" description="Ask Zippie which outside sites AI cites for your prompts, and get named on them." />
-  <LinkCard title="Weekly visibility review" href="/recipes/weekly-visibility-review/" description="A 15-minute routine with Prompts, Competitors and Analytics." />
-  <LinkCard title="Track products in AI Shopping" href="/recipes/track-products-in-ai-shopping/" description="Connect your catalog, pick shopping prompts and act on price and stock flags." />
+  <LinkCard title="Weekly visibility review" href="/recipes/weekly-visibility-review/" description="Isolate which topic, prompt and AI caused a change." />
+  <LinkCard title="Win back a lost prompt" href="/recipes/win-back-a-lost-prompt/" description="Go from a prompt a competitor wins to a published page." />
+  <LinkCard title="Get cited by the sites AI trusts" href="/recipes/get-cited-by-the-sites-ai-trusts/" description="Rank the external pages AI cites and build an outreach list." />
+  <LinkCard title="Track products in AI Shopping" href="/recipes/track-products-in-ai-shopping/" description="Connect a catalog, track prompts and route price and stock flags." />
 </CardGrid>
 
 ## Publish content
 
 <CardGrid>
-  <LinkCard title="Build a content engine" href="/recipes/build-a-content-engine/" description="Go from a Content Plan to outlines, drafts and posts that publish on their due dates." />
-  <LinkCard title="Run Arrowsterr from Claude" href="/recipes/run-arrowsterr-from-claude/" description="Connect the MCP server and ask about your numbers in plain words." />
+  <LinkCard title="Build a content engine" href="/recipes/build-a-content-engine/" description="Plan, write, score and schedule articles." />
+  <LinkCard title="Run Arrowsterr from Claude" href="/recipes/run-arrowsterr-from-claude/" description="Connect an MCP client and call the tools." />
 </CardGrid>
 
 ## Work with clients
 
 <CardGrid>
-  <LinkCard title="Agency client onboarding" href="/recipes/agency-client-onboarding/" description="Add a client brand, import its prompts, set its Brand Kit, reports and Slack channel." />
-  <LinkCard title="Monthly client report" href="/recipes/monthly-client-report/" description="Email a report every month and share a link with a password." />
+  <LinkCard title="Agency client onboarding" href="/recipes/agency-client-onboarding/" description="Provision a brand with prompts, Brand Kit, alerts and reports." />
+  <LinkCard title="Monthly client report" href="/recipes/monthly-client-report/" description="Schedule PDFs, protect share links and export numbers." />
 </CardGrid>

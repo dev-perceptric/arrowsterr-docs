@@ -1,6 +1,6 @@
 ---
-title: "Build a content engine from plan to published post"
-description: "Build a Content Plan, give every piece a date, write outlines and drafts with the AI Writer, and publish each article to your CMS on its due date."
+title: "Runbook: build a content engine from plan to post"
+description: "Build a Content Plan, budget tasks, write and score drafts, and schedule posts to your CMS, with a script that syncs Markdown files through the REST API."
 sidebar:
   label: "Build a content engine"
   order: 7
@@ -8,90 +8,168 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-A content engine is a steady pace of pages that target the searches your buyers make. In Arrowsterr, the Content Plan picks the keywords and gives each one a date, and the AI Writer turns each one into an article you publish to your site. This recipe sets up the whole chain once, so each week only needs a review.
+This runbook sets up a 12-week publishing pipeline: keyword selection, scheduling, writing, review and CMS delivery. The automated variant pushes Markdown from your own repository through the same score and publish steps.
 
-**Goal:** a 12-week plan where every piece goes from keyword to published post on its due date.
+## Requirements
 
-**Plan:** any plan with SEO Research, Starter included. Each article uses 200 tasks.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research. The REST API needs Pro or higher. |
+| Role | Editor. Connecting a site requires Admin. |
+| Tasks | 200 per article. Building the plan is free the first time. |
+| Setup | A [publishing site](/content/publishing/#connect-a-site), and a reviewed [Tone of voice](/content/brand-voice/) |
 
-## Before you start
+## Task budget
 
-* Connect your CMS. Open **Content plan** in the sidebar and click **Publishing sites**. Only admins can connect a site. See [Publishing](/content/publishing/).
-* Check the brand's **Tone of voice** under **Settings**, then **Brand**. The writer uses it for every article.
+```text
+articles per month = monthly tasks / 200
+```
+
+| Plan | Tasks a month | Articles at most | Sustainable pace |
+| - | - | - | - |
+| Starter | 1,200 | 6 | 1 a week |
+| Pro | 4,000 | 20 | 3 a week, with about 1,400 tasks left |
+| Agency | 12,000 | 60 | 3 a week for each of 4 brands |
+
+A pace of 3 a week is about 13 articles, or 2,600 tasks, a month.
+
+## Procedure
 
 <Steps>
 
 1. **Build the plan**
 
-   In the sidebar, under **Content**, open **Content plan** and click **Build my plan**. An agent studies your business and fills the plan with up to 120 keywords. You can follow its steps while it works, or leave the page. It goes on without you.
+   On **Content plan**, click **Build my plan**. The build runs on the server and produces up to 120 pieces, updates to existing pages included. New pieces have no due date and appear under **No date**.
 
-   The plan starts next Monday, with 3 pieces a week for 12 weeks. Pages that already rank and need an update come first. The rest wait without a date.
+1. **Remove poor fits**
 
-1. **Check your pace against your tasks**
+   On **List**, sort through titles and **Volume**, tick the pieces to drop and click **Delete**. An undo bar stays for 10 seconds.
 
-   Each article uses 200 tasks. Buy a task pack when tasks run out:
+1. **Set the pace**
 
-   | Plan | Tasks a month (about this many articles) | A pace that fits |
+   On **Calendar**, choose **Pieces a week** (1, 2 or 3) and click **Auto-schedule**. It dates the pieces under **No date**: bottom-of-funnel first, then higher volume.
+
+1. **Assign ownership**
+
+   Set **Owner** to a teammate for pieces written by hand. The writer's buttons show on pieces owned by **Nobody** or **Zippie**. Add constraints under **Notes for the writer**.
+
+1. **Write**
+
+   | Mode | Action | Review point |
    | - | - | - |
-   | Starter | 1,200 (6) | 1 a week |
-   | Pro | 4,000 (20) | 3 a week, with room for research |
-   | Agency | 12,000 (60) | 3 a week for each of 4 brands |
+   | Reviewed | Click **Write outline**, check **Review outline**, then click **Write draft** | Outline and draft |
+   | Bulk | Tick pieces on **List** and click **Write** | Draft |
+   | Autopilot | **Settings**, then **Brand**, then **Writing**, then **Set up Autopilot** | None, the outline, or the draft, as configured |
 
-   If 3 a week is too many, open the **Calendar** tab and drag pieces to later days.
+   Autopilot writes 1 to 3 pieces per run, daily or on weekdays. Daily runs of 1 use about 6,000 tasks a month, which is more than the Pro allowance. It can keep finished drafts, send them to the site as drafts, or publish them live.
 
-1. **Schedule the rest**
+1. **Review the draft**
 
-   On the **Calendar** tab, the **No date** column holds the pieces that have no day yet. Pick **Pieces a week**, from 1 to 3, and click **Auto-schedule**. Pieces closest to a sale go first, then the rest by search volume. Switch between **Month** and **Week** to see what ships when.
+   Drafts appear under **Drafts**, then **Ready to publish**. Edits save as you type, and **Versions** keeps the newest 50.
 
-1. **Prune the plan**
+1. **Schedule the post**
 
-   Open the **List** tab and read down the titles and **Volume**. Tick the pieces that don't fit your business and click **Delete**. Click a piece to open its page, where you can leave **Notes for the writer**. Set a teammate as **Owner** only on pieces they'll write by hand. The writer's buttons show on pieces owned by **Nobody** or **Zippie**.
-
-1. **Write the outlines**
-
-   Open the next piece that's due and click **Write outline**. Zippie starts the writer, which reads the pages that rank on Google and plans every section. When the piece says **Review outline**, check the title, the meta description and each section, then click **Write draft**.
-
-1. **Skip the review step, if you like**
-
-   Once you trust the outlines, tick several pieces on the **List** tab and click **Write**. The writer outlines each one and goes straight on to the draft, without a stop in between.
-
-   To take yourself out of the start as well, go to **Settings**, then **Brand**, then **Writing**, and click **Set up Autopilot**. Zippie picks the best pieces and writes 1 to 3 per run, every day or on weekdays. You choose if it stops at the outline or writes the full draft, and if finished drafts wait for you, go to your site as drafts, or publish live. Every full draft uses 200 tasks, so match the number of articles to your plan.
-
-1. **Edit the drafts**
-
-   Find finished drafts on the **Drafts** tab, under **Ready to publish**. The editor saves as you type, and **Versions** keeps older copies. To change a lot at once, ask Zippie. It shows you each edit before it goes in.
-
-1. **Publish on the due date**
-
-   In a draft, click **Publish** and pick your site under **Publish to**. Set **Publish as** to **Schedule** and check the date and time. Go through the details and confirm. Arrowsterr answers with "It's scheduled".
-
-   When the post goes live, its status in the plan moves to **Published**.
+   Click **Publish**, select the site under **Publish to**, set **Publish as** to **Schedule** and confirm the date and time. The app answers "It's scheduled". When the post goes live, the piece moves to **Published** and Arrowsterr sends [`post.published`](/api-reference/webhooks/#postpublished).
 
 </Steps>
 
-## Your weekly routine
+## Weekly operation
 
-Once the engine runs, each week takes a short pass:
+1. On **Calendar**, check pieces due in the next 14 days.
+2. On **Drafts**, clear **Needs attention** and **Outlines to review**.
+3. Schedule each finished draft.
+4. Once every 30 days, use **Add piece**, then **Refresh my plan** for new keywords. The trial has no refresh.
 
-* On the **Calendar** tab, check what is due this week and next.
-* On the **Drafts** tab, clear **Needs attention** and **Outlines to review**.
-* Schedule each finished draft to publish.
+## Expected output
 
-On paid plans, you can click **Refresh my plan** once every 30 days for new keywords. You find it when you click **Add piece**. Until then, the same spot shows the date of the next refresh.
+* Every piece due in the next two weeks has a draft or a scheduled post.
+* Published pieces have a URL and a live date.
+* Task use stays within the budget above.
 
-## What good looks like
+## Verify
 
-* Every piece in the next two weeks has a draft or a scheduled post.
-* The **Status** column moves from **Planned** to **Published** at your pace.
-* Over time, the topics you publish on rise on the [Prompts](/ai-visibility/prompts/) page, and their pages gain clicks on [Analytics](/ai-visibility/analytics/).
+* [`GET /calendar`](/api-reference/calendar/) returns `status: "published"` and a `url` for each piece that went live.
+* **Analytics**, then **Published content** lists the article with its visits. A published piece also shows **Results**.
+* The topics you publish on gain visibility on [Prompts](/ai-visibility/prompts/) over later checks.
 
-:::tip
-Connect Google Analytics and Search Console on the **Analytics** page. Its **Published content** tab then lists each article you published from Arrowsterr with its visits, and a published piece shows its own **Results**.
-:::
+## Automate
+
+### Sync a folder of Markdown
+
+This script upserts every `.md` file, reads its score and publishes the ones at 85 or more. The file name is the `external_id`, so a repeat updates the same draft and its CMS post.
+
+```js title="sync-drafts.mjs"
+import { readdir, readFile } from 'node:fs/promises';
+
+const BASE = 'https://app.arrowsterr.com/api/v1';
+const { ARROWSTERR_API_KEY, BRAND_ID, DIR = 'posts', LIVE } = process.env;
+const MIN_SCORE = 85;
+
+async function api(method, path, body) {
+  const res = await fetch(BASE + path, {
+    method,
+    headers: { 'X-API-Key': ARROWSTERR_API_KEY, 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(`${res.status} ${data.error}`);
+  return data;
+}
+
+for (const file of (await readdir(DIR)).filter((f) => f.endsWith('.md'))) {
+  try {
+    const { draft, created } = await api('POST', '/drafts', {
+      brand_id: BRAND_ID,
+      external_id: `${DIR}/${file}`,
+      markdown: await readFile(`${DIR}/${file}`, 'utf8'),
+    });
+    const { score, fixes } = await api('GET', `/drafts/${draft.id}/score`);
+    console.log(`${created ? 'created' : 'updated'} ${draft.title}: ${score}`);
+    if (score < MIN_SCORE) {
+      fixes.forEach((fix) => console.log(`  - ${fix}`));
+      continue;
+    }
+    // live: false sends a CMS draft. live: true publishes, or schedules for a future due date.
+    const { result } = await api('POST', `/drafts/${draft.id}/publish`, { live: LIVE === '1' });
+    console.log(`  ${result}`);
+  } catch (err) {
+    console.error(`${file}: ${err.message}`);
+  }
+}
+```
+
+With `LIVE=1`, a piece whose due date is ahead is scheduled for 9:00 UTC that day. A piece without a date, or with a past one, goes live at once. Check `result` before you report success, because a brand without a connected site also returns `200`.
+
+### Find pieces at risk
+
+```js title="due-soon.mjs"
+const res = await fetch(`https://app.arrowsterr.com/api/v1/calendar?brand_id=${process.env.BRAND_ID}`, {
+  headers: { 'X-API-Key': process.env.ARROWSTERR_API_KEY },
+});
+const { items, error } = await res.json();
+if (!res.ok) throw new Error(`${res.status} ${error}`);
+
+const limit = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+const atRisk = items.filter((i) => i.due_date && i.due_date <= limit && ['planned', 'writing'].includes(i.status));
+for (const i of atRisk) console.log(`${i.due_date}  ${i.status}  ${i.keyword}  brief: ${i.brief_status ?? 'none'}`);
+```
+
+`review` in the API is **Ready** in the app.
+
+## Errors
+
+| Error | Cause | Fix |
+| - | - | - |
+| `409 "..." already has a draft (id ...)` | Another draft holds the keyword | `PATCH` that draft, or send a different `keyword` |
+| `429 Your ... plan has AI Visibility.` | The plan lacks SEO Research | Add the toolset under **Plans & billing** |
+| `404 This brand has no website in Drafts yet.` | The brand has no website set up, or `brand_id` is wrong | Open **Drafts** in the app once, and check the id |
+| "Your next refresh opens on *date*." | The plan was refreshed in the last 30 days | Wait for the date shown |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Content Plan" href="/content/content-plan/" description="The Calendar, List and Drafts tabs and every action on a piece." />
-  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Outlines, drafts, modules and the editor." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="Statuses, scheduling and piece fields." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Stages, rules, versions and Autopilot." />
+  <LinkCard title="Drafts API" href="/api-reference/drafts/" description="Create, score and publish drafts." />
+  <LinkCard title="Draft score" href="/reference/glossary/#draft-score" description="Every deduction behind the 0 to 100 score." />
 </CardGrid>

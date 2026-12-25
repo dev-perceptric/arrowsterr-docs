@@ -1,6 +1,6 @@
 ---
-title: "Run Arrowsterr from Claude with the MCP server"
-description: "Connect Claude to Arrowsterr through the MCP server, ask about visibility, competitors and your Content Plan in plain words, and use the ready-made prompts."
+title: "Runbook: run Arrowsterr from Claude over MCP"
+description: "Connect Claude to the Arrowsterr MCP server, map questions to tools, control writes and task use, and call the same tools from a script over JSON-RPC 2.0."
 sidebar:
   label: "Run Arrowsterr from Claude"
   order: 6
@@ -8,83 +8,149 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-With the Arrowsterr MCP server, you can ask Claude about your AI visibility the way you would ask a colleague. Claude reads your data, and it can add prompts, plan pieces and write drafts when you ask. This recipe connects Claude, then walks through the questions that get the most out of it.
+This runbook connects Claude to a workspace through the Model Context Protocol (MCP), then covers which tool answers which question, how writes are approved, and how to run the same calls without a chat.
 
-**Goal:** answer everyday questions about your numbers from Claude, and hand off small changes.
+## Requirements
 
-**Plan:** any plan. The MCP server is on every plan. Most tool calls use 1 task from your plan.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan. API keys for scripts need Pro or higher. |
+| Role | Admin, to authorize the app |
+| Tasks | 1 per tool call. `keyword_research` and `domain_overview` use 10, or 0 when the same search ran in the last 30 days. |
+| Rate limit | 60 tool calls a minute per workspace |
+| Scope | One workspace per connection |
+
+## Procedure
 
 <Steps>
 
-1. **Connect Claude**
+1. **Connect the server**
 
-   In Claude, open **Settings → Connectors** and click **Add custom connector**. Name it **Arrowsterr** and paste this address:
+   In Claude, open **Settings → Connectors**, click **Add custom connector**, name it **Arrowsterr** and paste the address:
 
    ```text
    https://app.arrowsterr.com/api/mcp
    ```
 
-   Leave the OAuth fields blank and click **Connect**. Sign in to Arrowsterr, pick a workspace and click **Allow**. Only workspace admins can connect, and Claude sees that one workspace. ChatGPT, Claude Code and Cursor work too. See [MCP server](/developers/mcp/).
+   Leave the OAuth fields blank and click **Connect**. Sign in, select a workspace and click **Allow**.
 
-1. **Start with a broad question**
+   For Claude Code, run this command, then type `/mcp`, pick **arrowsterr** and choose **Authenticate**:
 
-   Start a chat and ask: "How did my AI visibility change this week?" Claude calls `get_ai_visibility` for your visibility, sentiment, average position and the change from the period before. If you track more than one brand, name the brand in your question.
+   ```bash
+   claude mcp add --transport http arrowsterr https://app.arrowsterr.com/api/mcp
+   ```
 
-1. **Dig into what moved**
+1. **Confirm access**
 
-   Follow up with questions like these. Each one maps to a tool:
+   Ask "Which brands do you see in Arrowsterr?" Claude calls `list_brands` and returns each brand with its topics and prompt counts.
 
-   | Ask | Tool Claude uses |
+1. **Query the data**
+
+   Name the brand, period and filters in the question, because they map to the tool's arguments:
+
+   | Question | Tool | Arguments |
+   | - | - | - |
+   | "How did Acme's AI visibility change this week?" | `get_ai_visibility` | `brand`, `days: 7` |
+   | "Show visibility by day against Northwind." | `get_visibility_trend` | `competitors: ["Northwind"]` |
+   | "Which prompts aren't we named on?" | `get_prompts` | `days`, `topic` |
+   | "What did ChatGPT say for 'best CRM for startups'?" | `get_prompt_answers` | `prompt` |
+   | "Who are the challengers in CRM pricing?" | `get_competitors` | `topic` |
+   | "Which review sites does AI cite for us?" | `get_cited_sources` | `days` |
+   | "What is due this month?" | `get_content_plan` | `status` |
+   | "How did Google clicks change?" | `get_search_console` | Dates |
+
+1. **Run a ready-made prompt**
+
+   | Prompt | Result |
    | - | - |
-   | "Which prompts are we not named on?" | `get_prompts` |
-   | "What did ChatGPT say for 'best CRM for startups'?" | `get_prompt_answers` |
-   | "Who passed us this month, and where do they sit on the quadrant?" | `get_competitors` |
-   | "Which sites does AI cite most for us?" | `get_cited_sources` |
-   | "Show our visibility by day against our top competitors." | `get_visibility_trend` |
-   | "What is due on our Content Plan this month?" | `get_content_plan` |
-   | "How did our Google clicks change this month?" | `get_search_console` |
+   | `weekly_ai_visibility_report` | A client-ready weekly summary with 3 actions |
+   | `find_content_gaps` | Prompts where competitors are named and you aren't, turned into page ideas |
+   | `competitor_deep_dive` | Why one competitor wins, and a plan against it |
+   | `write_draft_in_my_voice` | A draft in the brand's voice, pushed to **Drafts**, scored and revised until 85 or more |
 
-1. **Use a ready-made prompt**
+1. **Make a change**
 
-   The server comes with four ready-made prompts. Pick one from your app's prompt list and give it a brand:
+   The server tells the model to confirm with you before the calls that change the plan, prompts or your website:
 
-   * **Weekly visibility report**: a short, client-ready summary of the week, with 3 actions for next week
-   * **Content gaps**: prompts where competitors are named and you are not, turned into pages to write
-   * **Competitor deep dive**: why one competitor wins in AI answers, and a plan to beat it
-   * **Draft in brand voice**: an article for one keyword, written in your voice, pushed to Drafts and scored
-
-1. **Hand off a change**
-
-   Ask Claude to act, such as "Add these three keywords to our Content Plan" or "Track these five prompts under the topic CRM for agencies." Tools that change your workspace are marked as changes, so Claude asks you before it runs them. `add_prompts` adds up to 20 prompts at a time, within your plan's prompt limit. `add_to_content_plan` adds up to 50 pieces at a time and skips keywords already on the plan.
-
-1. **Use it in a bigger task**
-
-   Claude can chain the tools inside a longer job. For example, ask it to draft a client email: it pulls this week's visibility, the competitor that gained most, and the prompts you lost, then writes the email. For keyword ideas, ask it to run `keyword_research` on a seed keyword, such as "crm for agencies". It returns up to 200 keywords with volume, difficulty and intent, so you can pick pages to plan. `domain_overview` does the same for a site: its Google traffic and its best keywords.
+   | Tool | Effect | Per call |
+   | - | - | - |
+   | `add_prompts` | Tracks prompts under a topic | 20 |
+   | `add_to_content_plan` | Adds planned pieces and skips existing keywords | 50 |
+   | `update_content_plan` | Changes status, dates, notes or URL | 50 |
+   | `remove_from_content_plan` | Deletes pieces and keeps their drafts | 10 |
+   | `publish_draft` | Sends a draft to the connected site. Goes live only with `live: true`. | 1 |
 
 </Steps>
 
-## Tasks and limits
+## Expected output
 
-| Call | Tasks |
-| - | - |
-| `keyword_research` and `domain_overview` | 10 each, or free when the same search ran in the last 30 days |
-| Any other tool call | 1 |
+Claude's answer cites values that match the app for the same brand, period and filters. Every write returns a summary, such as `Added 3 of 4 to the Content Plan.`
 
-The server takes up to 60 tool calls a minute. Long chained tasks can use many calls, so keep an eye on the tasks left, shown at the bottom of the sidebar.
+## Verify
 
-:::tip
-To stop an app, go to **Settings**, then **Workspace**, then **Integrations**. Connected apps show up under **API keys and Zapier**, where you can click **Revoke**. A revoked app stops at once.
-:::
+* Compare one figure with **Prompts** at the same **Time period**. Both pool answers the same way.
+* The connection is listed under **Settings**, then **Workspace**, then **Integrations** as "Claude (connected app)" or under the name your client sends.
+* The tasks meter in the sidebar falls by 1 per call.
 
-## What good looks like
+To disconnect, click **Revoke** there. The next request fails with `401`.
 
-* You answer "how are we doing?" in one question, without opening the app.
-* Your weekly report starts from the **Weekly visibility report** prompt.
-* Claude asks before every change, and the changes show up in the app.
+## Automate
+
+A scheduled job can call the server with an API key. Requests are plain JSON-RPC 2.0 over `POST`, with no session to open first.
+
+```bash
+curl -s https://app.arrowsterr.com/api/mcp \
+  -H "Authorization: Bearer aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+This script batches three calls in one request and prints a digest. Each call in a batch uses its own task.
+
+```js title="digest.mjs"
+const call = (id, name, args) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } });
+const brand = process.env.BRAND ?? 'acme.com';
+
+const res = await fetch('https://app.arrowsterr.com/api/mcp', {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${process.env.ARROWSTERR_API_KEY}`, 'Content-Type': 'application/json' },
+  body: JSON.stringify([
+    call('visibility', 'get_ai_visibility', { brand, days: 7 }),
+    call('competitors', 'get_competitors', { brand, days: 7, limit: 5 }),
+    call('sources', 'get_cited_sources', { brand, days: 7 }),
+  ]),
+});
+if (!res.ok) throw new Error(`${res.status} ${(await res.json()).error}`);
+
+const data = {};
+for (const { id, result, error } of await res.json()) {
+  if (error || result.isError) throw new Error(`${id}: ${error?.message ?? result.content[0].text}`);
+  data[id] = result.structuredContent;
+}
+
+const { visibility, visibilityBefore, rank } = data.visibility;
+console.log(`${brand}: ${visibility}% (was ${visibilityBefore ?? 'n/a'}%), rank ${rank}`);
+for (const b of data.competitors.brands) console.log(`  ${b.name}: ${b.visibility}% ${b.quadrant}${b.you ? ' (you)' : ''}`);
+for (const s of data.sources.sites.slice(0, 5)) console.log(`  ${s.domain} [${s.type}]: ${s.citedIn}`);
+```
+
+## Errors
+
+| Error | Cause | Fix |
+| - | - | - |
+| `401 Sign in to Arrowsterr, or send your API key as a Bearer token or in X-API-Key.` | No credential | Authorize the client, or send a key |
+| `401 This token expired. Your app should refresh it.` | The 1-hour access token lapsed | The client refreshes it. Reconnect if it doesn't. |
+| `402 This workspace is read-only.` | The trial or plan ended | An admin picks a plan |
+| `This workspace has 3 brands. Say which one: ...` | `brand` is missing | Name the brand |
+| `Rate limit: 60 tool calls a minute. Wait a moment and try again.` | Too many calls in a minute | Wait, or split the job |
+| "You need to be an admin of a workspace to connect apps." | The signed-in user isn't an admin | An admin connects the app |
+
+Tool failures come back with HTTP `200` and `isError: true`, so check both.
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="MCP server" href="/developers/mcp/" description="Every app, every tool and the server address." />
-  <LinkCard title="Weekly visibility review" href="/recipes/weekly-visibility-review/" description="The same review, in the app." />
+  <LinkCard title="MCP server" href="/developers/mcp/" description="Setup for ChatGPT, Cursor and other clients." />
+  <LinkCard title="MCP tools" href="/api-reference/mcp-tools/" description="Inputs, return values and error codes." />
+  <LinkCard title="Weekly visibility review" href="/recipes/weekly-visibility-review/" description="The review as an app procedure and REST script." />
 </CardGrid>

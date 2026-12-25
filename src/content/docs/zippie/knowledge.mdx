@@ -1,101 +1,111 @@
 ---
-title: "Teach Zippie about your business"
-description: "Add Knowledge pages about what you sell, who buys it and who you compete with, so Zippie's answers and the AI Writer's articles fit your business."
+title: "Knowledge: pages, scopes, limits and how they're read"
+description: "Reference for Knowledge pages: sources, Workspace and Personal scopes, file and size limits, and how much of each page Zippie and the AI Writer read."
 sidebar:
   label: "Knowledge"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Knowledge is where you tell Zippie the things a new teammate would need to know. Write them down once, and you won't have to explain your business again in every chat. You'll find it in the sidebar under **Zippie Training**, as **Knowledge**.
+Knowledge is a set of Markdown pages with facts about your business. Zippie loads them as reference material when it answers, and the AI Writer reads the pages you select. The page is in the sidebar under **Zippie Training**, as **Knowledge**.
 
-Editors, admins and owners can add and change pages. Viewers can read them.
+## Requirements
 
-## Fill it in from your website
+| Item | Value |
+| - | - |
+| Role to add and change pages | Editor, admin or owner |
+| Role to read | Any |
+| Task cost of **Fill it in** | 3. It costs 0 for the brand's own site when setup has already read it. |
+| Task cost of writing, uploading and linking | 0 |
 
-The quickest start is to let Zippie read your site.
+## Generate pages from a website
 
 <Steps>
 
-1. **Open Knowledge**
+1. **Open the form**
 
-   When it's empty, you'll see **Teach Zippie your business**. Later on, click **Fill in from a website**.
+   With no pages, the form is **Teach Zippie your business**. Later, click **Fill in from a website**.
 
-1. **Type your website and click Fill it in**
+1. **Run it**
 
-   Zippie writes pages about what you sell, who buys it and who you compete with. It never changes a page you already have.
+   Enter the website and click **Fill it in**. Zippie writes pages on what the company sells, who buys it and who it competes with.
 
-1. **Read what it wrote**
+1. **Verify the pages**
 
-   Your site may not tell the whole story, so look for anything that's missing or out of date and fix it.
+   Correct anything that's missing or out of date. Zippie and the AI Writer treat these pages as facts.
 
 </Steps>
 
-This uses 3 tasks. It's free when it's your brand's own site and Arrowsterr already read it during setup.
+Existing pages are never changed by this step.
 
-## Add your own pages
+## Add a page
 
-| Way | How it works |
+| Source | Action | Behavior |
+| - | - | - |
+| Text | Click the plus next to **Workspace** or **Personal** | Autosaves about a second after you stop typing |
+| File | **Upload** | Text is extracted from the [file types a chat accepts](/zippie/zippie/#share-a-file) |
+| Web page | **Link**, then **Page link** and **Add page** | Read once and stored as a copy |
+
+A linked page isn't fetched again. To update it, add it again or edit the stored copy. Pages use Markdown, and **Preview** renders it.
+
+### Limits
+
+| Limit | Value |
 | - | - |
-| Write a page | Click the plus next to **Workspace** or **Personal** and start typing. It saves as you go. |
-| Upload a file | Click **Upload**. It takes the same file types as [a chat](/zippie/zippie/#share-a-file), up to 10 MB each. |
-| Add a web page | Click **Link**, paste the **Page link** and click **Add page** |
+| Page length | 400,000 characters |
+| Upload size | 10 MB per file |
 
-Arrowsterr reads a link once, when you add it. If the page changes later, add it again or edit your copy, so Zippie doesn't work from old facts.
+## Scopes
 
-Pages use Markdown, a light way to format text. Start a line with `##` for a heading or `-` for a list item. **Preview** shows how it looks.
+| Scope | Readable by | Used in | Notes |
+| - | - | - | - |
+| **Workspace** | Everyone in the workspace | Zippie, and the AI Writer when selected | Default for uploaded files |
+| **Personal** | You | Zippie, in chats you start | Never read by the AI Writer |
 
-### Workspace or Personal?
+Chats are visible to the whole workspace. If Zippie uses a Personal page in an answer, your teammates can read that answer.
 
-* **Workspace** pages are shared with your team. Uploaded files go here.
-* **Personal** pages are only for you. They're a good home for notes on how you like your answers.
+## How pages are read
 
-## What to write
+| Reader | Pages | Limit |
+| - | - | - |
+| Zippie | Every Workspace page and your Personal pages | 15,000 characters per page and 60,000 in total, loaded with each message |
+| AI Writer | Workspace pages turned on in **Settings > Brand > Writing > Knowledge** | 12,000 characters in total |
 
-Try starting with the facts people often get wrong about you. Here are some pages that usually help:
+**Zippie** loads pages in the order they were created. For text beyond the limits, it gets the page's name and length, and reads the rest in parts when a question needs it.
 
-* What each product does, who it's for and what it costs
-* What makes you different from the companies you're compared with
-* Words and claims your team avoids, and why
-* Answers to questions your customers ask a lot
+**The AI Writer** reads the selected pages in order and cuts at the limit. The text after the cut isn't used for the article.
 
-A few short pages with clear titles tend to work better than one long one, because Zippie can find the right fact faster. A page can hold up to 400,000 characters.
+```text
+Page A   5,000 characters → read in full
+Page B   6,000 characters → read in full
+Page C   4,000 characters → first 1,000 read
+Total   12,000 characters
+```
 
-## Who reads your pages
+Put the most important facts at the top of a page, and keep pages for the AI Writer short.
 
-Zippie can read every Workspace page and your own Personal pages when it answers you.
+### Multiple brands
 
-The [AI Writer](/content/agentic-writer/) is choosier. It reads only the Workspace pages that are turned on in **Settings > Brand > Writing**, in the **Knowledge** tab, up to 12,000 characters in all. It never reads Personal pages, so your private notes can't end up in an article.
+A page that was read from one brand's own website is left out when the AI Writer works for another brand. Pages you write or upload apply to every brand, so include the brand's name in the title and text.
 
-## Common questions
+## Recommended contents
 
-<details>
-<summary>How is this different from Guidelines and Tone of voice?</summary>
+* Products: function, audience and price
+* Differences from named competitors
+* Terms and claims to avoid, with the reason
+* Answers to frequent customer questions
 
-Knowledge holds facts about your business. [Brand voice](/content/brand-voice/) covers how you sound and look.
+Style settings belong in [Brand voice](/content/brand-voice/), and repeatable procedures belong in [Skills](/zippie/skills/).
 
-</details>
+## Create a page from a chat
 
-<details>
-<summary>I have several brands. Will their facts get mixed up?</summary>
-
-When a page was read from one brand's own site, the AI Writer leaves it out for your other brands. For pages you write yourself, it helps to put the brand's name in the title.
-
-</details>
-
-<details>
-<summary>Can Zippie write a page for me?</summary>
-
-Yes. Ask for one in a chat, and Zippie shows it to you as a card. Click **Save to Knowledge** when you're happy with it.
-
-</details>
+Ask Zippie to write a Knowledge page. It returns a card with the text, and **Save to Knowledge** stores it.
 
 ## Related
 
-Once you have a page or two, try asking Zippie "what do we sell, and who is it for?" The answer shows you right away what's still missing. You're off to a great start!
-
 <CardGrid>
-  <LinkCard title="Chat with Zippie" href="/zippie/zippie/" description="Put your Knowledge to work." />
-  <LinkCard title="Skills" href="/zippie/skills/" description="Teach Zippie how to do a job your way." />
-  <LinkCard title="Brand voice" href="/content/brand-voice/" description="Set how your articles sound." />
+  <LinkCard title="Chat with Zippie" href="/zippie/zippie/" description="Context, limits and permissions." />
+  <LinkCard title="Skills" href="/zippie/skills/" description="Built-in skills and the SKILL.md format." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/#set-how-the-writer-works" description="Select the pages the writer reads." />
+  <LinkCard title="Brand voice" href="/content/brand-voice/" description="Persona, voice, Brand Kit and guidelines." />
 </CardGrid>

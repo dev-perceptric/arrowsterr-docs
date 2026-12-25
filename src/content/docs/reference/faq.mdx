@@ -1,19 +1,19 @@
 ---
-title: "Arrowsterr FAQ: answers to common questions"
-description: "Answers to common Arrowsterr questions about prompts, checks, visibility numbers, competitors, content, reports, tasks, billing, your team and Zippie."
+title: "FAQ: checks, metrics, content, billing and API"
+description: "How Arrowsterr checks prompts, calculates metrics, publishes content, counts tasks, bills, controls access and serves the API and MCP server."
 sidebar:
   label: "FAQ"
   order: 2
 ---
 
-These are the questions people ask most about Arrowsterr. Click a question to see its answer. For every number by plan, see [Limits](/reference/limits/).
+Click a question to open its answer. For exact quotas, see [Limits](/reference/limits/). For definitions and formulas, see the [Glossary](/reference/glossary/).
 
-## Getting started
+## Prompts and checks
 
 <details>
 <summary>What is a prompt?</summary>
 
-A prompt is a question people ask AI, like "best CRM for startups". Arrowsterr asks it to every AI on your plan and records whether your brand is named, in what spot, next to which competitors, and which sources the AI used. Prompts sit inside topics. See [Your first prompts](/get-started/first-prompts/).
+A question Arrowsterr sends to each tracked AI, such as "best CRM for startups". For each answer it stores the brands named, their order, the sentiment toward each, the cited pages and the full text. Prompts are grouped into topics. See [Your first prompts](/get-started/first-prompts/).
 
 </details>
 
@@ -27,100 +27,123 @@ ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews and Google AI Mode. Eve
 <details>
 <summary>How long does the first check take?</summary>
 
-About 10 minutes. It starts as soon as you click **Start tracking** while adding your brand, and results fill in as each AI answers. You can leave the page while it runs.
+About 10 minutes. It starts on **Start tracking**, runs on the server, and fills in results as each AI answers. Closing the page doesn't stop it.
 
 </details>
 
 <details>
-<summary>How often are my prompts checked?</summary>
+<summary>How often are prompts checked?</summary>
 
-On every plan, ChatGPT, Gemini, Google AI Overviews and Google AI Mode are checked every day, and Claude and Perplexity every week.
+ChatGPT, Gemini, Google AI Overviews and Google AI Mode are checked once per UTC day. Claude and Perplexity are checked once a week, on a weekday that is fixed for each brand. The schedule is the same on every plan.
 
-</details>
-
-<details>
-<summary>Do my brands share prompts?</summary>
-
-Yes. Your prompts are one pool for the whole workspace. Split them between your brands any way you like.
+Each brand's daily run starts at its own fixed time between 00:00 and 20:00 UTC.
 
 </details>
 
 <details>
-<summary>Should my brand name be in my prompts?</summary>
+<summary>Can I run a check on demand?</summary>
 
-Leave it out. A prompt that names your brand will almost always mention you. Track the questions where AI has to pick, so you see who it picks.
+No. The first check runs when you add the brand, and after that checks follow the schedule. AI Shopping is the exception: a **Deep check** runs one shopping prompt 20 times on request.
+
+</details>
+
+<details>
+<summary>How are prompts shared between brands?</summary>
+
+Prompts are one pool per workspace. A Pro workspace with 75 prompts can put 60 on one brand and 15 on another.
+
+</details>
+
+<details>
+<summary>Should a prompt contain my brand name?</summary>
+
+Leave it out of prompts that measure visibility. An answer to a question about your brand almost always names it, so those prompts push visibility toward 100% and hide changes.
 
 </details>
 
 <details>
 <summary>How do I add more than 25 prompts?</summary>
 
-The **Prompts** page holds up to 8 topics and 25 prompts you add by hand. To add more, import a CSV under **Settings**, then **Jobs**, then **Imports and exports**. Use a `prompt` column and a `topic` column, one prompt per row. The import stops at your plan's limit.
+The **Prompts** page holds up to 8 topics and 25 prompts added by hand. Past that, import a CSV under **Settings**, then **Jobs**, then **Imports and exports**. The file needs a `prompt` column, and `topic` is optional:
 
-</details>
+```csv
+prompt,topic
+best crm for startups,CRM for startups
+crm with email sync under $50,CRM pricing
+```
 
-## AI visibility numbers
-
-<details>
-<summary>What do visibility, position and sentiment mean?</summary>
-
-Visibility is the share of AI answers that name your brand. Position is your average spot in the list of brands an answer names, and 1 is best. Sentiment is how well AI talks about you, from 0 to 100, where 50 is neutral. See [Read your results](/get-started/read-your-results/).
-
-</details>
-
-<details>
-<summary>Why did a number move when nothing changed on my site?</summary>
-
-AI answers change from check to check. Open the prompt and read **Brand mention stability**. A **Low** stability tag means you often go in and out of the answer. Judge a prompt on its **Mention rate** over several checks.
-
-</details>
-
-<details>
-<summary>Why are Claude and Perplexity behind the other AIs?</summary>
-
-They are checked weekly, while the other four are checked daily. When the app compares one day with another, it only compares the AIs checked on both days.
-
-</details>
-
-<details>
-<summary>Do I need to set up my competitors?</summary>
-
-No. Arrowsterr finds them from the answers themselves, so the list matches what buyers see. Your plan sets how many competitors per brand you can see.
-
-</details>
-
-<details>
-<summary>What is share of voice?</summary>
-
-A brand's share of all brand mentions in the answers you track. It shows on each competitor's panel on the **Competitors** page.
+Prompts the brand already tracks are skipped. The [`add_prompts`](/api-reference/mcp-tools/#add_prompts) MCP tool adds up to 20 per call.
 
 </details>
 
 <details>
 <summary>What does a Paused tag on a prompt mean?</summary>
 
-The prompt is past your plan's limit, usually after a downgrade. Daily checks skip it until you have room again. It is kept with its history.
+The prompt is past the plan's limit, usually after a downgrade. Checks skip it and its history stays. It resumes when there is room.
+
+</details>
+
+## AI visibility numbers
+
+<details>
+<summary>How are visibility, position and sentiment calculated?</summary>
+
+```text
+visibility = answers that name the brand / answered checks × 100
+position   = mean 1-based place among the brands, over answers that name it
+sentiment  = mean score from 0 to 100, over answers that name it
+```
+
+Failed checks are excluded. See the [Glossary](/reference/glossary/#ai-visibility-metrics) for worked examples.
+
+</details>
+
+<details>
+<summary>Why did a number move when nothing changed on my site?</summary>
+
+AI answers vary between checks. Open the prompt and read **Brand mention stability**. A **Low** tag means the brand often enters and leaves the answer. [Troubleshooting](/reference/troubleshooting/#visibility-moved-and-nothing-changed-on-the-site) lists the other causes and how to confirm each.
+
+</details>
+
+<details>
+<summary>Why does a day-over-day chart differ from an alert?</summary>
+
+Claude and Perplexity answer on one weekday, so the set of AIs differs between days. Alerts and the `daily.result` webhook count only the AIs checked on both days. Charts and `GET /visibility` include every AI that answered that day.
+
+</details>
+
+<details>
+<summary>Do I need to set up competitors?</summary>
+
+No. Arrowsterr detects every brand named in the answers. The plan sets how many are listed per brand: 10 on Starter, 15 on Pro, 25 on Agency and 50 on Enterprise.
+
+</details>
+
+<details>
+<summary>What is share of voice?</summary>
+
+A brand's mentions divided by the mentions of all brands in the same answers. It shows on each competitor's panel on the **Competitors** page. Visibility divides by answers instead, so the two differ.
 
 </details>
 
 <details>
 <summary>Can I see the visits AI sends to my site?</summary>
 
-Yes. Open **Analytics** under **Visibility** and connect Google Analytics 4. The **AI referrals** tab then lists the pages AI assistants send people to, with how many of your tracked prompts cite each one. See [Analytics](/ai-visibility/analytics/).
+Yes, with Google Analytics 4 connected on **Analytics**. The **AI referrals** tab lists the landing pages of sessions from AI assistants, and how many tracked prompts cite each page. See [Analytics](/ai-visibility/analytics/).
 
 </details>
 
 <details>
 <summary>Can I see which sites AI cites?</summary>
 
-Yes, in three places. Click a prompt to see its **Linked sites** for each AI. Click a competitor to see the **Top sources** behind it. For the full list, ask Zippie, or use the `get_cited_sources` tool from Claude or ChatGPT. See [Get cited by the sites AI trusts](/recipes/get-cited-by-the-sites-ai-trusts/).
+A prompt shows its **Linked sites** per AI, and a competitor's panel shows its **Top sources**. For the full list, ask Zippie or call [`get_cited_sources`](/api-reference/mcp-tools/#get_cited_sources), which returns the 25 most cited sites and pages. See [Get cited by the sites AI trusts](/recipes/get-cited-by-the-sites-ai-trusts/).
 
 </details>
 
 <details>
 <summary>Can I see which companies visit my site?</summary>
 
-Yes. **Visitor Identification** shows the companies that visit, the pages they read and who filled in a form. You add one line of code to your site to turn it on. See [Visitor Identification](/ai-visibility/visitor-identification/).
+Yes. **Visitor Identification** lists visiting companies, the pages they read and submitted forms. It requires the Arrowsterr tag, one script in your site's HTML. See [Visitor Identification](/ai-visibility/visitor-identification/).
 
 </details>
 
@@ -129,72 +152,79 @@ Yes. **Visitor Identification** shows the companies that visit, the pages they r
 <details>
 <summary>Which plans can write articles?</summary>
 
-Every plan with SEO Research, Starter included, has the AI Writer and the Content Plan. Each article uses 200 tasks. Starter's 1,200 tasks a month cover about 6 articles.
+Every plan with SEO Research, Starter included. An article uses 200 tasks, so Starter's 1,200 monthly tasks cover 6 articles when nothing else uses them.
 
 </details>
 
 <details>
 <summary>Does writing an article again use more tasks?</summary>
 
-Only a piece's first draft uses 200 tasks. Writing the same piece again uses none of those. If you ask for it in Zippie, the message itself uses 3. A new draft replaces the old one, so check for edits you want to keep first.
+No. Only the first draft of a piece uses 200 tasks. Asking for the rewrite in Zippie costs the 3 tasks of the message. The new draft replaces the text, and the editor asks first when the article has manual edits.
 
 </details>
 
 <details>
 <summary>Is there a limit on articles?</summary>
 
-There is no monthly article cap. Each article uses 200 tasks. Buy a task pack when tasks run out, or wait for your tasks to reset on your billing date.
+On Starter, Pro and Agency there is no separate article cap, so tasks are the limit. The trial includes 3 drafts per brand. Tasks reset on the billing date, and a task pack adds more.
 
 </details>
 
 <details>
 <summary>Which sites can Arrowsterr publish to?</summary>
 
-WordPress, Webflow, Framer, Shopify, HubSpot, Ghost, Wix, Contentful, Sanity and Strapi, or a webhook to your own code. Only admins can connect a site. See [Publishing](/content/publishing/).
+WordPress, Webflow, Framer, Shopify, HubSpot, Ghost, Wix, Contentful, Sanity and Strapi, plus a webhook to your own endpoint. Connecting a site requires the Admin role. See [Publishing](/content/publishing/).
 
 </details>
 
 <details>
-<summary>How often can I refresh my Content Plan?</summary>
+<summary>Can drafts be published through the API?</summary>
 
-The first plan is free on every plan that has the Content Plan. After that, you can refresh it once every 30 days. On **Content plan**, click **Add piece**, then **Refresh my plan**. Until then, the same spot shows the next refresh date. The trial does not include refreshes.
-
-</details>
-
-<details>
-<summary>Can I bring in articles I wrote somewhere else?</summary>
-
-Yes. On **Content plan**, click **Add piece**, then **Upload a draft**. You can bring in a Word, Markdown, HTML or text file, a Google Doc, a Google Drive folder or a page on the web. Your own AI can also send drafts through the MCP server or the API. See [Import drafts](/content/import-drafts/).
+Yes. [`POST /drafts/{id}/publish`](/api-reference/drafts/#post-draftsidpublish) sends a draft to the brand's first connected site. It arrives as a CMS draft unless the body has `"live": true`. A live request with a future due date schedules the post for 9:00 UTC that day.
 
 </details>
 
 <details>
-<summary>Can Arrowsterr show me a site's backlinks?</summary>
+<summary>How often can I refresh the Content Plan?</summary>
 
-Yes. Open **Research**, then **Backlinks**, and type any site. You see its authority score, the sites that link to it, broken backlinks and more. Each lookup uses 10 tasks. See [SEO Research](/organic-research/research/).
+Once every 30 days on paid plans. The first build is free and is also available in the trial. The action is under **Content plan**, then **Add piece**, then **Refresh my plan**, which shows the next date until it opens.
+
+</details>
+
+<details>
+<summary>Can I bring in articles written somewhere else?</summary>
+
+Yes. **Content plan**, then **Add piece**, then **Upload a draft** accepts Word, Markdown, HTML and text files, a Google Doc, a Google Drive folder or a web page. The API and the MCP server accept Markdown, and the API also accepts HTML. See [Import drafts](/content/import-drafts/).
+
+</details>
+
+<details>
+<summary>Can Arrowsterr show a site's backlinks?</summary>
+
+Yes, for any domain or page, under **Research**, then **Backlinks**. A lookup uses 10 tasks and returns authority, referring domains, top links, broken backlinks and more. See [SEO Research](/organic-research/research/#backlinks).
 
 </details>
 
 ## Reports
 
 <details>
-<summary>Can I send reports with my client's branding?</summary>
+<summary>Can reports carry my own branding?</summary>
 
-Yes, on Agency. White-label reports use the brand's Brand Kit, with nothing that says Arrowsterr. See [Reports](/reports/reports/).
-
-</details>
-
-<details>
-<summary>Can I add a password to a share link?</summary>
-
-Yes, on Pro and up. Go to **Settings**, then **Jobs**, then **Imports and exports**, and open the **Shared links** tab. Click **Settings** next to the link, turn on **Protect this link**, and add a **Password** or an **Expires** date.
+Yes, on Agency and Enterprise. With **Design** set to **Brand Kit**, a report uses the colors, fonts, logo and footer of the **Workspace Brand Kit** and has no Arrowsterr branding. The same kit applies to every brand in the workspace. See [Reports](/reports/reports/).
 
 </details>
 
 <details>
-<summary>Can I email a report on a schedule?</summary>
+<summary>Can a share link have a password?</summary>
 
-Yes, on every plan. Under **Zippie Training**, open **Email reports** and click **New email report**. Your **Prompts** and **Competitors** pages go out as PDFs every week or month. Starter has 2 email reports, Pro has 10, and Agency and Enterprise have no limit.
+Yes, on Pro and up. Under **Settings**, then **Jobs**, then **Imports and exports**, open **Shared links**, click **Settings** next to the link and turn on **Protect this link**. A password has 6 to 100 characters. An expiry date lasts until the end of that day, UTC.
+
+</details>
+
+<details>
+<summary>Can a report be emailed on a schedule?</summary>
+
+Yes, on every plan. **Email reports** under **Zippie Training** sends **Prompts** and **Competitors** as PDFs, weekly or monthly, to up to 25 addresses. Starter allows 2 active email reports, Pro 10, and Agency and Enterprise have no limit.
 
 </details>
 
@@ -203,21 +233,21 @@ Yes, on every plan. Under **Zippie Training**, open **Email reports** and click 
 <details>
 <summary>What can Zippie do?</summary>
 
-Zippie is the assistant in the app. It answers questions from your data, runs research, writes outlines and articles, and changes your plan when you approve it. Click **New chat** to start, and type `/` to pick a skill. Each message uses 3 tasks. See [Zippie](/zippie/zippie/).
+Zippie answers questions from workspace data, runs research, writes outlines and articles, and proposes changes that you approve. A message uses 3 tasks, and any larger job it starts uses its own. See [Zippie](/zippie/zippie/).
 
 </details>
 
 <details>
-<summary>How do I teach Zippie about my business?</summary>
+<summary>How does Zippie learn about my business?</summary>
 
-Open **Zippie Training**, then **Knowledge**. Type your website and Zippie writes down what you sell, who buys it and who you compete with. You can also add files, links and your own pages. See [Knowledge](/zippie/knowledge/).
+It reads the pages under **Zippie Training**, then **Knowledge**. Arrowsterr can write the first pages from your website, and you can add files, links and your own text. See [Knowledge](/zippie/knowledge/).
 
 </details>
 
 <details>
 <summary>Can Zippie work on its own?</summary>
 
-Yes. An automation runs Zippie on a schedule, when something happens such as a visibility drop, or when you press **Run**. It can email the answer or post it to Slack, Teams or Discord. See [Automations](/zippie/automations/).
+Yes, through automations. A schedule, one of 7 events or **Run** starts up to 12 steps, which can email the answer or post it to Slack, Teams or Discord. See [Automations](/zippie/automations/).
 
 </details>
 
@@ -226,56 +256,56 @@ Yes. An automation runs Zippie on a schedule, when something happens such as a v
 <details>
 <summary>How much does Arrowsterr cost?</summary>
 
-From $19 a month (one toolset) or $29 with both. Every plan starts with a 7-day free trial, no card.
+| Plan | Both toolsets, monthly | Billed yearly | One toolset, monthly | Prompts | Tasks a month | Brands | Seats |
+| - | - | - | - | - | - | - | - |
+| Starter | $29 | $25/mo | $19 | 25 | 1,200 | 2 | 2 |
+| Pro | $89 | $76/mo | $59 | 75 | 4,000 | 5 | 5 |
+| Agency | $249 | $212/mo | $159 SEO Research, $169 AI Visibility | 200 | 12,000 | 25 | 15 |
+| Enterprise | From $1,500 | Custom | – | 1,500+ | 50,000+ | Unlimited | Unlimited |
 
-* **Starter:** $29 a month ($25 billed yearly) with both toolsets, or $19 with one. 25 prompts checked daily, 1,200 tasks (about 6 articles), 2 brands and 2 seats.
-* **Pro:** $89 a month ($76 billed yearly), or $59 with one toolset. 75 prompts, 4,000 tasks, 5 brands, 5 seats, plus Slack, Teams, Discord, Zapier and the API.
-* **Agency:** $249 a month ($212 billed yearly), or $159 / $169 with one toolset. 200 prompts, 12,000 tasks, 25 brands, 15 seats and white-label reports.
-* **Enterprise:** from $1,500 a month.
-
-See [Plans and billing](/workspace/plans-and-billing/) for every limit.
+Pro adds Slack, Teams, Discord, Zapier, alerts and the API. Agency adds white-label reports. A plan with AI Visibility only has fewer tasks. See [Limits](/reference/limits/#plan-limits).
 
 </details>
 
 <details>
 <summary>What is a task?</summary>
 
-Tasks pay for SEO Research, the AI Writer, Zippie and MCP. Each action costs a set number: an MCP call is 1, a Zippie message is 3, a keyword lookup is 10 and an article is 200. Tracking your prompts never uses tasks.
+The usage unit for SEO Research, the AI Writer, Zippie and MCP. An MCP call uses 1, a Zippie message 3, a keyword lookup 10 and an article 200. Prompt checks use none. See [Task costs](/reference/limits/#task-costs).
 
 </details>
 
 <details>
-<summary>What if I run out of tasks?</summary>
+<summary>What happens when tasks run out?</summary>
 
-Buy a task pack: 1,000 tasks for $12, 5,000 for $55 or 20,000 for $199. Pack tasks never expire and are used after your monthly tasks. To get more every month, add 1,000 tasks a month for $10. Monthly tasks reset on your billing date.
+Actions that need tasks are refused with the reset date. Prompt checks, reports and alerts continue. A task pack adds 1,000 tasks for $12, 5,000 for $55 or 20,000 for $199, and never expires. The monthly add-on is 1,000 tasks for $10.
 
 </details>
 
 <details>
 <summary>What happens after the free trial?</summary>
 
-Every plan starts with a 7-day free trial, no card. When it ends, the workspace goes read-only until someone picks a plan. Nothing is deleted.
+The trial lasts 7 days and needs no card. When it ends, the workspace is read-only until an admin picks a plan. No data is deleted.
 
 </details>
 
 <details>
-<summary>What happens when I downgrade?</summary>
+<summary>What happens on a downgrade?</summary>
 
-Brands and prompts past the new limits are paused. They are kept, and they start again when you have room.
+Brands and prompts past the new limits are paused and kept. Existing email reports and link settings keep working. Paused items resume when there is room.
 
 </details>
 
 <details>
 <summary>What happens to results older than my plan's history?</summary>
 
-They stay saved. Charts and tables reach back as far as your plan allows, and older results show again on a plan with longer history.
+They stay saved and are hidden from charts and tables. They reappear on a plan with longer history.
 
 </details>
 
 <details>
 <summary>How do I cancel?</summary>
 
-Go to **Settings**, then **Workspace**, then **Plans & billing**, and click **Invoices & payment**. An admin can cancel the plan there. When it ends, the workspace goes read-only until someone picks a plan. Nothing is deleted.
+An admin opens **Settings**, then **Workspace**, then **Plans & billing**, clicks **Invoices & payment** and cancels there. When the plan ends, the workspace is read-only. No data is deleted.
 
 </details>
 
@@ -284,14 +314,21 @@ Go to **Settings**, then **Workspace**, then **Plans & billing**, and click **In
 <details>
 <summary>What can each role do?</summary>
 
-An **Owner** has full control. An **Admin** invites people, changes roles and renames the workspace. An **Editor** adds brands, edits prompts and runs checks. A **Viewer** sees the dashboard and prompts. See [Team and roles](/workspace/team-and-roles/).
+| Role | Access |
+| - | - |
+| **Owner** | Full control |
+| **Admin** | Members, roles, billing, API keys, chat channels and publishing sites |
+| **Editor** | Brands, prompts, research, Content Plan, drafts, share links and email reports |
+| **Viewer** | Read access, and exports |
+
+See [Team and roles](/workspace/team-and-roles/).
 
 </details>
 
 <details>
 <summary>Can my team join without an invite?</summary>
 
-Yes. An admin can turn on **Email domain access** under **Settings**, then **Workspace**, then **Identity and access**. Anyone who signs up with an email at your company's domain then joins on their own. They still need a free seat. The admin has to use a company email too.
+Yes. An admin with a company email turns on **Email domain access** under **Settings**, then **Workspace**, then **Identity and access**. Anyone who signs up with that domain joins as a Viewer or an Editor, as long as a seat is free. Public email domains such as gmail.com aren't accepted.
 
 </details>
 
@@ -300,13 +337,34 @@ Yes. An admin can turn on **Email domain access** under **Settings**, then **Wor
 <details>
 <summary>Which plans have the MCP server and the API?</summary>
 
-The MCP server is on every plan. The API and webhooks are on Pro and up. See [MCP server](/developers/mcp/) and [API and webhooks](/developers/api/).
+The MCP server is on every plan. The REST API and webhooks are on Pro and up. See [MCP server](/developers/mcp/) and [API and webhooks](/developers/api/).
 
 </details>
 
 <details>
-<summary>Is there a limit on MCP calls?</summary>
+<summary>What are the rate limits?</summary>
 
-Yes. The server takes up to 60 tool calls a minute, and most calls use 1 task. `keyword_research` and `domain_overview` use 10 tasks, or none when the same search ran in the last 30 days.
+The MCP server accepts 60 tool calls a minute per workspace. Each call uses 1 task, except `keyword_research` and `domain_overview`, which use 10, or 0 when the same search ran in the last 30 days. For the REST API, see [Rate limits](/api-reference/#rate-limits).
+
+</details>
+
+<details>
+<summary>Are webhooks signed or retried?</summary>
+
+No. Each event is sent once, with a 10-second timeout and no signature header. Use a long random path in the endpoint URL, check the `event` field, and backfill gaps with `GET /visibility` or `GET /drafts?since=...`. See [Delivery](/api-reference/webhooks/#delivery).
+
+</details>
+
+<details>
+<summary>Do draft uploads create duplicates?</summary>
+
+Not when each request has a stable `external_id`. `POST /drafts` then acts as an upsert: `201` with `created: true` the first time, and `200` with `created: false` after that. Without one, a repeat for the same keyword returns `409`.
+
+</details>
+
+<details>
+<summary>Does AI Shopping have an API?</summary>
+
+AI Shopping sends the [`shopping.alert`](/api-reference/webhooks/#shoppingalert) webhook. The REST API and MCP server have no endpoint for its report.
 
 </details>

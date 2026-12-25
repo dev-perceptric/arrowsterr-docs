@@ -1,69 +1,83 @@
 ---
-title: "Run and write skills for Zippie"
-description: "Pick a ready-made skill for site checks, content, AI visibility or reports, run it in a chat, or write your own so Zippie does the job your way."
+title: "Skills: built-in skills and the SKILL.md format"
+description: "Run built-in Zippie skills or write your own. Specification for the SKILL.md header, file limits, scopes, automatic selection and validation errors."
 sidebar:
   label: "Skills"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-A skill is a set of steps Zippie follows for one job, like checking a page or writing a report. Using one saves you from describing the job each time, and you get the same kind of result every time you run it. You'll find them in the sidebar under **Zippie Training**, as **Skills**.
+A skill is a Markdown file with instructions that Zippie follows for one type of job. Arrowsterr includes 55 skills, and you can write your own. The page is in the sidebar under **Zippie Training**, as **Skills**.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Role to run a skill | Any. Skills that write or change content need an editor. |
+| Role to create or edit skills | Editor, admin or owner |
+| Task cost | 3 for the message. A job that the skill starts adds [its own cost](/zippie/zippie/#tasks). |
 
 ## Run a skill
 
 <Steps>
 
-1. **Find one**
+1. **Select the skill**
 
-   Search with **Find a skill**, or use the menu to pick a group.
+   Search with **Find a skill**, or filter by group.
 
-1. **Click Use**
+1. **Open it in a chat**
 
-   It opens in a chat. In any chat, you can also type **/** and pick the skill there.
+   Click **Use**. In an open chat, type **/** and select the skill.
 
-1. **Add the details**
+1. **Add the input**
 
-   Name the page, keyword or competitor you have in mind, then send it.
+   Name the page, keyword or competitor, and send the message.
 
 </Steps>
 
-You don't always have to pick one. If your question matches a skill, Zippie can choose it by itself, and the answer shows which one it used.
+### Automatic selection
 
-A message with a skill uses 3 tasks, the same as any other. If the skill starts a bigger job, that job adds its own cost. For example, **Full article** also uses the 200 tasks of an article. See [what jobs cost](/zippie/zippie/#tasks).
+When no skill is picked, Zippie compares the message with the descriptions of up to 80 skills and applies the one that fits, if any. At most one skill is used per message, and the answer shows its name. The description decides whether a skill is found, so state when to use it.
 
-## Skills that come with Arrowsterr
+## Built-in skills
 
-| Group | What it helps with | Some of its skills |
-| - | - | - |
-| **Technical SEO** | Whether search engines and AI can read your site | Site health check, Broken links and redirects, AI crawler access |
-| **Internal linking** | How your pages link to each other | Internal links, Orphan page rescue, Cannibalization check |
-| **On-page** | Planning, writing and improving pages | Outline, Full article, Content refresh |
-| **AI visibility** | How AI answers talk about you | AI visibility review, Competitor teardown, Prompt finder |
-| **Research and reports** | What to do next, and how it's going | Content gaps, Rank drop explainer, Monthly SEO report |
-| **Writing** | Making a text clearer and more like you | Brand voice rewrite, Plain language, Proofread |
-| **Helpers** | Teaching Zippie new things | Skill builder, Knowledge entry |
+| Group | Skills | Purpose | Examples |
+| - | - | - | - |
+| **Technical SEO** | 12 | Crawlability, indexing and page health | Site health check, Broken links and redirects, AI crawler access |
+| **Internal linking** | 6 | Links between your pages | Internal links, Orphan page rescue, Cannibalization check |
+| **On-page** | 9 | Outlines, articles and page improvements | Outline, Full article, Content refresh |
+| **AI visibility** | 5 | Mentions and citations in AI answers | AI visibility review, Competitor teardown, Prompt finder |
+| **Research and reports** | 4 | Priorities and performance | Content gaps, Rank drop explainer, Monthly SEO report |
+| **Writing** | 17 | Editing and voice | Brand voice rewrite, Plain language, Proofread |
+| **Helpers** | 2 | Skill and Knowledge authoring | Skill builder, Knowledge entry |
 
-Click a skill to see what it does, what you get at the end and which tools it uses. It's tagged **Quick** or **Deep**, so you know whether to wait for it or come back later.
+A skill's page shows its instructions, its result, the tools it uses and a **Quick** or **Deep** tag. Built-in skills are read-only. **Copy to edit** creates a Personal copy.
 
-## Write your own
+## Create a skill
 
-If you often give Zippie the same instructions, they'd probably make a good skill. Editors, admins and owners can create them, and there are three ways to start:
+| Method | Steps |
+| - | - |
+| From a chat | Ask "create a skill for our weekly competitor check", then click **Save skill** on the card |
+| From a copy | Open a skill and click **Copy to edit** |
+| From scratch | Click **New skill** and write the file |
 
-* **Ask Zippie.** Say "create a skill for our weekly competitor check" in a chat. Zippie writes it and shows you a card, and you click **Save skill**.
-* **Copy one.** Open a skill that's close to what you need and click **Copy to edit**. You get a Personal copy to change.
-* **Start from scratch.** Click **New skill** and write the steps yourself.
+Edits autosave.
 
-Changes save as you type. **Personal** skills are only for you, and **Workspace** skills are shared with your team.
+| Scope | Visible to |
+| - | - |
+| **Personal** | You |
+| **Workspace** | Everyone in the workspace |
 
-### What a skill looks like
+## SKILL.md format
 
-A skill is a text file with a short header, a title and the steps:
+A skill has one required file, `SKILL.md`, with a header between two `---` lines, a title and the instructions.
 
 ```md
 ---
 name: weekly-competitor-check
 description: Compares us with our main competitor. Use it when someone asks how we did against them this week.
 speed: quick
+result: A table of prompts and one recommendation
 ---
 
 # Weekly competitor check
@@ -73,45 +87,65 @@ speed: quick
 3. Suggest one page we could improve, and say why.
 ```
 
-| Part | What to know |
+### Header fields
+
+| Field | Required | Type | Constraint | Default |
+| - | - | - | - | - |
+| `name` | Yes | String | Lowercase letters, numbers and single dashes, up to 64 characters | |
+| `description` | Yes | String | Up to 1,000 characters. State what it does and when to use it. | |
+| `speed` | No | Enum | `quick` or `deep` | `quick` |
+| `result` | No | String | What the skill returns | `Answer` |
+| `tools` | No | Comma-separated list | Tools shown on the skill's page | |
+
+The `name` must match this pattern:
+
+```text
+^[a-z0-9]+(-[a-z0-9]+)*$
+
+weekly-competitor-check   valid
+Weekly_Check              invalid
+```
+
+Unknown header fields are ignored. The first line that starts with `# ` is the skill's display title, and it's required.
+
+### Files
+
+| Limit | Value |
 | - | - |
-| `name` | Lowercase words with dashes, up to 64 characters |
-| `description` | Up to 1,000 characters. Say when to use the skill, because Zippie reads this to decide if it fits. |
-| `speed` | `quick` or `deep` |
+| Files per skill | 12, with `SKILL.md` included |
+| File size | 40,000 characters each |
+| File types | `.md`, `.txt`, `.csv` and `.json` |
+| File names | Letters, numbers, spaces, dots, dashes and underscores, up to 80 characters plus the extension |
 
-A skill can also carry up to 12 extra files, such as an example or a checklist. They can be .md, .txt, .csv or .json, with up to 40,000 characters each.
+Use extra files for templates, checklists or reference data, and refer to them by name in `SKILL.md`.
 
-A good rule is to give one skill one job. Shorter skills are easier to fix when a result isn't what you hoped for.
+## Validation errors
 
-## Common questions
+| Message | Resolution |
+| - | - |
+| "Start SKILL.md with a header between two --- lines." | Add the header as the first lines of the file |
+| "Add a name to the header, like name: page-audit." | Add `name` |
+| "Write the name in lowercase words joined by dashes, like page-audit." | Match the name pattern |
+| "Keep the name under 64 characters." | Shorten `name` |
+| "Add a description to the header. Zippie reads it to know when to use the skill." | Add `description` |
+| "Keep the description under 1000 characters." | Shorten `description` |
+| "Add a title line that starts with #." | Add a line such as `# Page audit` |
+| "Keep SKILL.md under 40,000 characters." | Move reference material to extra files |
+| "A skill holds up to 12 files." | Remove or merge files |
+| "... name files with letters, numbers and dashes, ending in .md, .txt, .csv or .json." | Rename the file |
+| "... is over 40,000 characters." | Split the file |
 
-<details>
-<summary>Can I change a skill that comes with Arrowsterr?</summary>
+## Run a skill on a schedule
 
-You can change a copy of it. Open the skill and click **Copy to edit**, so the original stays there if you need it again.
+Select the skill in an **Ask Zippie** step of an [automation](/zippie/automations/).
 
-</details>
-
-<details>
-<summary>Can a skill run on a schedule?</summary>
-
-Yes. Add it to an **Ask Zippie** step in an [automation](/zippie/automations/).
-
-</details>
-
-<details>
-<summary>Are these the same as the skills for Claude and other AI apps?</summary>
-
-They're separate. The skills on this page run inside Arrowsterr. To use Arrowsterr from your own AI app, see [Skills for AI apps](/integrations/skills/).
-
-</details>
+These skills run inside Arrowsterr. For skills that let Claude and other AI apps work with Arrowsterr data, see [Skills for AI apps](/integrations/skills/).
 
 ## Related
 
-If you're not sure where to start, try **Site health check**. It gives you a clear list of what to fix first. Have fun trying them out!
-
 <CardGrid>
-  <LinkCard title="Chat with Zippie" href="/zippie/zippie/" description="See what else you can ask." />
-  <LinkCard title="Automations" href="/zippie/automations/" description="Run a skill on a schedule." />
-  <LinkCard title="Knowledge" href="/zippie/knowledge/" description="Give Zippie the facts it needs." />
+  <LinkCard title="Automations" href="/zippie/automations/" description="Scheduled and event-driven runs." />
+  <LinkCard title="Chat with Zippie" href="/zippie/zippie/" description="Context, limits and permissions." />
+  <LinkCard title="Knowledge" href="/zippie/knowledge/" description="Business facts Zippie reads." />
+  <LinkCard title="Skills for AI apps" href="/integrations/skills/" description="Use Arrowsterr from Claude and other AI apps." />
 </CardGrid>

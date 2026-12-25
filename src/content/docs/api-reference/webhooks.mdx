@@ -293,7 +293,7 @@ The payload is the same as [`draft.created`](#draftcreated), with `draft.updated
 
 <Badge text="Alert" variant="caution" />
 
-Fires when AI Shopping finds a problem with a brand's products in ChatGPT or Google AI Mode. Each problem is sent once. A delivery holds up to 8 reasons.
+Fires when AI Shopping finds a problem with a brand's products in ChatGPT or Google AI Mode. Each product problem is sent at most once a day, and a reseller that isn't on the retailer list at most once a month. A delivery holds up to 8 reasons.
 
 ```json
 {
