@@ -1,74 +1,85 @@
 ---
-title: "Add your brand to Arrowsterr"
-description: "Type your website and Arrowsterr researches your business, suggests the topics and prompts to track, and builds the writer persona for your articles."
+title: "Add a brand"
+description: "Set up a brand in Arrowsterr from its website: what the setup reads, the topics and prompts it generates, and when the first AI check runs."
 sidebar:
   label: "Add your brand"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-When you add a brand, Arrowsterr's AI analyst reads your website and sets up tracking for you. It picks the buying topics your customers ask AI about, writes the prompts to check, and learns how you write so the AI Writer sounds like you.
+Adding a brand takes one input, its website. Arrowsterr analyzes the site, proposes topics and prompts to track, builds a writer persona, and starts the first check of all prompts.
 
-## Before you start
+## Requirements
 
-You only need your website address. If this is your first time signing in, Arrowsterr first asks for your name, your role, your company size and type, and a name for your workspace.
+| Item | Value |
+| - | - |
+| Role | Editor, admin or owner |
+| Website | A public home page that loads without a login |
+| Capacity | A free brand slot, and free prompts in the workspace's pool |
+
+On the first sign-in, Arrowsterr also asks for your name, role, company size and type, and a workspace name.
 
 ## Set up the brand
 
 <Steps>
 
-1. **Enter your website**
+1. **Enter the website**
 
-   Under **What's your website?**, type your address, such as `acme.com`, and click **Analyze my brand**. The analyst researches your business on its own, which takes about a minute. The first time, you can set up your Brand Kit while you wait, or click **Skip for now**.
+   Under **What's your website?**, enter the domain, such as `acme.com`, and click **Analyze my brand**. The analysis takes about a minute. During the first setup you can fill in the Brand Kit meanwhile, or click **Skip for now**.
 
-1. **Check your topics**
+1. **Review the topics**
 
-   **Which topics matter to you?** lists the buying categories your customers ask AI about. Untick any that do not fit, or edit a topic's name. Click **Write my prompts**. In a hurry? If you see **Looks good, set it all up**, it accepts the rest for you.
+   **Which topics matter to you?** lists five buying categories. Untick or rename any of them, then click **Write my prompts**. **Looks good, set it all up** accepts the remaining steps.
 
-1. **Check your prompts**
+1. **Review the prompts**
 
-   **What should we ask AI?** shows five prompts per topic, written the way your buyers ask. Untick or edit any of them. The counter shows how many prompts you use out of your plan's limit. Click **Start tracking**.
+   **What should we ask AI?** shows five prompts per topic. Untick or edit them. The counter compares the selection with the plan's limit. Click **Start tracking**.
 
-1. **Meet your writer**
+1. **Confirm the writer**
 
-   **Meet your writer** shows the persona that writes every article, built from your own pages and posts. Click **Looks right** to keep it, or **Edit** to change it. You can also change it later.
+   **Meet your writer** shows the persona that the AI Writer uses, derived from your published pages. Click **Looks right**, or **Edit** to change it.
 
-1. **Watch your first check**
+1. **Open the dashboard**
 
-   Arrowsterr starts checking your prompts right away. The last screen shows each AI's progress. The first check takes about 10 minutes, and you can leave the page while it runs. Click **Go to my dashboard** when you're ready.
+   The last screen shows the progress of the first check per AI. It takes about 10 minutes and continues when you leave the page. Click **Go to my dashboard**.
 
 </Steps>
 
-On a plan with SEO Research only, setup skips the topics and prompts, since there is no AI tracking to set up. It ends with **Open the Content plan**.
+On a plan with SEO Research only, the setup skips topics and prompts and ends with **Open the Content plan**.
 
-## What Arrowsterr saves about your brand
+## How it works
 
-While it researches, Arrowsterr reads your homepage and other key pages. It saves:
+1. **Read.** Arrowsterr reads the home page and other key pages, and saves a profile with your products, buyers, main competitors and brand voice.
+2. **Topics.** It proposes five angles on your market: the primary category, a second category, a variant, a segment and a vertical.
+3. **Prompts.** Each topic gets five prompts in different forms, listed below. Prompts that name your brand and near-duplicates are removed.
+4. **First check.** Every prompt is sent to all six AIs immediately. After that, the [daily check](/ai-visibility/prompts/#how-a-daily-check-runs) takes over.
 
-* What you sell, who buys it, and your main competitors
-* The topics and prompts your buyers ask AI
-* Your brand voice, so articles sound like you
+| Prompt form | Example |
+| - | - |
+| Category term | "best review management software" |
+| Direct question | "What is the best tool to reply to Google reviews?" |
+| Problem | "We miss negative reviews until it's too late. What software can alert us?" |
+| Task | "How can we reply to reviews faster?" |
+| Tool search | "I'm looking for a tool that can collect reviews by SMS" |
 
-You can edit your topics, prompts and voice later.
-
-:::tip
-Prompts are shared by every brand in your workspace. If you plan to add more brands, keep some prompts free for them.
-:::
+You can change topics, prompts and voice at any time.
 
 ## Brands per plan
 
 | Plan | Brands |
 | - | - |
+| Trial | 3 |
 | Starter | 2 |
 | Pro | 5 |
 | Agency | 25 |
 | Enterprise | Unlimited |
 
-After a downgrade, brands past your plan's limit are paused, not deleted.
+All brands share the workspace's prompt pool. After a downgrade, the brands added first stay active and the ones past the limit are paused. Their data is kept.
 
-## Next steps
+## Related
 
 <CardGrid>
-  <LinkCard title="Your first prompts" href="/get-started/first-prompts/" description="What makes a good prompt and how your limit works." />
-  <LinkCard title="Read your results" href="/get-started/read-your-results/" description="Visibility, position and sentiment, explained." />
+  <LinkCard title="Your first prompts" href="/get-started/first-prompts/" description="Choose, add and import prompts." />
+  <LinkCard title="Read your results" href="/get-started/read-your-results/" description="Visibility, position and sentiment." />
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Limits by plan." />
 </CardGrid>

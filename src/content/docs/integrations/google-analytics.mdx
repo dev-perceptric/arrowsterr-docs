@@ -1,6 +1,6 @@
 ---
 title: "Connect Google Analytics 4 and Search Console"
-description: "Connect Google Analytics 4 and Search Console to a brand in Arrowsterr with one sign-in, see visits from ChatGPT, Claude and other AIs, and fix sign-in errors."
+description: "OAuth access, property selection, sync schedule, caching, the AI source list and error messages for the Google integration in Arrowsterr."
 sidebar:
   label: "Google Analytics"
   order: 10
@@ -8,11 +8,29 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-One Google sign-in brings your Google Analytics 4 and Search Console reports into Arrowsterr, so you can see the visits AI sends you next to your Google searches. This page shows how to connect them, who can do it, what you see afterward, and how to fix sign-in errors. Each brand picks its own site and property.
+One Google sign-in connects Google Analytics 4 (GA4) and Search Console to a brand. The connection is read-only and supplies the [Analytics](/ai-visibility/analytics/) page, including visits from AI assistants. Each brand has its own connection, with one Search Console site and one GA4 property.
 
-## Who can connect
+## Requirements
 
-Editors, admins and owners can connect Google. Viewers can read the reports once it's connected. Until then they see "Ask an editor to connect Google." See [Team and roles](/workspace/team-and-roles/).
+| Item | Value |
+| - | - |
+| Toolset | AI Visibility |
+| Connect, change or switch account | Editor, admin or owner |
+| Read reports | Every role |
+| Google account | Read access to the Search Console site, the GA4 property, or both |
+| Task cost | None |
+
+A viewer sees "Ask an editor to connect Google." until the brand is connected. See [Team and roles](/workspace/team-and-roles/).
+
+### Access requested from Google
+
+| Access | Used for |
+| - | - |
+| Email address | Showing which account is connected |
+| Google Analytics, read-only | GA4 properties and reports |
+| Search Console, read-only | Site list and search data |
+
+Arrowsterr can't change anything in the Google account.
 
 ## Connect Google
 
@@ -20,97 +38,115 @@ Editors, admins and owners can connect Google. Viewers can read the reports once
 
 1. **Open Analytics**
 
-   In the sidebar, under **Visibility**, open **Analytics**. If your workspace has more than one brand, pick the right one first.
+   Go to **Visibility**, then **Analytics**. In a workspace with several brands, select the brand first.
 
 1. **Sign in with Google**
 
-   Click **Continue with Google**. The button reads **Opening Google...** while it loads. Sign in with the Google account that can read your Search Console site and your GA4 property.
+   Click **Continue with Google** and use the account that can read the site and the property. The button reads **Opening Google...** while the sign-in page loads.
 
 1. **Allow access**
 
-   Google asks you to let Arrowsterr see your email address and read your Google Analytics and Search Console data. Leave every request ticked, since each report needs its own. Arrowsterr only asks for read access.
+   Leave every permission selected on Google's screen. Each report needs its own permission.
 
-1. **Pick the site and the property**
+1. **Select the site and the property**
 
-   Back in Arrowsterr, **Google properties** shows two menus: **Search Console** and **Google Analytics**. Pick the ones for this brand. If you only use one, set the other to **Skip for now**.
+   Under **Google properties**, set **Search Console** and **Google Analytics**. Set an unused one to **Skip for now**. At least one is required.
 
 1. **Start syncing**
 
-   Click **Start syncing**. Your reports open on the same page.
+   Click **Start syncing**. The reports open on the same page.
 
 </Steps>
 
-If you connected Google Analytics before Search Console was added, click **Sign in again to add Search Console**.
+### Change the connection
 
-To pick another site or property later, click **Change** at the top of either report. To use another Google account, click **Switch** next to the account. Signing in with a different account clears both picks, so you'll choose them again.
+| Action | Effect |
+| - | - |
+| **Change** at the top of a report | Selects another site or property on the same account |
+| **Switch** next to the account | Signs in again. A different Google account clears both selections. |
+| **Sign in again to add Search Console** | Adds the Search Console permission to a connection made with Google Analytics only |
 
-You can check the connection any time in **Settings**, then **Brand**, then **Google Analytics**. It shows the property's name, the Google account's email and **Connected**, or an **Open Analytics** button if nothing is connected yet.
+Selecting another Search Console site deletes the search history that Arrowsterr saved for the previous site and restarts the sync. Data in Google isn't affected.
+
+**Settings**, **Brand**, **Google Analytics** shows the property name, the account's email and **Connected**, or an **Open Analytics** button when nothing is connected.
+
+## How syncing works
+
+Arrowsterr reads Google in two ways:
+
+| | Live reports | Daily sync |
+| - | - | - |
+| Trigger | Opening a report or changing its settings | Once a day, between 01:00 and 06:00 UTC |
+| Used for | Every table and chart on **Analytics** | **Published content**, summaries, and a fallback when Google doesn't respond |
+| Freshness | Cached for 3 hours, or 20 minutes for **Today** and **24 hours** | Search Console data is about 3 days behind |
+
+The first sync loads recent data and then continues backward:
+
+| Source | First load | Full history |
+| - | - | - |
+| Search Console | 30 days | 16 months, loaded month by month |
+| GA4 | 90 days | Accumulates from the first sync |
+
+Later syncs read the most recent days again, because Google revises them. Live reports don't depend on the sync, so they show the full range from the start.
 
 ## What you see after you connect
 
-Both reports live on the [Analytics](/ai-visibility/analytics/) page. Switch between **Search Console** and **Google Analytics** at the top.
+The [Analytics](/ai-visibility/analytics/) page has a **Search Console** and a **Google Analytics** report. The **AI referrals** tab in **Google Analytics** contains visits from AI assistants.
 
-For visits from AI, open **Google Analytics** and then the **AI referrals** tab. Arrowsterr counts a visit as "from AI" when its source is one of these sites:
+A session counts as AI traffic when its GA4 session source is one of these hosts. The match ignores case and `www.`.
 
-| AI assistant | Sites counted |
+| AI assistant | Hosts |
 | - | - |
-| ChatGPT | chatgpt.com, chat.openai.com |
-| Perplexity | perplexity.ai |
-| Gemini | gemini.google.com, bard.google.com |
-| Claude | claude.ai |
-| Copilot | copilot.microsoft.com, copilot.cloud.microsoft |
-| Other AI | chat.deepseek.com, grok.com, meta.ai, you.com, phind.com, poe.com, chat.mistral.ai |
+| ChatGPT | `chatgpt.com`, `chat.openai.com` |
+| Perplexity | `perplexity.ai` |
+| Gemini | `gemini.google.com`, `bard.google.com` |
+| Claude | `claude.ai` |
+| Copilot | `copilot.microsoft.com`, `copilot.cloud.microsoft` |
+| Other AI | `chat.deepseek.com`, `grok.com`, `meta.ai`, `you.com`, `phind.com`, `poe.com`, `chat.mistral.ai` |
 
-Arrowsterr keeps a report's numbers for up to 3 hours before it asks Google again. Reports for today or the last 24 hours refresh every 20 minutes. Reading them never uses tasks.
+Clicks from Google AI Overviews and AI Mode have the source `google`. GA4 can't separate them from other Google searches, so they stay in organic search.
 
 ## Troubleshooting
 
-| Message | What to do |
-| - | - |
-| "Google access was not allowed." | Google's screen was cancelled. Click **Continue with Google** again and allow access |
-| "The sign-in link expired. Try again." | Start again from **Continue with Google** |
-| "You need editor access to connect this." | Ask an admin to make you an editor, or ask an editor to connect it |
-| "Google did not return access. Try again." | Sign in again and allow every request on Google's screen |
-| "No Search Console sites on this account." | Click **Switch** and use a Google account that has access to your Search Console site |
-| "No GA4 properties on this account." | Click **Switch** and use a Google account that has access to your GA4 property |
-| "Pick a Search Console site or a GA4 property." | Choose at least one of the two before you start syncing |
-| "That property is not on this Google account." | Pick a property from the menu again |
-| "Reconnect Google to add Search Console." | Your sign-in only covers Google Analytics. Sign in again and allow Search Console |
+| Message | Cause | Fix |
+| - | - | - |
+| "Google access was not allowed." | The Google screen was cancelled | Click **Continue with Google** and allow access |
+| "The sign-in link expired. Try again." | Too much time passed before the sign-in finished | Start again from **Continue with Google** |
+| "You need editor access to connect this." | The role is viewer | Ask an admin for the editor role |
+| "Google did not return access. Try again." | Google returned no permission | Sign in again and allow every permission |
+| "No Search Console sites on this account." | The account has no verified access to a site | Click **Switch** and use another account, or request access in Search Console |
+| "No GA4 properties on this account." | The account can't read any GA4 property | Click **Switch** and use another account, or request access in GA4 |
+| "Pick a Search Console site or a GA4 property." | Both menus are set to **Skip for now** | Select at least one |
+| "That property is not on this Google account." | The property isn't available to the connected account | Select a property from the menu again |
+| "Reconnect Google to add Search Console." | The connection covers Google Analytics only | Sign in again and allow Search Console |
 
-## FAQ
+## Common questions
 
 <details>
 <summary>Does each brand need its own GA4 property?</summary>
 
-Each brand picks its own property and Search Console site. Choose the brand in the app, open **Analytics**, and connect each one in turn.
+Each brand has its own selection. Two brands can use the same property when one property measures both sites.
 
 </details>
 
 <details>
-<summary>Can Arrowsterr change anything in my Google account?</summary>
+<summary>Can I connect only one of the two?</summary>
 
-No. Arrowsterr asks Google for read-only access to your Analytics and Search Console data.
-
-</details>
-
-<details>
-<summary>Can I connect only Search Console, or only Google Analytics?</summary>
-
-Yes. Set the other menu to **Skip for now**. You can add it later with **Change**.
+Yes. Set the other to **Skip for now** and add it later with **Change**. Joined columns, such as **GA4 columns** on the Search Console **Pages** tab, require both.
 
 </details>
 
 <details>
-<summary>What plan do I need?</summary>
+<summary>Which plans include it?</summary>
 
-Any plan with AI Visibility, since the reports are part of that toolset. See [Plans and billing](/workspace/plans-and-billing/).
+Every plan with AI Visibility. See [Plans and billing](/workspace/plans-and-billing/).
 
 </details>
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Analytics" description="Read every report and tab." href="/ai-visibility/analytics/" />
+  <LinkCard title="Analytics" description="Metric definitions, tables and filters." href="/ai-visibility/analytics/" />
   <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
-  <LinkCard title="Team and roles" description="Who can connect what." href="/workspace/team-and-roles/" />
+  <LinkCard title="Team and roles" description="Permissions by role." href="/workspace/team-and-roles/" />
 </CardGrid>

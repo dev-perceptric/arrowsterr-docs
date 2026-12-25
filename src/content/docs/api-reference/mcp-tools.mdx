@@ -503,7 +503,7 @@ Keyword ideas saved for the brand but not planned yet, with volume, difficulty, 
 
 <Badge text="Read only" variant="success" /> <Badge text="10 tasks" variant="caution" />
 
-Google keyword data from DataForSEO for the brand's market: search volume, difficulty (0 to 100), cost per click, intent and the 12-month trend. Uses 10 tasks from the plan, unless the same search ran in the last 30 days.
+Google keyword data for the brand's market: search volume, difficulty (0 to 100), cost per click, intent and the 12-month trend. Uses 10 tasks from the plan, unless the same search ran in the last 30 days.
 
 | Name | Type | Required | Description |
 | - | - | - | - |
@@ -528,7 +528,7 @@ SEO numbers for any website, like a competitor, a prospect or your own: its esti
 | `brand` | string | No | The brand whose country to use. Leave it out for the United States, or when the workspace has one brand. |
 | `limit` | number | No | How many top keywords to return. Default 25, max 100. |
 
-The numbers are estimates from DataForSEO's Google data. This tool needs the SEO Research toolset.
+The numbers are estimates built from Google data. This tool needs the SEO Research toolset.
 
 **Returns** `domain`, `country`, `organicTraffic`, `rankedKeywords`, `positions` (how many rank `1-3`, `4-10`, `11-20` and `21-100`), `newKeywords`, `lostKeywords`, `history` (each `month` with `traffic` and `keywords`), `topKeywords` (each with `keyword`, `position`, `volume`, `difficulty`, `traffic`, `url`, `intent`) and `tasksUsed`.
 
