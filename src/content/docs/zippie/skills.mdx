@@ -1,0 +1,151 @@
+---
+title: "Skills: built-in skills and the SKILL.md format"
+description: "Run built-in Zippie skills or write your own. Specification for the SKILL.md header, file limits, scopes, automatic selection and validation errors."
+sidebar:
+  label: "Skills"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+A skill is a Markdown file with instructions that Zippie follows for one type of job. Arrowsterr includes 55 skills, and you can write your own. The page is in the sidebar under **Zippie Training**, as **Skills**.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Role to run a skill | Any. Skills that write or change content need an editor. |
+| Role to create or edit skills | Editor, admin or owner |
+| Task cost | 3 for the message. A job that the skill starts adds [its own cost](/zippie/zippie/#tasks). |
+
+## Run a skill
+
+<Steps>
+
+1. **Select the skill**
+
+   Search with **Find a skill**, or filter by group.
+
+1. **Open it in a chat**
+
+   Click **Use**. In an open chat, type **/** and select the skill.
+
+1. **Add the input**
+
+   Name the page, keyword or competitor, and send the message.
+
+</Steps>
+
+### Automatic selection
+
+When no skill is picked, Zippie compares the message with the descriptions of up to 80 skills and applies the one that fits, if any. At most one skill is used per message, and the answer shows its name. The description decides whether a skill is found, so state when to use it.
+
+## Built-in skills
+
+| Group | Skills | Purpose | Examples |
+| - | - | - | - |
+| **Technical SEO** | 12 | Crawlability, indexing and page health | Site health check, Broken links and redirects, AI crawler access |
+| **Internal linking** | 6 | Links between your pages | Internal links, Orphan page rescue, Cannibalization check |
+| **On-page** | 9 | Outlines, articles and page improvements | Outline, Full article, Content refresh |
+| **AI visibility** | 5 | Mentions and citations in AI answers | AI visibility review, Competitor teardown, Prompt finder |
+| **Research and reports** | 4 | Priorities and performance | Content gaps, Rank drop explainer, Monthly SEO report |
+| **Writing** | 17 | Editing and voice | Brand voice rewrite, Plain language, Proofread |
+| **Helpers** | 2 | Skill and Knowledge authoring | Skill builder, Knowledge entry |
+
+A skill's page shows its instructions, its result, the tools it uses and a **Quick** or **Deep** tag. Built-in skills are read-only. **Copy to edit** creates a Personal copy.
+
+## Create a skill
+
+| Method | Steps |
+| - | - |
+| From a chat | Ask "create a skill for our weekly competitor check", then click **Save skill** on the card |
+| From a copy | Open a skill and click **Copy to edit** |
+| From scratch | Click **New skill** and write the file |
+
+Edits autosave.
+
+| Scope | Visible to |
+| - | - |
+| **Personal** | You |
+| **Workspace** | Everyone in the workspace |
+
+## SKILL.md format
+
+A skill has one required file, `SKILL.md`, with a header between two `---` lines, a title and the instructions.
+
+```md
+---
+name: weekly-competitor-check
+description: Compares us with our main competitor. Use it when someone asks how we did against them this week.
+speed: quick
+result: A table of prompts and one recommendation
+---
+
+# Weekly competitor check
+
+1. Read this week's AI visibility for our brand and our top competitor.
+2. List the prompts where they were named and we weren't.
+3. Suggest one page we could improve, and say why.
+```
+
+### Header fields
+
+| Field | Required | Type | Constraint | Default |
+| - | - | - | - | - |
+| `name` | Yes | String | Lowercase letters, numbers and single dashes, up to 64 characters | |
+| `description` | Yes | String | Up to 1,000 characters. State what it does and when to use it. | |
+| `speed` | No | Enum | `quick` or `deep` | `quick` |
+| `result` | No | String | What the skill returns | `Answer` |
+| `tools` | No | Comma-separated list | Tools shown on the skill's page | |
+
+The `name` must match this pattern:
+
+```text
+^[a-z0-9]+(-[a-z0-9]+)*$
+
+weekly-competitor-check   valid
+Weekly_Check              invalid
+```
+
+Unknown header fields are ignored. The first line that starts with `# ` is the skill's display title, and it's required.
+
+### Files
+
+| Limit | Value |
+| - | - |
+| Files per skill | 12, with `SKILL.md` included |
+| File size | 40,000 characters each |
+| File types | `.md`, `.txt`, `.csv` and `.json` |
+| File names | Letters, numbers, spaces, dots, dashes and underscores, up to 80 characters plus the extension |
+
+Use extra files for templates, checklists or reference data, and refer to them by name in `SKILL.md`.
+
+## Validation errors
+
+| Message | Resolution |
+| - | - |
+| "Start SKILL.md with a header between two --- lines." | Add the header as the first lines of the file |
+| "Add a name to the header, like name: page-audit." | Add `name` |
+| "Write the name in lowercase words joined by dashes, like page-audit." | Match the name pattern |
+| "Keep the name under 64 characters." | Shorten `name` |
+| "Add a description to the header. Zippie reads it to know when to use the skill." | Add `description` |
+| "Keep the description under 1000 characters." | Shorten `description` |
+| "Add a title line that starts with #." | Add a line such as `# Page audit` |
+| "Keep SKILL.md under 40,000 characters." | Move reference material to extra files |
+| "A skill holds up to 12 files." | Remove or merge files |
+| "... name files with letters, numbers and dashes, ending in .md, .txt, .csv or .json." | Rename the file |
+| "... is over 40,000 characters." | Split the file |
+
+## Run a skill on a schedule
+
+Select the skill in an **Ask Zippie** step of an [automation](/zippie/automations/).
+
+These skills run inside Arrowsterr. For every built-in skill and its task cost, see the [Zippie skill catalog](/integrations/skills/). To use Arrowsterr data from Claude and other AI apps, see [MCP server](/developers/mcp/).
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Automations" href="/zippie/automations/" description="Scheduled and event-driven runs." />
+  <LinkCard title="Chat with Zippie" href="/zippie/zippie/" description="Context, limits and permissions." />
+  <LinkCard title="Knowledge" href="/zippie/knowledge/" description="Business facts Zippie reads." />
+  <LinkCard title="Zippie skill catalog" href="/integrations/skills/" description="Every built-in skill, by group, with task costs." />
+</CardGrid>

@@ -1,25 +1,33 @@
 ---
 title: "Read your AI visibility results"
-description: "What visibility, position and sentiment mean in Arrowsterr, how often each AI is checked, and where to see competitors and the sources AI cites."
+description: "Definitions and formulas for visibility, position and sentiment, the check schedule for each AI, and how to trace a change back to an answer."
 sidebar:
   label: "Read your results"
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr turns every AI answer into three numbers for your brand: visibility, position and sentiment. This page explains each one, how often the AIs are checked, and where to look next when a number moves.
+Arrowsterr reduces the AI answers in a period to three metrics per brand: visibility, position and sentiment. This page defines them and shows how to trace a change to the answers behind it.
 
 ## The three numbers
 
-| Number | What it means | Good looks like |
-| - | - | - |
-| Visibility | The share of AI answers that name your brand | Higher is better |
-| Position | Your average spot in the list of brands an answer names | 1 is best |
-| Sentiment | How the answers talk about you, from 0 to 100 | Higher is better |
+| Metric | Definition | Range | Better |
+| - | - | - | - |
+| Visibility | Answers that name your brand / all answers | 0% to 100% | Higher |
+| Position | Mean place of your brand in the answers that name it | From #1 | Lower |
+| Sentiment | Mean tone toward your brand in the answers that name it. 50 is neutral. | 0 to 100 | Higher |
 
-You see each number for the whole brand, by topic and by AI. Use the bar at the top of the page to pick the **Time period** (last 7, 30, 60 or 90 days), a **Topic** and a **Model**. Each score card also shows your rank among the brands AI names, and an arrow when it changed.
+```text
+240 answers in the period, 84 name your brand
 
-Position is also turned into a score out of 100: first place is 100, and each spot lower takes away 10 points.
+visibility     = 84 / 240 × 100 = 35%
+position       = mean of the 84 places, for example #2.4
+position score = 110 − 10 × 2.4 = 86
+```
+
+The gauge on the **Position** card shows the position score: #1 is 100, and each lower place subtracts 10. Position and sentiment ignore answers that don't name you, so a brand can have a high position with low visibility.
+
+Each card also shows your rank among all brands in the answers and the change against the previous period of the same length. The filters **Time period** (7, 30, 60 or 90 days), **Topic** and **Model** apply to the whole page.
 
 ## How often each AI is checked
 
@@ -32,49 +40,56 @@ Position is also turned into a score out of 100: first place is 100, and each sp
 | Claude | Weekly |
 | Perplexity | Weekly |
 
-Your first check starts as soon as you click **Start tracking** while adding your brand. When the app compares one day with another, it only compares the AIs checked on both days, since Claude and Perplexity are checked weekly.
+Claude and Perplexity are checked on one fixed weekday per brand. On that day, the daily trend includes two more AIs and can move for that reason alone. Set **Model** to one AI for a like-for-like series. [Alerts](/ai-visibility/alerts/) compare only AIs that answered on both days.
 
-## Read a single answer
+## Trace a change to its answers
 
-Click any prompt on the **Prompts** page to open its answers. There is a tab for each AI with your rank and sentiment. The panel also shows:
+<Steps>
 
-* **Brand mention stability**: how often you are named across checks, and how steady that is next to other brands
-* **Brand mentions**: every brand in the answer, in order, with its track record
-* **Linked sites**: the pages the AI linked, with yours tagged **You**
-* **Search queries** the AI ran, and the **Full answer**
+1. **Isolate the AI**
 
-Use the up and down arrow keys to move between prompts.
+   Set **Model** to each AI in turn and note where the change occurs.
 
-## See who AI names instead
+1. **Isolate the topic**
 
-<CardGrid>
-  <Card title="Competitors">
+   Compare the topic rows on **Prompts**. **Trend** on a row charts you against the top 3 other brands.
 
-Your share of voice next to every competitor, by topic and by AI, and the prompts where a competitor is named and you are not.
+1. **Open a prompt**
 
-  </Card>
-  <Card title="Sources">
+   Click a prompt in that topic. Each AI has a tile with your rank and sentiment in its latest answer.
 
-What AI reads when it answers: your own site, third-party sites and review sites, by site or by link.
+1. **Read the evidence**
 
-  </Card>
-</CardGrid>
+   Compare the sections below with an earlier check.
+
+</Steps>
+
+| Section | Content |
+| - | - |
+| **Brand mention stability** | How often you're named, and how often that flips between checks |
+| **Brand mentions** | Every brand in the answer, in order |
+| **Linked sites** | Pages the AI cited, with yours tagged **You** |
+| **Search queries** | Searches the AI ran before it answered, when available |
+| **Full answer** | The stored answer |
+
+One answer can vary between checks without any underlying change. **Brand mention stability** under 50 (**Low**) means that a single day's result carries little information.
+
 ## History by plan
 
 | Plan | History kept |
 | - | - |
-| Starter | 6 months |
+| Trial, Starter | 6 months |
 | Pro | 1 year |
 | Agency | 2 years |
 | Enterprise | 3 years |
 
-:::tip
-Click **Download PDF** in the top bar to save the page you are looking at.
-:::
+**Download PDF** on **Prompts** and **Competitors** saves the current view.
 
-## Next steps
+## Related
 
 <CardGrid>
-  <LinkCard title="Connect your site" href="/get-started/connect-your-site/" description="Count the visits AI sends you." />
-  <LinkCard title="The interface" href="/get-started/the-interface/" description="Where everything lives in the app." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Every metric and formula in detail." />
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="Share of voice and prompts won by others." />
+  <LinkCard title="Connect your site" href="/get-started/connect-your-site/" description="Measure visits from AI." />
+  <LinkCard title="The interface" href="/get-started/the-interface/" description="Where each page is in the app." />
 </CardGrid>

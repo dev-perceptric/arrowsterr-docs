@@ -1,6 +1,6 @@
 ---
-title: "Send a monthly AI visibility report to a client"
-description: "Email a monthly AI visibility report on a schedule in your Brand Kit design, and share a link with a password and an expiry date on Pro and up."
+title: "Runbook: monthly AI visibility report for a client"
+description: "Schedule a monthly PDF report in your agency's Brand Kit, issue a protected share link, check delivery, and export every client's numbers from the REST API."
 sidebar:
   label: "Monthly client report"
   order: 5
@@ -8,64 +8,147 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-A report that lands in the client's inbox on the same day each month saves you a task and keeps them in the loop. This recipe sets up the monthly email, then adds a share link the client can open any time.
+This runbook sets up a scheduled PDF email for one client and a share link for access between sends. The script exports the same period for every client to CSV.
 
-**Goal:** a monthly PDF in the client's inbox, plus a protected share link.
+## Requirements
 
-**Plan:** scheduled reports start on Starter, with 2 schedules. Pro has 10 schedules and adds a password and expiry date on links. Agency has unlimited schedules and white-label reports in your Brand Kit design.
+| Capability | Plan | Role |
+| - | - | - |
+| Email reports | Starter: 2 active. Pro: 10. Agency and Enterprise: unlimited. | Editor |
+| Password and expiry on links | Pro and up | Editor |
+| **Brand Kit** design with no Arrowsterr branding | Agency and up | Editor |
+| REST export | Pro and up | Admin, to create the key |
+
+Reports and share links use no tasks.
+
+## Inputs
+
+| Field | Allowed values | For this runbook |
+| - | - | - |
+| **Brand** | One brand | The client |
+| **Pages** | **Prompts**, **Competitors** or both | Both. Each page is one PDF attachment. |
+| **Dates** | Last 7, 30, 60 or 90 days, up to the plan's history | **Last 30 days** |
+| **Design** | **Arrowsterr**, or **Brand Kit** on Agency and up | **Brand Kit** |
+| **Name** | Up to 120 characters | "Monthly report" |
+| Frequency | **Weekly** or **Monthly** | **Monthly** |
+| **Day** | 1 to 28 | The client's reporting day |
+| **Time** and **Time zone** | On the hour | The client's time zone |
+| **Email addresses** | Up to 25, one per line | The client's recipients |
+| **Subject** | Up to 200 characters | Client and report name |
+
+Days stop at 28 so that a report goes out in every month. Times follow daylight saving in the selected zone.
+
+## Procedure
 
 <Steps>
 
 1. **Check the Brand Kit**
 
-   On Agency, go to **Settings**, then under **Brand** open **Brand Kit**, and make sure the client's colors, fonts and logo look right. Click **Learn the brand** if the kit is empty. On other plans, reports use the **Arrowsterr** design.
+   Under **Settings**, then **Workspace**, then **Workspace Brand Kit**, confirm colors, fonts, logo and footer line. PDFs use this kit for every client, so it normally holds the agency's branding. A kit that was never learned or saved counts as empty, and the PDF then uses the **Arrowsterr** design.
 
-1. **Create the schedule**
+1. **Create the email report**
 
-   Open **Reports**, then the **Schedules** tab, and create a schedule. Fill in:
+   Open **Zippie Training**, then **Email reports**, and click **New email report**. Enter the inputs above and click **Add email report**. The report shows **Active** and a **Next send** date.
 
-   | Field | What to pick |
-   | - | - |
-   | **Name** | Such as "Monthly report" |
-   | **Brand** | The client |
-   | **Pages** | Any of **AI Visibility by Prompt**, **Competitive Analysis in AI Answers** and **Sources AI Cites** |
-   | **Dates** | **Last 30 days**, so each report covers the month |
-   | **Design** | **Brand Kit** on Agency, or **Arrowsterr** |
-   | **Repeats** | **Monthly** |
-   | **Day** | A day from 1 to 28 |
-   | **Time** and **Time zone** | When the email goes out, in the client's time zone |
-   | **Email addresses** | One per line, up to 25 |
-   | **Subject** | The email subject |
+1. **Create a share link**
 
-   Click **Save**. The schedule shows **Active** and its first send date.
-
-1. **Share a link**
-
-   Open **Prompts** or **Competitors** for the client. Click **Share**, then **Copy link**. Anyone with the link can open the report. It shows the page as it was when you shared it, so share a new link when you want newer numbers.
+   Open **Prompts** or **Competitors** for the client, set the filters, click **Share** and then **Copy link**. The link is a snapshot of that view. Later checks don't change it.
 
 1. **Protect the link**
 
-   On Pro and up, open the link's **Link settings** on the **Links** tab. Turn on **Protect this link**, set a **Password** of 6 to 100 characters, and pick an **Expires** date. Click **Save**. Send the password to the client apart from the link.
-
-1. **Check it was seen**
-
-   The **Links** tab shows each link's views, when it was last viewed, and whether it is **Open**, **Expired** or **Revoked**. After each send, the schedule's history shows what went out, and the PDFs land on the **Downloads** tab.
+   Under **Settings**, then **Jobs**, then **Imports and exports**, open **Shared links** and click **Settings** next to the link. Turn on **Protect this link**, enter a **Password** of 6 to 100 characters and an **Expires** date, then click **Save**. The link works until the end of that day, UTC. Send the password through a separate channel.
 
 </Steps>
 
-:::note
-A monthly schedule offers days 1 to 28, so it runs every month, February too. If you delete a schedule, no more emails go out from it. PDFs it already made stay in **Downloads**.
-:::
+## Expected output
 
-## What good looks like
+* One email per month, with a PDF for each selected page.
+* A share link listed as **Open**, with a view count.
 
-* The first email arrives on the day you picked, with the client's brand on it on Agency.
-* The client opens the share link between reports, and its view count grows.
-* Old links you no longer need are revoked. A revoked link stops opening for everyone at once.
+## Verify
+
+| Check | Where |
+| - | - |
+| The email was sent | **History** on the email report |
+| The PDFs are correct | **PDF downloads**, next to **Shared links** |
+| The client opened the link | **Views** on **Shared links**. Point at the count for the last view. |
+| Access ends | Open the link in a private window after **Revoked** or **Expired** |
+
+A send waits up to 30 minutes for its PDFs and fails if they aren't ready. Deleting an email report stops future emails and keeps the PDFs it already made. Someone who has entered a link's password isn't asked again in that browser for 30 days.
+
+## Automate
+
+This script writes one CSV row per brand: visibility for the last 30 complete days, the change from the 30 days before, position, sentiment and the leading competitor. It reads [`GET /brands`](/api-reference/brands/), [`GET /visibility/models`](/api-reference/visibility-models/) and [`GET /competitors`](/api-reference/competitors/).
+
+```python title="client_report.py"
+import csv
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+BASE = "https://app.arrowsterr.com/api/v1"
+session = requests.Session()
+session.headers["X-API-Key"] = os.environ["ARROWSTERR_API_KEY"]
+
+
+def get(path, **params):
+    res = session.get(BASE + path, params=params, timeout=60)
+    if not res.ok:
+        raise RuntimeError(f"{res.status_code} {res.json().get('error')}")
+    return res.json()
+
+
+def pooled(rows):
+    answers = sum(r["answers"] for r in rows)
+    return round(100 * sum(r["mentions"] for r in rows) / answers, 1) if answers else None
+
+
+today = datetime.now(timezone.utc).date()
+day = lambda n: (today - timedelta(days=n)).isoformat()
+
+out = csv.writer(sys.stdout)
+out.writerow(["brand", "visibility", "change_pts", "position", "sentiment", "top_competitor", "competitor_visibility"])
+
+for brand in get("/brands")["brands"]:
+    rows = get("/visibility/models", brand_id=brand["id"], days=62)["days"]
+    now = pooled([r for r in rows if day(30) <= r["day"] <= day(1)])
+    before = pooled([r for r in rows if day(60) <= r["day"] <= day(31)])
+    change = round(now - before, 1) if now is not None and before is not None else ""
+
+    ranked = get("/competitors", brand_id=brand["id"], days=30, limit=5)["competitors"]
+    you = next((c for c in ranked if c["you"]), {})
+    rival = next((c for c in ranked if not c["you"]), {})
+    out.writerow([brand["name"], now, change, you.get("position"), you.get("sentiment"),
+                  rival.get("name"), rival.get("visibility")])
+```
+
+Example output:
+
+```text
+brand,visibility,change_pts,position,sentiment,top_competitor,competitor_visibility
+Acme,41.0,2.6,2.4,71,Northwind,43.5
+Globex,24.0,-1.1,3.1,66,Initech,29.8
+```
+
+`position`, `sentiment` and the competitor come from `GET /competitors`, whose window includes today. The visibility columns end yesterday, so the two can differ slightly.
+
+To send the numbers in the client's own words, an [automation](/zippie/automations/) can run monthly, ask Zippie for the summary and email it to workspace members. Email reports are the option for recipients outside the workspace.
+
+## Errors
+
+| Message | Cause | Fix |
+| - | - | - |
+| "Your plan has N active schedules. Pause one, or upgrade." | The plan's cap of active email reports | Pause one. Paused reports don't count. |
+| "Up to 25 email addresses." | Too many recipients | Split them across two email reports |
+| "Passwords and expiry dates are on Pro and up." | The plan can't protect links | Move to Pro or higher |
+| "This page is too large to share. Pick a topic or a model and try again." | The snapshot is over 3 MB | Set **Topic** or **Model**, then share again |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Reports" href="/reports/reports/" description="Downloads, schedules, links and limits by plan." />
-  <LinkCard title="Agency client onboarding" href="/recipes/agency-client-onboarding/" description="Set up a client from scratch." />
+  <LinkCard title="Reports" href="/reports/reports/" description="PDFs, share links and email reports." />
+  <LinkCard title="Agency client onboarding" href="/recipes/agency-client-onboarding/" description="Provision the client brand first." />
+  <LinkCard title="Report limits" href="/reference/limits/#reports" description="Every cap on links, emails and PDFs." />
 </CardGrid>

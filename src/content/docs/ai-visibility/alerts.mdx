@@ -1,157 +1,201 @@
 ---
-title: "Get alerts when your AI visibility moves"
-description: "Set up email and Slack alerts for when a brand's AI visibility rises or falls by your alert size, or when a competitor overtakes it. On Pro and up."
+title: "Alerts: trigger logic, thresholds and channels"
+description: "When a visibility alert fires, how the change is calculated, and how to route alerts to email, Slack, Teams, Discord and webhooks per brand."
 sidebar:
   label: "Alerts"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr can tell you when a brand's AI visibility moves by your alert size, or when a competitor overtakes it. It checks after each daily run and sends the alert to email, Slack, your own webhooks, or all three. Visibility alerts are on Pro and up.
+Arrowsterr evaluates alerts for a brand each time its [daily check](/ai-visibility/prompts/#how-a-daily-check-runs) finishes. An alert is sent when visibility moves by at least the configured alert size, or when a competitor overtakes the brand. It goes to every connected channel: email, Slack, Microsoft Teams, Discord and webhooks.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Toolset | AI Visibility |
+| Plan | Pro, Agency or Enterprise. Not included in Trial or Starter. |
+| Change your own email preferences | Every role |
+| Connect Slack, Teams or Discord, and set alert sizes | Admin or owner |
+| Task cost | None |
+
+On plans without alerts, the **Visibility alerts** row in **Notifications** carries a **Pro and up** tag, and **Integrations** shows **Slack, Teams and Discord alerts** with a **See Pro** button.
 
 ## What triggers an alert
 
-After each daily check, Arrowsterr compares the brand's visibility with its last check before that. It only compares AIs that answered on both days, since Claude and Perplexity run once a week.
-
-| Alert | When it fires | Example |
+| Alert | Condition | Message |
 | - | - | - |
-| Visibility moved | Visibility rose or fell by at least your alert size | "AI visibility fell 6 points, to 28%" |
-| A competitor overtook you | A competitor is now above you, and was at or below you on the last check | "Revora overtook you: 34% vs your 31%" |
+| Visibility moved | The absolute change is equal to or greater than the alert size | "AI visibility fell 6 points, to 28%" |
+| A competitor overtook you | The competitor's visibility is above yours now, and was at or below yours on the previous check | "Revora overtook you: 34% vs your 31%" |
 
-The default alert size is 5 points. A brand gets at most one alert email a day.
+One check can meet both conditions, and several competitors can overtake at once. Each reason becomes one line in a single alert.
 
-The alert email shows each AI's move and the first rival that passed you. It can also list the prompts you dropped out of since the check before.
+### How the change is calculated
 
-## Plans
+1. **Baseline.** The previous check is the most recent earlier UTC day with data in the last 14 days. Without one, no alert is evaluated. A brand's first check therefore never triggers an alert.
+2. **Common AIs.** Only AIs that answered on both days are compared. Claude and Perplexity run weekly, so they are excluded from most comparisons.
+3. **Visibility.** Both days are calculated over that same set of AIs and rounded to one decimal.
+4. **Threshold.** The change is rounded to one decimal and compared with the alert size.
 
-| Plan | Visibility alerts | Slack, Zapier and the API |
+```text
+visibility(day) = answers from common AIs that name the brand / answers from common AIs × 100
+change          = visibility(today) − visibility(previous check)
+alert           = |change| ≥ alert size
+```
+
+Example with 25 prompts and an alert size of 5 points:
+
+```text
+Monday   ChatGPT, Gemini, AI Overviews, AI Mode             34 of 100 answers
+Tuesday  the same four, plus Claude and Perplexity
+         common AIs only                                    28 of 100 answers
+change = 28.0 − 34.0 = −6.0 → "AI visibility fell 6 points, to 28%"
+```
+
+A competitor that no answer named on the previous check counts as 0% on that day.
+
+The comparison is between two consecutive checks. A slow decline of 2 points a day doesn't reach a threshold of 5, but it shows in the **Weekly summary** email and on [Prompts](/ai-visibility/prompts/).
+
+## Alert size
+
+| Setting | Values | Default |
 | - | - | - |
-| Starter | Not included | Not included |
-| Pro | Included | Included |
-| Agency | Included | Included |
-| Enterprise | Included | Included |
+| Workspace: **Default alert size** | 3, 5, 10 or 15 points | 5 points |
+| Brand: **Alert size** | **Workspace default**, or 3, 5, 10 or 15 points | **Workspace default** |
 
-On Starter, the **Visibility alerts** row in your notifications carries a **Pro and up** tag.
+The brand's value takes precedence. It applies to every channel, including email and the webhook. Competitor alerts don't use the alert size.
+
+With few prompts, a single answer moves visibility by a large amount: 5 prompts on 4 daily AIs give 20 answers, so one answer is worth 5 points.
+
+## Channels
+
+| Channel | Scope | Sent |
+| - | - | - |
+| Email | Each member with **Visibility alerts** on | At most once per brand per UTC day |
+| Slack | The brand's channel, or the workspace channel when the brand has none | After each check that meets a condition |
+| Microsoft Teams, Discord | One channel for the workspace | After each check that meets a condition |
+| Webhook | Every subscription to `visibility.alert` or `*` | After each check that meets a condition |
+
+Channels are independent. A failed delivery to one doesn't affect the others, and deliveries aren't retried.
+
+The email also contains each common AI's visibility before and after, the first competitor that overtook the brand, and prompts the brand dropped out of: prompts answered on both days where at least one AI named the brand before and none does now.
 
 ## Email alerts
 
-Each person in the workspace picks their own emails. Your choices change only the emails sent to you.
+Preferences are stored per person and affect only that person's email.
 
 <Steps>
 
-1. **Open your notifications**
+1. **Open notifications**
 
-   Go to **Settings**, then under **Account** open **Notifications**.
+   Go to **Settings**, then **Account**, **Notifications**.
 
-1. **Turn on Visibility alerts**
+1. **Set Visibility alerts**
 
-   Tick **Visibility alerts** so it reads **On**. It is on by default.
+   The switch is on by default.
 
 </Steps>
 
-The same page has two more emails:
-
-| Email | When it comes |
+| Email | Sent |
 | - | - |
-| **Weekly summary** | Monday morning: each brand's AI visibility for the week, against the week before, and the brands AI named most. It goes out from 8am in the workspace's time zone, set under **Settings**, **Workspace**, **General**. |
-| **Visibility alerts** | When a brand's AI visibility moves by your alert size, or a competitor overtakes it. Checked after each daily run. |
-| **Content Plan and drafts** | When a Content Plan or a draft you started is ready, or didn't finish |
+| **Weekly summary** | Monday from 08:00 in the workspace time zone (**Settings**, **Workspace**, **General**). Compares the last 7 full days with the 7 before, using only AIs that answered in the last 7. |
+| **Visibility alerts** | After a daily check that meets a condition |
+| **Content plan and drafts** | When a Content Plan or draft you started is ready or fails |
+| **Tips and features** | Onboarding emails to the person who created the workspace, then one feature a week for about two months |
+| **Milestones** | First mention by an AI, overtaking a competitor, or a best week |
+| **Monthly recap** | First weekday of the month |
+| **What's new** | At most once a month |
 
-Every email has an **Unsubscribe** link that turns off that kind of email for you.
+**Unsubscribe** in an email turns off that category for the recipient.
 
 ## Slack alerts for the workspace
 
-An admin or owner connects Slack once for the whole workspace. Every brand without its own channel uses it.
+The workspace channel receives alerts for every brand without its own channel.
 
 <Steps>
 
-1. **Create a Slack webhook**
+1. **Create an incoming webhook in Slack**
 
-   In Slack, go to **Apps**, then **Incoming Webhooks**, then **Add to Slack**. Pick a channel and copy the Webhook URL.
+   Go to **Apps**, **Incoming Webhooks**, **Add to Slack**. Select a channel and copy the Webhook URL. It must start with `https://hooks.slack.com/services/`.
 
-1. **Paste it into Arrowsterr**
+1. **Set the default alert size**
 
-   Go to **Settings**, then under **Workspace** open **Slack, API and MCP**. Paste the webhook in the **Slack** card.
-
-1. **Pick the default alert size**
-
-   Choose a **Default alert size** of 3, 5, 10 or 15 points.
+   In Arrowsterr, go to **Settings**, **Workspace**, **Integrations**. In the **Slack** card, set **Default alert size**.
 
 1. **Connect**
 
-   Click **Connect and send a test**. Arrowsterr says "Connected. Check Slack for a test message." The card then shows **Connected**.
+   Click **Connect**, paste the address in **Webhook URL**, and click **Connect and send a test**. Arrowsterr posts a test message and shows "Slack is connected". Click **Done**.
 
 </Steps>
 
-To change the size later, pick a new **Default alert size** and click **Save**. To stop Slack alerts, click **Disconnect** and confirm. Brands with their own channel keep theirs.
-
-If the card says "AI apps, Slack, Zapier and the API are on Pro and up," your plan does not include Slack alerts.
+To change the size later, select a new **Default alert size** and click **Save**. **Disconnect** removes the workspace channel. Brands with their own channel aren't affected.
 
 ## Slack alerts for one brand
 
-To send a brand's alerts to its own channel, or give it its own alert size, go to **Settings**, then under **Brand** open **Slack and alerts**. Pick the brand at the top if you have more than one.
+Go to **Settings**, **Brand**, **Slack and alerts**, and select the brand.
 
-| Setting | What it shows |
+| Setting | States |
 | - | - |
-| **Slack channel** | **Own channel**, **Workspace channel** or **Not connected** |
-| **Alert size** | **Workspace default**, with the workspace's size, or 3, 5, 10 or 15 points for this brand |
+| **Slack channel** | **Own channel**, **Workspace channel**, **Not connected** |
+| **Alert size** | **Workspace default**, 3, 5, 10 or 15 points |
 
-To give the brand its own channel, paste a Slack webhook and click **Connect and send a test**. To go back to the workspace channel, click **Disconnect**. Only admins and owners can change these settings.
+**Connect** assigns a Slack webhook to the brand. **Disconnect** returns the brand to the workspace channel. A new alert size is saved on selection.
 
-The alert size applies to the brand's alert emails and Slack messages.
+## Microsoft Teams and Discord alerts
 
-:::note
-Agencies can send each client's alerts to that client's own Slack channel this way.
-:::
+Teams and Discord receive the same visibility and AI Shopping alerts as Slack. Each connects to one channel for the whole workspace.
+
+Go to **Settings**, **Workspace**, **Integrations**, click **Connect** in the **Microsoft Teams** or **Discord** card, paste the channel's webhook URL and click **Connect and send a test**. The [Microsoft Teams](/integrations/microsoft-teams/) and [Discord](/integrations/discord/) guides describe how to create the URL.
 
 ## Send alerts to your own tools
 
-The `visibility.alert` webhook event fires on the same triggers, so you can send alerts to Zapier or your own code. The `daily.result` event fires after every daily check with the brand's visibility and its change. See [API and webhooks](/developers/api/).
+| Event | Fires | Payload |
+| - | - | - |
+| [`daily.result`](/api-reference/webhooks/#dailyresult) | After every daily check, before alerts are evaluated | Visibility, previous value, change and the top 5 competitors |
+| [`visibility.alert`](/api-reference/webhooks/#visibilityalert) | When a condition is met | The same fields plus `reasons`, an array with one string per reason |
+| [`shopping.alert`](/api-reference/webhooks/#shoppingalert) | When AI Shopping finds an issue | Up to 8 `reasons` |
 
-AI Shopping sends its own alerts to Slack and webhooks. See [AI Shopping](/ai-visibility/ai-shopping/).
+Each event is delivered once as an HTTP `POST` with a 10-second timeout. Deliveries aren't retried or signed. A `410` response deletes the subscription. Register URLs with [`POST /webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) or in the app. See [API and webhooks](/developers/api/).
+
+For a threshold that isn't in the list, subscribe to `daily.result` and evaluate `change` in your own code.
+
+[AI Shopping](/ai-visibility/ai-shopping/#shopping-alerts) documents its own triggers.
 
 ## Common questions
 
 <details>
-<summary>Why didn't I get an alert today?</summary>
+<summary>Why was no alert sent today?</summary>
 
-An alert only goes out when visibility moved by at least your alert size, or a competitor passed you. A brand also needs a check before today to compare with. Check that **Visibility alerts** is on under **Notifications**, and that your plan is Pro or higher.
-
-</details>
-
-<details>
-<summary>Can I get alerts in Slack but no emails?</summary>
-
-Yes. Turn off **Visibility alerts** under **Settings**, **Account**, **Notifications**. Slack alerts keep coming as long as Slack is connected.
+Check these in order: the plan is Pro or higher, the brand has an earlier check in the last 14 days, the change over the common AIs reached the alert size, and **Visibility alerts** is on for the recipient.
 
 </details>
 
 <details>
-<summary>Who can connect Slack?</summary>
+<summary>Why does the alert show a different visibility than the Prompts page?</summary>
 
-Admins and owners. Editors and viewers can see whether Slack is connected, but cannot change it. See [Team and roles](/workspace/team-and-roles/).
-
-</details>
-
-<details>
-<summary>Why does a small change on one AI not trigger an alert?</summary>
-
-The alert looks at the brand's visibility across the AIs checked on both days. A move on one AI only counts as far as it moves that total.
+The alert covers one day and only the AIs that answered on both days. **Prompts** pools every answer in the selected period.
 
 </details>
 
 <details>
-<summary>Does each teammate get the alert email?</summary>
+<summary>Why did a drop on one AI not trigger an alert?</summary>
 
-Yes, unless they turned it off. Each member of the workspace gets their own copy with their own unsubscribe link.
+The threshold applies to visibility across all common AIs. With four AIs and equal answer counts, a 12-point drop on one AI is a 3-point change overall.
+
+</details>
+
+<details>
+<summary>Can I receive Slack alerts without emails?</summary>
+
+Yes. Turn off **Visibility alerts** under **Settings**, **Account**, **Notifications**. The other channels don't depend on it.
 
 </details>
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="See the answers behind a move." />
-  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="See who passed you." />
-  <LinkCard title="API and webhooks" href="/developers/api/" description="Send alerts to Zapier or your own code." />
-  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Move up to Pro for alerts." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Daily checks, metrics and answers." />
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="Visibility and share of voice per brand." />
+  <LinkCard title="Webhook events" href="/api-reference/webhooks/" description="Payloads and delivery behavior." />
+  <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Plans that include alerts." />
 </CardGrid>

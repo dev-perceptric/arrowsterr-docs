@@ -1,0 +1,143 @@
+---
+title: "Sanity connector: Portable Text, field paths and drafts"
+description: "Publish Arrowsterr articles to a Sanity dataset. Editor token, field paths, Portable Text conversion, image assets, draft and published documents, errors."
+sidebar:
+  label: "Sanity"
+  order: 8.2
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+The Sanity connector writes documents of one type to a dataset through Sanity's HTTP API. Sanity's API doesn't expose your studio schema, so Arrowsterr reads one existing document to learn how the body is stored.
+
+## Requirements
+
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research, or the free trial |
+| Role | Admin to connect or disconnect, editor to publish |
+| Tasks | None |
+| Sanity | A document type for posts. One existing post is recommended, for format detection |
+| Auth | API token with **Editor** rights |
+
+## Connect your project
+
+<Steps>
+
+1. **Open Publishing sites**
+
+   In the sidebar, open **Content plan**, then click **Publishing sites**. The connection belongs to the brand on screen.
+
+1. **Pick Sanity**
+
+   Find **Sanity** in the list and click **Connect**.
+
+1. **Copy the project ID and dataset**
+
+   Click **Open Sanity** and pick your project. Fill in **Project ID** and **Dataset**.
+
+1. **Create a token**
+
+   In Sanity, open **API**, then **Tokens**. Add a token named `Arrowsterr` with **Editor** rights and paste it into **API token**.
+
+1. **Set the document type and fields**
+
+   Fill in **Document type**, and any field name that differs from the defaults below.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr reports the number of published documents and the body format, such as "12 published post posts. Articles go in body as Portable Text."
+
+</Steps>
+
+:::caution
+A document type that doesn't exist still passes the test, with "0 published". If you have posts, treat 0 as a wrong **Document type** or **Dataset**.
+:::
+
+### Fields
+
+| Field | Required | Default | Notes |
+| - | - | - | - |
+| **Project ID** | Yes | | Letters, numbers and hyphens |
+| **Dataset** | Yes | | Example: `production` |
+| **API token** | Yes | | Starts with `sk` |
+| **Document type** | Yes | | Example: `post` |
+| **Title field** | No | `title` | Accepts several paths separated by commas |
+| **Body field** | No | `body` | |
+| **Slug field** | No | `slug` | Written as a `slug` object |
+| **Description fields** | No | Not sent | Accepts several, like `excerpt, seo.description` |
+| **Image field** | No | Not sent | Example: `mainImage` |
+| **Post address** | No | None | See [Live URLs](#live-urls) |
+
+A field name is letters, numbers and underscores, and can't start with a number. Use a dot for a nested field, like `seo.description`. Missing parent objects are created.
+
+## Body format detection
+
+On every publish, Arrowsterr reads one document of the type that has a body.
+
+| Body in that document | Format sent |
+| - | - |
+| String | HTML, with the **Schema (JSON-LD)** script appended |
+| Anything else, or no document yet | Portable Text |
+
+### Portable Text conversion
+
+| HTML | Portable Text |
+| - | - |
+| `p` | Block with style `normal` |
+| `h1` to `h6`, `blockquote` | Block with the same style name |
+| `ul`, `ol` | Blocks with `listItem` `bullet` or `number`, and `level` for nesting |
+| Bold, italic, underline, strikethrough, inline code | `strong`, `em`, `underline`, `strike-through`, `code` |
+| `a` | `link` annotation in `markDefs`, with `href` |
+| `img` | `image` block with an asset reference and `alt` |
+| `pre` | `normal` block with the `code` mark |
+| `table` | One `normal` block per row, cells joined with a vertical bar |
+| `hr` | Dropped |
+
+Interactive modules, JSON-LD, video, audio, forms and iframes aren't sent in Portable Text. Your schema must allow the styles, marks and `image` type listed above for Sanity Studio to render them.
+
+## Images
+
+Images are downloaded and uploaded as Sanity assets, up to 20 MB each. Sanity identifies assets by content, so the same file is stored once. An image that can't be downloaded or uploaded is left out, and the article still publishes. If **Image field** holds a string in the sampled document, the featured image is sent as a URL.
+
+## Create and update
+
+Arrowsterr generates a UUID for each new document and stores it.
+
+| Action | Behavior |
+| - | - |
+| **Draft** | Writes `drafts.{id}`. A published version stays unchanged |
+| **Publish now** | Writes the published document `{id}` and deletes `drafts.{id}`, as **Publish** does in Sanity Studio |
+| **Schedule** | Writes the draft, then publishes at the chosen time |
+| Update | Starts from the current draft, or from the published document when there's no draft, and replaces the mapped fields. Other fields are kept |
+
+:::note
+An update publishes the current draft's content. Unpublished edits someone made to other fields of the draft in Sanity Studio go live with it.
+:::
+
+### Live URLs
+
+Sanity doesn't know your site's URLs. Set **Post address** to a pattern such as `https://example.com/blog/{slug}` to get a link for live posts. Without `{slug}` in the pattern, the slug is added to the end. When the box is empty, the **Publish** window shows no link, and `url` in the `post.published` event is `null`.
+
+## Disconnect
+
+In **Publishing sites**, click **Disconnect** under **Connected sites** and confirm. Documents stay in Sanity. Delete the token in Sanity to end access there.
+
+## Errors
+
+This table lists Sanity-specific messages. See [Shared errors](/integrations/#shared-errors) for the rest.
+
+| Message | Cause | Fix |
+| - | - | - |
+| "The project ID is letters and numbers, like a1b2c3d4." | A URL or project name in **Project ID** | Paste the ID on its own |
+| "... isn't a field name. Use letters, numbers and underscores, with a dot for a nested field." | An invalid character in a field box | Correct the name in the message |
+| "You don't have access to this. Ask a workspace admin." | The token can't write | Create one with **Editor** rights |
+| "We couldn't find that. It may have been moved or deleted." | Wrong project ID or dataset | Check both |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="CMS publishing reference" description="Field limits, modes and shared behavior." href="/integrations/#fields-sent-to-a-cms" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
+  <LinkCard title="Strapi" description="Publish to a Strapi collection." href="/integrations/strapi/" />
+</CardGrid>

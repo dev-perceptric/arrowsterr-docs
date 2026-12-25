@@ -1,0 +1,149 @@
+---
+title: "Contentful connector: content type mapping and rich text"
+description: "Publish Arrowsterr articles to Contentful. Management API token, field ID mapping, rich text node rules, asset uploads, locales, versioning and errors."
+sidebar:
+  label: "Contentful"
+  order: 8.1
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+The Contentful connector writes entries of one content type through the Content Management API. The content type's definition is read on every publish, so the article follows the current field types and rich text rules.
+
+## Requirements
+
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research, or the free trial |
+| Role | Admin to connect or disconnect, editor to publish |
+| Tasks | None |
+| Contentful | A content type with a **Rich text** or **Long text** field, and a text field for the title |
+| Auth | Personal access token. It acts with the permissions of the user who created it |
+
+## Connect your space
+
+<Steps>
+
+1. **Open Publishing sites**
+
+   In the sidebar, open **Content plan**, then click **Publishing sites**. The connection belongs to the brand on screen.
+
+1. **Pick Contentful**
+
+   Find **Contentful** in the list and click **Connect**.
+
+1. **Copy the space ID**
+
+   Click **Open Contentful** and pick your space. The ID is in **Settings**, under **General settings**. Paste it into **Space ID**.
+
+1. **Create a token**
+
+   In **Settings**, open **CMA tokens**. Create a personal access token named `Arrowsterr` and paste it into **Personal access token**.
+
+1. **Copy the content type ID**
+
+   In **Content model**, open the blog post type, copy its ID and paste it into **Content type ID**.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr reads the content type and the space's locales, then reports the target, such as "Content type: Blog Post. Articles go in body as rich text."
+
+</Steps>
+
+### Fields
+
+| Field | Required | Default | Notes |
+| - | - | - | - |
+| **Space ID** | Yes | | Example: `a1b2c3d4e5f6` |
+| **Personal access token** | Yes | | Starts with `CFPAT-` |
+| **Content type ID** | Yes | | Example: `blogPost` |
+| **Environment** | No | `master` | |
+| **Title field ID** | No | Automatic | Accepts several IDs separated by commas |
+| **Body field ID** | No | Automatic | **Rich text** or **Long text** |
+| **Slug field ID** | No | Automatic | **Short text** |
+| **Description field IDs** | No | Automatic | Accepts several, like `excerpt, seoDescription` |
+| **Image field ID** | No | Automatic | **Media**, or a text field that receives the URL |
+| **Post address** | No | None | See [Live URLs](#live-urls) |
+
+An ID you enter must exist on the content type and have a compatible type. Otherwise the test fails.
+
+## Automatic field mapping
+
+An empty field ID is resolved from the content type. Disabled and omitted fields are ignored.
+
+| **Publish** window field | Contentful field chosen | If none matches |
+| - | - | - |
+| Article body | A **Rich text** field whose name contains body, content, article, post or text, then the first **Rich text** field, then a **Long text** field with such a name | Error |
+| **Title** | The content type's entry title field, then a **Short text** field named title, name or headline | Error |
+| **Slug** | A **Short text** field named slug | Not sent |
+| **Meta description** | A text field whose name contains description, summary, excerpt, intro or teaser | Not sent |
+| **Featured image URL** | A single **Media** field whose name contains image, cover, hero, thumbnail, featured or photo | Not sent |
+
+Values are written to the space's **default locale** only. **Short text** values are cut to 255 characters. The slug is normalized to lowercase `a-z`, `0-9` and hyphens, up to 100 characters.
+
+## Rich text conversion
+
+A **Long text** body receives the article's HTML with the **Schema (JSON-LD)** script appended. Your front end must render that field as HTML.
+
+A **Rich text** body receives a Contentful rich text document. The field's validation rules decide which nodes and marks are used:
+
+| HTML | Node | When the field doesn't allow the node |
+| - | - | - |
+| `h1` to `h6` | `heading-1` to `heading-6` | Bold paragraph |
+| `p` | `paragraph` | |
+| `ul`, `ol` | `unordered-list`, `ordered-list`, nested | One paragraph per item, starting with a bullet |
+| `blockquote` | `blockquote` | Italic paragraph |
+| `table` | `table` with header cells | One paragraph per row, cells joined with a vertical bar |
+| `pre` | Paragraph with the `code` mark | Plain paragraph |
+| `hr` | `hr` | Dropped |
+| `img` | `embedded-asset-block` | Dropped |
+| `a` | `hyperlink` | Plain text |
+| Bold, italic, underline, strikethrough, inline code | The matching mark | Mark removed |
+
+Interactive modules, JSON-LD, video, audio, forms and iframes aren't sent to a **Rich text** field.
+
+## Images
+
+Each image becomes a published asset, titled with the article's title. Contentful downloads the file from its public URL. The asset ID is derived from the image URL, so republishing reuses the asset. An image that Contentful hasn't processed after about 8 seconds is left out of that publish. The next publish tries it again.
+
+## Create and update
+
+| Action | Behavior |
+| - | - |
+| First publish | Creates an entry and stores its ID |
+| Later publishes | Reads the entry's current version, merges the mapped fields and saves. Other fields and locales keep their values |
+| Entry deleted in Contentful | A new entry is created |
+| **Draft** | Saves the entry without publishing |
+| **Publish now** | Saves and publishes the entry |
+| **Schedule** | Saves a draft, then publishes it at the chosen time |
+
+Contentful enforces the content type's validations when an entry is published. A required field that Arrowsterr doesn't fill makes a live publish fail, although the entry is saved as a draft.
+
+### Live URLs
+
+Contentful doesn't know your site's URLs. Set **Post address** to a pattern such as `https://example.com/blog/{slug}` to get a link for live posts. Without `{slug}` in the pattern, the slug is added to the end. When the box is empty, the **Publish** window shows no link, and `url` in the `post.published` event is `null`.
+
+## Disconnect
+
+In **Publishing sites**, click **Disconnect** under **Connected sites** and confirm. Entries stay in Contentful. Revoke the token in Contentful to end access there.
+
+## Errors
+
+This table lists Contentful-specific messages. See [Shared errors](/integrations/#shared-errors) for the rest.
+
+| Message | Cause | Fix |
+| - | - | - |
+| "This content type has no field ..." | An ID you entered isn't on the content type | Correct the ID, or clear the box |
+| "This content type needs a Rich text or Long text field for the article." | No field can hold the body | Add one in **Content model** |
+| "Type the ID of the title field." | No title field was detected | Fill in **Title field ID** |
+| "The ... field can't hold ..." | The field's type is incompatible. The message names the type to use | Pick another field |
+| "We couldn't find that. It may have been moved or deleted." | Wrong space, environment or content type ID | Check the three IDs |
+| "Couldn't publish. Try again. (Ref ...)" | Often a failed validation or an empty required field | Check the content type's required fields |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="CMS publishing reference" description="Field limits, modes and shared behavior." href="/integrations/#fields-sent-to-a-cms" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
+  <LinkCard title="Sanity" description="Publish to a Sanity dataset." href="/integrations/sanity/" />
+</CardGrid>

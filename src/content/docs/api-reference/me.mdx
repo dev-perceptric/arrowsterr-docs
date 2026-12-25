@@ -8,7 +8,7 @@ sidebar:
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Returns the workspace your API key belongs to. Use it to test a key. Zapier calls it to test a connection.
+Returns the workspace an API key resolves to. It's the lightest authenticated call, so use it as a credential health check and to read the workspace's plan. Zapier calls it to test a connection.
 
 ```http
 GET https://app.arrowsterr.com/api/v1/me
@@ -86,6 +86,13 @@ workspace = res.json()["workspace"]
 | `agency` | Agency |
 | `enterprise` | Enterprise |
 | `legacy` | Early access |
+
+## Usage notes
+
+- A `200` confirms that the key is valid, the workspace isn't read-only and the plan includes the API. Those are the same checks every other endpoint runs.
+- Store `workspace.id` with the key when you handle several workspaces, so you can detect a key that was swapped for another workspace's.
+- Compare `plan` by id. Plan names in the app can change, and ids stay the same.
+- A `plan` value of `scale` or higher doesn't confirm the SEO Research toolset, which draft writes need. Those endpoints return `429` when it's missing.
 
 ## Errors
 

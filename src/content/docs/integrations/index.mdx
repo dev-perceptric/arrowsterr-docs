@@ -1,6 +1,6 @@
 ---
-title: "Arrowsterr integrations: CMS, analytics, Slack and AI apps"
-description: "Every Arrowsterr integration in one place: publish to your CMS, read Google Analytics, send Slack alerts, run Zapier and connect Claude, ChatGPT or Cursor."
+title: "Integrations overview and CMS publishing reference"
+description: "Every Arrowsterr integration with its plan, role and auth method, plus the shared CMS reference: fields, limits, modes, retries, images and errors."
 sidebar:
   label: "Overview"
   order: 1
@@ -8,80 +8,227 @@ sidebar:
 
 import { CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
 
-This page lists every integration Arrowsterr has, what each one does, which plan it needs and who can set it up. Click a name in the tables to open its setup guide.
+Arrowsterr has four kinds of integration: CMS connectors that publish articles, Google Analytics 4, outbound alerts and events, and an MCP server for AI apps. The first half of this page lists each one with its plan, role and auth method. The second half documents the publishing behavior every CMS connector shares.
 
 ## Where you set them up
 
-Integrations live in four places in the app.
+| Integration | Scope | Where in Arrowsterr | Role to connect |
+| - | - | - | - |
+| Publishing sites (CMS) | One brand | **Content plan** in the sidebar, then **Publishing sites** | Admin |
+| Google Analytics | One brand | **Analytics** in the sidebar | Editor |
+| Slack for one brand | One brand | **Settings**, then **Brand**, then **Slack and alerts** | Admin |
+| Slack, Teams, Discord, API keys, Zapier, AI apps, Apps for Zippie | Workspace | **Settings**, then **Integrations** | Admin |
 
-| What | Where in Arrowsterr | Who can set it up |
-| - | - | - |
-| Publishing sites (CMS) | **Integrations**, under **Publish** in the sidebar | Admins |
-| Google Analytics | **Settings**, then **Brand**, then **Google Analytics** | Editors and admins |
-| Slack for one brand | **Settings**, then **Brand**, then **Slack and alerts** | Admins |
-| Slack for the workspace, API keys, Zapier and AI apps | **Settings**, then **Workspace**, then **Slack, API and MCP** | Admins |
+Roles are cumulative: an owner can do everything an admin can. See [Team and roles](/workspace/team-and-roles/#permission-matrix) for the full matrix.
 
-Publishing sites, Google Analytics and the brand Slack channel belong to one brand. Pick the brand first when your workspace has more than one.
+## Plan availability
+
+| Integration | Free trial | Starter | Pro | Agency | Enterprise |
+| - | - | - | - | - | - |
+| Publishing sites (with SEO Research) | Yes | Yes | Yes | Yes | Yes |
+| Google Analytics | Yes | Yes | Yes | Yes | Yes |
+| MCP server | Yes | Yes | Yes | Yes | Yes |
+| Apps for Zippie | Yes | Yes | Yes | Yes | Yes |
+| Slack, Teams and Discord alerts | No | No | Yes | Yes | Yes |
+| API keys, event webhooks and Zapier | No | No | Yes | Yes | Yes |
 
 ## Publish to your site
 
-Send finished drafts from Arrowsterr to your CMS as a draft, live, or on a schedule. Publishing works on every plan.
-
-| Integration | Plan | What it does | How you connect |
+| Integration | Auth method | Body format sent | Post URL returned |
 | - | - | - | - |
-| [WordPress](/integrations/wordpress/) | <Badge text="All plans" variant="success" /> | One post per article, kept in sync, with categories, tags, images, SEO fields and schema | One-click approval in WordPress, or an application password |
-| [Webflow](/integrations/webflow/) | <Badge text="All plans" variant="success" /> | Adds an item to your blog collection | Sign in with Webflow, or a site API token |
-| [Framer](/integrations/framer/) | <Badge text="All plans" variant="success" /> | Adds an item to your blog collection and publishes the site | Project link and API key |
-| [Shopify](/integrations/shopify/) | <Badge text="All plans" variant="success" /> | Adds an article to your store's blog | Approve in Shopify, or an Admin API token |
-| [HubSpot](/integrations/hubspot/) | <Badge text="All plans" variant="success" /> | Adds a post to your HubSpot blog | Sign in with HubSpot, or a private app token |
-| [Ghost](/integrations/ghost/) | <Badge text="All plans" variant="success" /> | Adds a post with its SEO fields and schema | Admin API key and API URL |
-| [Wix](/integrations/wix/) | <Badge text="All plans" variant="success" /> | Adds a post to your Wix blog | API key and site ID |
-| [Webhook](/integrations/webhook/) | <Badge text="All plans" variant="success" /> | Sends each article as JSON to your own code | Your address and an optional signing secret |
+| [WordPress](/integrations/wordpress/) | Application password over HTTP Basic, created by approval or by hand | Gutenberg blocks | Yes |
+| [Webflow](/integrations/webflow/) | OAuth, or a site API token | HTML in a rich text field | No |
+| [Framer](/integrations/framer/) | Project API key | HTML in a formatted text field | No |
+| [Shopify](/integrations/shopify/) | OAuth, or an Admin API token | HTML | Yes |
+| [HubSpot](/integrations/hubspot/) | OAuth, or a private app token | HTML | Yes |
+| [Ghost](/integrations/ghost/) | Admin API key | HTML, converted by Ghost | Yes |
+| [Wix](/integrations/wix/) | Account API key and site ID | Wix rich content | Yes |
+| [Contentful](/integrations/contentful/) | Personal access token | Rich text, or HTML | From the **Post address** pattern |
+| [Sanity](/integrations/sanity/) | API token with **Editor** rights | Portable Text, or HTML | From the **Post address** pattern |
+| [Strapi](/integrations/strapi/) | API token with **Full access** | Blocks, or HTML | From the **Post address** pattern |
+| [Webhook](/integrations/webhook/) | Optional HMAC-SHA256 signing secret | HTML in a JSON payload | From your response |
 
-:::note
-The AI Writer is on every plan with SEO Research. Each article uses 200 tasks. See [Plans and billing](/workspace/plans-and-billing/) for each plan's tasks.
-:::
+Publishing doesn't use tasks. Writing an article with the AI Writer uses 200. See [Plans and billing](/workspace/plans-and-billing/#task-costs).
 
 ## Measure and get alerts
 
-| Integration | Plan | What it does |
-| - | - | - |
-| [Google Analytics 4](/integrations/google-analytics/) | <Badge text="All plans" variant="success" /> | Counts visits from AI assistants to your pages and shows them on the Sources page |
-| [Slack](/integrations/slack/) | <Badge text="Pro and up" variant="caution" /> | Posts a message when AI visibility moves by your alert size or a competitor overtakes you |
-| [Zapier](/integrations/zapier/) | <Badge text="Pro and up" variant="caution" /> | Starts a Zap on daily results, visibility alerts, ready briefs and published posts. Invite only for now |
+| Integration | Plan | Trigger | Delivery |
+| - | - | - | - |
+| [Google Analytics 4](/integrations/google-analytics/) | <Badge text="All plans" variant="success" /> | Read by Arrowsterr | Reports on the [Analytics](/ai-visibility/analytics/) page |
+| [Slack](/integrations/slack/) | <Badge text="Pro and up" variant="caution" /> | Visibility move or competitor overtake | Incoming webhook, one per workspace plus one per brand |
+| [Microsoft Teams](/integrations/microsoft-teams/) | <Badge text="Pro and up" variant="caution" /> | Same | Workflows webhook, one per workspace |
+| [Discord](/integrations/discord/) | <Badge text="Pro and up" variant="caution" /> | Same | Channel webhook, one per workspace |
+| [Zapier](/integrations/zapier/) | <Badge text="Pro and up" variant="caution" /> | Four instant triggers. Invite only | Event webhooks created by Zapier |
+
+The [API](/developers/api/) can subscribe any HTTPS address to seven events. See [Webhook events](/api-reference/webhooks/).
 
 ## Use Arrowsterr from your AI app
 
-Arrowsterr runs a remote MCP server at `https://app.arrowsterr.com/api/mcp`. Your AI app reads your AI visibility, competitors, sources and Content Plan, and can add prompts or plan pieces when you ask.
+The MCP server runs at `https://app.arrowsterr.com/api/mcp` over HTTP, with OAuth or an API key.
 
-| Integration | Plan | How you connect |
-| - | - | - |
-| [Claude](/integrations/claude/) | <Badge text="All plans" variant="success" /> | Add a custom connector in Claude's settings |
-| [ChatGPT](/integrations/chatgpt/) | <Badge text="All plans" variant="success" /> | Turn on developer mode and create a connector |
-| [Claude Code](/integrations/claude-code/) | <Badge text="All plans" variant="success" /> | Run one command, then sign in with `/mcp` |
-| [Cursor](/integrations/cursor/) | <Badge text="All plans" variant="success" /> | Add the server to `mcp.json`, then click **Login** |
+| Client | Setup |
+| - | - |
+| [Claude](/integrations/claude/) | Custom connector |
+| [ChatGPT](/integrations/chatgpt/) | Connector created in developer mode |
+| [Claude Code](/integrations/claude-code/) | `claude mcp add`, then `/mcp` |
+| [Cursor](/integrations/cursor/) | `mcp.json`, then **Login** |
 
-Each MCP tool call uses 1 task from your plan. Keyword research uses 10.
+A tool call uses 1 task. `keyword_research` and `domain_overview` use 10, and `add_visuals` uses 30 when it starts a run. The [MCP tools reference](/api-reference/mcp-tools/) lists every tool.
 
-## Skills in Zippie
+## Bring your tools into Zippie
 
-[Skills](/integrations/skills/) are ready-made playbooks for Zippie, the AI agent inside Arrowsterr. They cover technical SEO, internal links, on-page fixes, AI visibility, reports and writing. Type `/` in a Zippie chat to pick one.
+[Skills](/integrations/skills/) are instruction files that Zippie, the AI agent inside Arrowsterr, follows for one job.
 
-## Plans at a glance
+**Apps for Zippie** gives Zippie access to third-party accounts. An admin connects an app in **Settings**, then **Integrations**. The connection belongs to the workspace, so Zippie reads it for every member. Zippie changes something in an app only after an editor approves it, and it never deletes.
 
-| Integration | Starter | Pro | Agency | Enterprise |
+| Group | Apps |
+| - | - |
+| Search and traffic | Google Search Console, Google Analytics, Bing Webmaster Tools, Cloudflare, YouTube |
+| Docs and files | Google Sheets, Google Docs, Google Drive, Notion, Airtable |
+| Sales | HubSpot, Salesforce |
+| Tasks and chat | Slack, Asana, Linear, Jira, ClickUp |
+| Customer voice | Reddit, Gong, Zendesk, Intercom |
+
+These connections are separate from publishing sites and alert channels. Connecting HubSpot here doesn't connect a HubSpot blog, for example.
+
+## CMS connections
+
+A connection holds one site's credentials and belongs to one brand.
+
+- **Test before save.** **Test and connect** makes a real call to the CMS. If the call fails, nothing is saved.
+- **Brand isolation.** A draft publishes only to sites of its own brand. An admin can reassign a site with the **Brand** menu under **Connected sites** when the workspace has more than one brand.
+- **Credential storage.** Keys stay on the server and are never sent back to the browser. After you connect, the app shows only the site's name and platform.
+- **Disconnect.** Deletes the connection and its stored credentials. Posts already on the site stay. Revoke the key in the CMS as well to end access on that side.
+
+## Fields sent to a CMS
+
+The **Publish** window sends these values. Each connector page maps them to that platform's fields.
+
+| Field | Type | Limit | When empty |
+| - | - | - | - |
+| **Title** | Text | 300 characters | `Untitled` |
+| Article body | HTML | 6,000,000 characters | |
+| **Slug** | Text | 120 characters | Varies by connector |
+| **Meta description** | Text | 400 characters | Not sent |
+| **Featured image URL** | `http` or `https` URL | 1,000 characters | Not sent |
+| **Schema (JSON-LD)** | Text | 50,000 characters | Not sent |
+| **Meta title** | Text, WordPress only | 300 characters | Not sent |
+| **Category** | One category, WordPress only | | Not set |
+| **Tags** | Comma-separated, WordPress only | 20 tags of 60 characters | Not set |
+
+Values past a character limit are cut. An article body past its limit is refused with "This article is too large to publish."
+
+For Framer, Contentful, Sanity and Strapi, Arrowsterr normalizes the slug to lowercase `a-z`, `0-9` and hyphens, up to 100 characters. An empty slug is made from the title.
+
+## Publish modes
+
+| **Publish as** | Effect |
+| - | - |
+| **Draft** | Creates or updates the post as unpublished |
+| **Publish now** | Creates or updates the post and makes it public |
+| **Schedule** | Sends the post as a draft, then publishes it at the chosen time. WordPress uses its own scheduler instead |
+
+Scheduling rules:
+
+- A time in the past, or less than a minute away, publishes immediately.
+- At the scheduled time, Arrowsterr sends the article **as saved at that moment**, so edits made after you scheduled are included.
+- A failed scheduled publish is attempted up to 8 times. The wait starts at about a minute and doubles, up to an hour.
+- The job does nothing if you changed or cleared the schedule, if the post is already live, or if the site was disconnected.
+- **Draft** and **Publish now** make one attempt. The error shows in the **Publish** window.
+
+Once a post is live, every connector except WordPress accepts live updates only. Sending it as a draft returns "This post is live. Publish now updates it."
+
+## Create, update and matching
+
+Arrowsterr stores the post ID that the CMS returns, keyed by article and site. The first publish creates the post. Every later publish to the same site updates that ID, so publishing again doesn't create a duplicate. Changing the title or slug doesn't affect the match.
+
+Publishing an article live also:
+
+1. Sets its Content Plan piece to **Published** and stores the URL, when the CMS returns one.
+1. Sends the [`post.published`](/api-reference/webhooks/#postpublished) event. The event also fires when you publish an update to a live post.
+
+Arrowsterr is the source of truth for the fields it sends. An update overwrites edits made to those fields in the CMS. WordPress is the only connector that reads posts back and reports edits made on the site.
+
+## HTML conversion
+
+| Target | Connectors |
+| - | - |
+| HTML, sent as is | Webflow, Framer, Shopify, HubSpot, Ghost, Webhook, and Contentful, Sanity or Strapi when the body field holds text |
+| Gutenberg blocks | WordPress |
+| Structured rich text | Wix, and Contentful, Sanity or Strapi when the body field is structured |
+
+Structured rich text has fewer element types than HTML:
+
+| Element | HTML body | Contentful rich text | Sanity Portable Text | Strapi blocks |
 | - | - | - | - | - |
-| Publishing sites | Yes | Yes | Yes | Yes |
-| Google Analytics | Yes | Yes | Yes | Yes |
-| MCP server (Claude, ChatGPT, Claude Code, Cursor) | Yes | Yes | Yes | Yes |
-| Slack alerts | No | Yes | Yes | Yes |
-| API keys and Zapier | No | Yes | Yes | Yes |
+| Headings, paragraphs, links, lists, quotes | Kept | Kept | Kept | Kept |
+| Tables | Kept | Kept, when the field allows tables | One line of text per row, cells joined with a vertical bar | One line of text per row, cells joined with a vertical bar |
+| Code blocks | Kept | Paragraph with code formatting | Paragraph with code formatting | Code block |
+| Images | Original URL | Uploaded as assets | Uploaded as assets | Uploaded to the media library |
+| Horizontal rules | Kept | Kept, when the field allows them | Dropped | Dropped |
+| Interactive modules | Sandboxed iframe | Dropped | Dropped | Dropped |
+| JSON-LD | Appended as a script | Dropped | Dropped | Dropped |
+
+Editor notes are never published.
+
+## Interactive modules and JSON-LD
+
+In HTML bodies, each interactive module becomes a self-contained sandboxed `<iframe>` with its code inline. A module that is broken or over 500 KB is left out.
+
+**Schema (JSON-LD)** is appended to the end of HTML bodies as `<script type="application/ld+json">`. Three connectors differ: WordPress hands it to the Connector plugin when installed, Ghost stores it in the post's footer code injection, and the webhook sends it in its own `schema` property. Wix and structured bodies don't receive it.
+
+## Images
+
+WordPress, Contentful, Sanity and Strapi download each image and upload it to the CMS. The other connectors send the original image URL.
+
+| Rule | Value |
+| - | - |
+| Source | A public `http` or `https` address |
+| Download timeout | 20 seconds per image |
+| Size limit | 15 MB for WordPress, 20 MB for Contentful, Sanity and Strapi |
+| Reuse | An image is uploaded once and reused on later updates |
+| On failure | WordPress keeps the original URL and shows a warning. The structured connectors leave the image out. The article still publishes |
+
+## Timeouts
+
+| Request | Timeout |
+| - | - |
+| CMS API call | 30 seconds |
+| Webhook call to your endpoint | 20 seconds |
+| Slack, Teams, Discord and event webhooks | 10 seconds |
+
+## Shared errors
+
+Arrowsterr maps CMS responses to the messages below. A `Ref` code identifies the original error for support. `{CMS}` stands for the platform's name.
+
+| Message | Cause | Fix |
+| - | - | - |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | The CMS answered `401`: the key or token is wrong, expired or revoked. Your Arrowsterr session is still valid | Create a new key and paste it |
+| "You don't have access to this. Ask a workspace admin." right after **Test and connect** | The CMS answered `403`: the key is valid and lacks a scope | Add the scopes listed on the connector's page |
+| "We couldn't find that. It may have been moved or deleted." | The CMS answered `404`: a wrong ID or address | Check the IDs in the form |
+| "`{CMS}` didn't accept these details. Check them. Try again. (Ref ...)" | Any other error during the test | Check every field, then send the ref to support@arrowsterr.com |
+| "Couldn't publish. Try again. (Ref ...)" | The CMS returned an error while saving, such as a missing required field | Publish again, then send the ref to support@arrowsterr.com |
+| "This took too long. Try again in a moment." | The CMS didn't answer within the timeout | Publish again |
+| "This post is live. Publish now updates it." | A draft was sent for a live post | Set **Publish as** to **Live** |
+| "This article is too large to publish." | The body is over 6,000,000 characters | Replace inline `data:` images with hosted ones |
+| "Pick a date and time to publish." | **Schedule** without a valid date | Set both fields |
+| "That site belongs to another brand. Pick one of this brand's sites." | The draft and the site belong to different brands | Move the site, or pick another one |
+| "The AI Writer starts on Starter." | The workspace has no SEO Research | Add it in [Plans and billing](/workspace/plans-and-billing/) |
+| "You need admin access to connect a publishing site." | An editor or viewer opened the connect form | Ask an admin |
+
+## Programmatic access
+
+| Interface | What it covers |
+| - | - |
+| MCP | [`publish_draft`](/api-reference/mcp-tools/#publish_draft) sends a draft to a connected site, as a draft or live |
+| Event webhook | [`post.published`](/api-reference/webhooks/#postpublished) fires when an article goes live |
+| REST | [`POST /drafts/{id}/publish`](/api-reference/drafts/#post-draftsidpublish) sends a draft to the brand's connected site. [`GET /calendar`](/api-reference/calendar/) returns each piece's status and URL |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Publishing" description="Publish a draft and update it later." href="/content/publishing/" />
-  <LinkCard title="MCP server" description="Every MCP tool and its task cost." href="/developers/mcp/" />
-  <LinkCard title="API and webhooks" description="Endpoints and events for your own tools." href="/developers/api/" />
-  <LinkCard title="Plans and billing" description="What each plan includes." href="/workspace/plans-and-billing/" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
+  <LinkCard title="MCP server" description="Transport, auth and tools for AI apps." href="/developers/mcp/" />
+  <LinkCard title="API and webhooks" description="REST endpoints and events." href="/developers/api/" />
+  <LinkCard title="Plans and billing" description="Plan limits and task accounting." href="/workspace/plans-and-billing/" />
 </CardGrid>

@@ -1,43 +1,84 @@
 ---
-title: "Research keywords, domains and competitors"
-description: "Use Arrowsterr Research to look up keyword volume and difficulty, see any site's keywords and pages, and find the keywords competitors rank for and you miss."
+title: "Research: keyword, domain, backlink and gap metrics"
+description: "Metric definitions, match types, limits, caching and task costs for keyword lookups, domain analysis, backlinks and competitor keyword gaps."
 sidebar:
   label: "Research"
 ---
 
 import { CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 
-The **Research** page has three tabs: **Keywords**, **Domains** and **Competitors**. Each one reads Google data and uses tasks from your plan. Results you can act on have an **Add to calendar** or **Add to Content Plan** button.
+**Research** returns Google keyword data, domain estimates, backlink data and keyword gaps. The page is in the sidebar under **Content**, and it runs for the brand selected in the top bar. Keywords from any result can be sent to the [Content Plan](/content/content-plan/) with **Add to Content plan**.
 
-Open it from the sidebar, under **Plan & Create**, then **Research**. Research works for the brand picked in the top bar.
+| Tab | Input | Output |
+| - | - | - |
+| **Keywords** | One keyword, or a list of up to 500 | Volume, difficulty, intent, CPC, ideas, Google's top 10 |
+| **Domains** | Domain, subdomain, subfolder or URL, or a list of up to 500 | Rankings, estimated traffic, pages, competitors |
+| **Backlinks** | Domain or page | Authority, referring domains, backlinks, anchors |
+| **Competitors** | One competing domain | Keyword overlap in five groups |
 
-## Who can run research
+## Requirements
 
-Editors, admins and owners run searches, since they use tasks. Viewers can open the page and see saved results, but the **Analyze** and **Compare** buttons stay off for them.
+| Item | Value |
+| - | - |
+| Toolset | SEO Research |
+| Role to run a lookup | Editor, admin or owner |
+| Role to read saved results | Any |
+| Setup | An editor opens Research once per brand. Until then, viewers see **Research not set up**. |
 
-If Research shows **Research isn't set up yet**, ask an editor to open Research once for the brand.
+## Tasks and caching
+
+| Lookup | Tasks |
+| - | - |
+| Keyword lookup, or a full keyword list | 10 |
+| Domain analysis | 10 |
+| Backlinks | 10 |
+| Competitor comparison | 25 |
+| List of keywords or sites | 5, or 1 per 10 rows when that is more |
+
+```text
+list_cost = max(5, ⌈rows / 10⌉)
+
+30 rows  → 5 tasks
+120 rows → 12 tasks
+```
+
+Results are cached for 30 days by target and country. A lookup that matches a cached result costs 0 tasks and returns the cached numbers, whoever ran it first. For viewers, **Analyze** and **Compare** are disabled, and saved results still open.
+
+Monthly allowances are 1,200 tasks on Starter, 4,000 on Pro, 12,000 on Agency and 50,000 on Enterprise. When the balance is used up, lookups stop until the reset date, and **Buy tasks** offers packs. See [Plans and billing](/workspace/plans-and-billing/).
 
 ## Country
 
-The **Keywords** and **Domains** tabs have a **Country** menu. It starts on your brand's country, or **United States**. It also offers **Global**, which searches the United States. The **Competitors** tab uses your brand's country.
-
-## Keywords
-
-Type a keyword and click **Analyze**. To check several, separate them with commas. Arrowsterr moves them to **Bulk analysis**.
-
-Results come in piece by piece, so the numbers show before Google's results.
-
-| Tile | What it shows |
+| Tab | Country used |
 | - | - |
-| **Volume** | Monthly searches. A note says **From Google Ads** or **Clickstream estimate**. |
-| **Difficulty** | How hard it is to rank, from 0 to 100, with a word for the level |
-| **Intent** | What the searcher wants |
-| **CPC** | What advertisers pay per click |
-| **12-month trend** | A small chart of the last 12 months, with the change as a percent |
+| **Keywords**, **Domains** | The **Country** menu. Defaults to the brand's country, or **United States**. |
+| **Competitors** | The brand's country |
+| **Backlinks** | All countries |
 
-Difficulty words:
+**Global** returns results for the United States in English. It isn't a worldwide sum.
 
-| Score | Word |
+## Keyword metrics
+
+| Metric | Unit | Definition |
+| - | - | - |
+| **Volume** | Searches per month | Average monthly Google searches in the selected country |
+| **Difficulty**, **KD %** | 0 to 100 | Estimated difficulty of reaching Google's top 10 |
+| **CPC** | USD | Average cost per click in Google Ads |
+| **Intent** | Enum | Informational, navigational, commercial or transactional |
+| **12-month trend** | Percent | Change between the first and last month of the last 12 |
+| **Competition** | Level | Competition between advertisers. Shown in list results. |
+| **SERP features** | List | Result types on Google's page, such as an AI Overview. Shown in list results. |
+
+A label under **Volume** marks a fallback source. **From Google Ads** means the primary data had no volume for the keyword. **Clickstream estimate** is a panel-based estimate for a rare keyword, with a wider margin of error.
+
+```text
+trend % = round((last_month − first_month) / first_month × 100)
+
+1,000 searches 12 months ago, 1,300 last month → +30%
+```
+
+### Difficulty bands
+
+| KD | Band |
 | - | - |
 | 0 to 14 | Very easy |
 | 15 to 29 | Easy |
@@ -46,193 +87,202 @@ Difficulty words:
 | 70 to 84 | Hard |
 | 85 to 100 | Very hard |
 
-Click **Add to calendar** to add the keyword to your Content Plan.
+The Content Plan groups the same score into four bands: Easy, Medium, Hard and Very hard.
+
+## Keywords
+
+Type a keyword of up to 80 characters and click **Analyze**. Several keywords separated by commas open as a [list](#analyze-a-list). Metrics appear before Google's results, because the two are requested separately.
+
+If Search Console is connected and the site has impressions for the keyword, the result includes your average position, impressions and CTR.
 
 ### Keyword ideas
 
-| Column | What it shows |
+| Column | Contents |
 | - | - |
-| **Keyword variations** | How many related keywords there are, and the top 5 |
-| **Questions** | How many questions people ask, and the top 5 |
-| **Topics** | Groups of keywords one page can cover, with their count and volume. Click one to research it. |
+| **Keyword variations** | Number of related keywords, and the top 5 |
+| **Questions** | Number of question keywords, and the top 5 |
+| **Topics** | Up to 6 groups of keywords that one page can cover, with count and volume |
 
-Click any keyword to research it. Cmd or Ctrl click opens it in a new tab.
+Click a keyword to analyze it. Cmd or Ctrl + click opens it in a new tab.
 
 ### Top 10 on Google
 
-Each ranking page with its rank, **Visits / mo** and **Keywords**. Pages cited in Google's AI Overview carry an **AI cited** tag. If Google showed an AI Overview, a row at the top lists the sites it linked. Click a URL or domain to open it in the Domains tab.
-
-If Google's results could not load, the card says "Could not load Google's results. Try again in a minute."
+Each organic result shows its position, **Visits / mo** and **Keywords** for the page. **AI cited** marks a page that Google's AI Overview links to. When Google returned an AI Overview, the first row lists the sites it cites.
 
 ### The full keyword list
 
-Under **Keyword variations**, click **View all N keywords** (or **View top 1,000 keywords** when there are more). The list opens full screen.
+**View all N keywords** opens up to 1,000 keywords, sorted by volume.
 
-* Pick **Broad match**, **Phrase match**, **Exact match** or **Related**.
-* Switch between **All keywords** and **Questions**.
-* Narrow it with **Include words** and **Exclude words**, separated by commas.
-* Click a word group on the left to see only keywords with that word.
-* Tick keywords and click **Add to Content Plan**.
-* Click **Export CSV**, or **Close** (or press Esc).
+| Match type | Rule | Example for "crm software" |
+| - | - | - |
+| **Broad match** | Contains the words in any order, with word variants. Uses up to 4 significant words. | software for crm teams |
+| **Phrase match** | Contains the words in the same order | best crm software |
+| **Exact match** | Contains the exact phrase as whole words | crm software pricing |
+| **Related** | From Google's related searches | sales pipeline tools |
 
-The table has **Keyword**, **Volume**, **KD %**, **Intent**, **CPC**, **Trend** and **AI Overview**.
+| Filter | Behavior |
+| - | - |
+| **All keywords**, **Questions** | Limits the list to question keywords |
+| **Include words**, **Exclude words** | Comma-separated |
+| Word groups | The 40 most frequent words that appear in at least 2 keywords |
 
-### Bulk analysis
+Columns are **Keyword**, **Volume**, **KD %**, **Intent**, **CPC**, **Trend** and **AI Overview**. **Export CSV** downloads the list.
 
-Switch the mode from **Keyword overview** to **Bulk analysis** to check up to 500 keywords at once.
+### Analyze a list
 
 <Steps>
 
-1. **Add your keywords**
+1. **Add the keywords**
 
-   Paste one per line, or click **Upload CSV or TXT**. Repeats and blank lines are skipped.
+   Click **Paste a list** and enter up to 500 keywords, or use **Upload CSV or TXT**. Accepted separators are new lines, commas, semicolons and tabs. Entries are lowercased and deduplicated, with up to 200 characters each.
 
 1. **Check the cost**
 
-   The line next to the button shows the tasks the run uses, and that it is free when the results are saved.
+   The task cost shows next to the button. A cached list shows as free.
 
-1. **Run it**
+1. **Run the list**
 
-   Pick a **Country** and click **Analyze N keywords**.
+   Select a **Country** and click **Analyze N keywords**.
 
 </Steps>
 
-The result shows **Keywords**, **Total volume**, **Average KD**, how many show an **AI Overview**, and how many have **No data** (too new or too rare). The table adds **Competition** and **SERP features**. Click **Copy keywords** or **Export CSV**, or tick rows to add them to the Content Plan. **Recent runs** keeps past runs, each with its own link.
+The summary shows **Keywords**, **Total volume**, **Average KD**, the number with an **AI Overview**, and the number with **No data**. **Copy keywords** and **Export CSV** export the result. **Recent runs** keeps the last 8 lists.
 
 ## Domains
 
-Pick what to **Look at**, type an address and click **Analyze**.
+| Look at | Scope | Example |
+| - | - | - |
+| **Domain** | The domain with all its subdomains | `competitor.com` |
+| **Subdomain** | One host only | `blog.competitor.com` |
+| **Subfolder** | URLs under a path | `competitor.com/blog` |
+| **Exact URL** | One page | `competitor.com/pricing` |
 
-| Look at | Example |
+**Subfolder** and **Exact URL** require a path.
+
+### Domain metrics
+
+| Metric | Definition |
 | - | - |
-| **Domain** | competitor.com |
-| **Subdomain** | blog.competitor.com |
-| **Subfolder** | competitor.com/blog |
-| **Exact URL** | competitor.com/pricing |
+| **Keywords on Google** | Keywords with a page in Google's top 100 |
+| **Est. visits / month** | Sum of the estimated organic visits of every ranking keyword |
+| **In top 3**, **In top 10** | Keywords in positions 1 to 3 and 1 to 10 |
+| **New · lost this month** | Keywords that entered or left the results |
+| **Share** | A page's portion of the site's estimated visits |
+| **Traffic value** | Estimated cost of buying the same organic visits in Google Ads, in USD per month |
 
-| Tile | What it shows |
-| - | - |
-| **Keywords on Google** | How many keywords the site ranks for |
-| **Est. visits / month** | Estimated search traffic |
-| **In top 3**, **In top 10** | Keywords in those positions |
-| **New · lost this month** | Keywords gained and lost |
+```text
+share % = page_visits / site_visits × 100
 
-**Organic traffic** charts **Visits** or **Keywords** over the last 12 months. **Keyword positions** shows how many keywords rank 1 to 3, 4 to 10, 11 to 20 and 21 to 100.
+page 2,026 visits, site 2,836 visits → 71.4%
+```
 
-Three tabs list the site's data. Each has **Export CSV**.
+**Est. visits / month** is modeled from positions and search volume. Compare it across sites, and use [Analytics](/ai-visibility/analytics/) for your site's measured clicks.
+
+**Organic traffic** charts **Visits** or **Keywords** over 12 months, for whole domains only. **Keyword positions** groups keywords into 1 to 3, 4 to 10, 11 to 20 and 21 to 100.
+
+### Domain lists
 
 <Tabs>
   <TabItem label="Keywords">
 
-**Keyword**, **Position**, **Volume**, **Visits / mo**, **KD %**, **Intent** and **Ranking page**. When there are 100 or more, editors can click **Load up to 500**. Tick keywords to add them to the calendar. On your own site, the button reads **Add to calendar as page updates**, so the plan refreshes pages you already have.
+The top 100 keywords by estimated visits, with **Keyword**, **Position**, **Volume**, **Visits / mo**, **KD %**, **Intent** and **Ranking page**. Editors can click **Load up to 500**. On your own site, selected keywords are added with **Add to Content plan as page updates**, which sets the ranking page as **Page to update**.
 
   </TabItem>
   <TabItem label="Pages">
 
-**Page**, **Visits / mo**, **Keywords** and **Top keyword**.
+Up to 500 pages, or 100 for a subfolder or URL, with **Page**, **Visits / mo**, **Share**, **Keywords**, **In top 10**, **Top keyword** and **Searches / mo**. Selecting a page plans its top keyword.
 
   </TabItem>
   <TabItem label="Competitors">
 
-**Competitor (click to analyze)**, **Shared keywords**, **All keywords** and **Visits / mo**. Click a competitor to analyze it.
+Up to 10 domains that rank for the same keywords, with **Competitor**, **Shared keywords**, **All keywords** and **Visits / mo**.
 
   </TabItem>
 </Tabs>
 
-Bulk analysis works here too, for up to 500 sites, pages or subdomains. Each row shows **Type**, **Keywords**, **Visits / mo**, **Traffic value**, **Paid keywords** and **Paid visits**. Lines that are not sites are skipped.
+Each list has **Export CSV**.
+
+### Bulk analysis
+
+**Bulk analysis** accepts up to 500 sites, subdomains or pages. Columns are **Type**, **Keywords**, **Visits / mo**, **Traffic value**, **Paid keywords** and **Paid visits**. Lines that aren't valid addresses are skipped.
+
+## Backlinks
+
+Enter a domain for links to the whole site, or a page address for links to that page. Only live links are counted.
+
+| Metric | Definition |
+| - | - |
+| **Authority** | Link strength of the site or page, 0 to 100 |
+| **Referring domains** | Distinct domains with at least one link to the target |
+| Followed domains | Referring domains minus domains that link only with `nofollow` |
+| **Backlinks** | Total number of links |
+| **Domains gained**, **Domains lost** | Referring domains added or removed last month |
+| **Broken backlinks** | Links that point to a page that no longer works |
+| **Spam score** | Likelihood that the link profile is spam, 0 to 100. Lower is better. |
+
+**Broken backlinks** and **Spam score** replace the gained and lost tiles when the target has no monthly history.
+
+```text
+followed_domains = referring_domains − nofollow_domains
+
+480 referring domains, 130 nofollow → 350 followed
+```
+
+**Domains gained and lost** charts the last 12 months. **Link profile** shows followed and nofollow links, link source types and countries.
+
+| List | Rows | Order |
+| - | - | - |
+| **Referring domains** | Top 100 | Authority |
+| **Backlinks** | Top 100, one link per domain | Authority |
+| **Anchors** | Top 100 | Referring domains |
+
+**Referring domains** and **Backlinks** leave out sources with a spam score of 60 or higher. The totals in the tiles still include them. **Export CSV** downloads the open list.
 
 ## Competitors
 
-Type a competitor's domain and click **Compare**, or pick a suggestion. Suggestions under **In AI answers** are brands AI names, with their visibility. Suggestions under **On Google** are sites that rank for your keywords.
+Enter a competing domain and click **Compare**, or open **Pick a competitor**. The menu lists brands that AI answers name, and up to 8 sites that rank for your keywords.
 
-The **Keyword overlap** diagram splits keywords into five groups. Click a group to list its keywords.
+The comparison requests up to 300 keywords by volume for each of three sets: only the competitor, both, and only you. The shared set is split by position.
 
-| Group | What it means |
+| Group | Rule |
 | - | - |
-| **Owned by** the competitor | Only they rank |
-| **Opportunity** | They outrank you |
-| **Shared Keywords** | You both rank |
-| **You lead** | You outrank them |
-| **Owned by you** | Only you rank |
+| **Owned by** the competitor | Only the competitor ranks |
+| **Opportunity** | Both rank, and the competitor is higher |
+| **Shared keywords** | Both rank |
+| **Your lead** | Both rank, and your position is equal or higher |
+| **Yours only** | Only your site ranks |
 
-The table shows **Keyword**, **Volume**, **Difficulty**, **Intent**, both positions and the competitor's page. Tick keywords and click **Add to Content Plan**. Click **Export CSV** to download the group.
+```text
+your position 14, competitor 6 → Opportunity
+your position 5, competitor 5  → Your lead
+```
 
-| Message | What to do |
-| - | - |
-| "Enter a competitor's domain, like acme.com." | Type a domain. |
-| "Pick a different domain from your own." | Compare against another site. |
+The table has **Keyword**, **Volume**, **Difficulty**, **Intent**, both positions and the competitor's page. Group totals count every keyword, while the table lists the top 300 by volume.
 
-## Tasks
+## Programmatic access
 
-| Lookup | Tasks |
-| - | - |
-| Keyword lookup, or a full keyword list | 10 |
-| Domain research | 10 |
-| Competitive analysis | 25 |
-| Bulk analysis | 5, or 1 per 10 rows when that is more |
+| Interface | Operation | Tasks |
+| - | - | - |
+| MCP | [`keyword_research`](/api-reference/mcp-tools/#keyword_research) | 10, or 0 from the 30-day cache |
+| MCP | [`domain_overview`](/api-reference/mcp-tools/#domain_overview) | 10, or 0 from the 30-day cache |
 
-Results Arrowsterr already has saved are free.
+Research has no REST endpoint. Downloadable Keyword and Domain Reports are in [Reports](/reports/reports/).
 
-| Plan | Tasks a month |
-| - | - |
-| Starter | 1,200 |
-| Pro | 4,000 |
-| Agency | 12,000 |
-| Enterprise | 50,000+ |
+## Errors
 
-Research is part of SEO Research, which is on every plan unless you picked AI Visibility only. Add 1,000 tasks a month for $10 on any plan.
-
-When the month's tasks run out, Arrowsterr says so and offers **Buy tasks**. Task packs are 1,000 tasks for $12, 5,000 for $55 or 20,000 for $199, and they never expire. See the full list under **Settings**, then **Plans & billing**, in **What does a task cost?**
-
-## Common questions
-
-<details>
-<summary>Why is the Analyze button grayed out?</summary>
-
-Viewers cannot run searches. Ask an editor, or ask an admin to change your role. The button also stays off while a search is running or the box is empty.
-
-</details>
-
-<details>
-<summary>Why did my list of keywords open Bulk analysis?</summary>
-
-When you type more than one keyword, separated by commas, Arrowsterr sends them to **Bulk analysis**, ready to run.
-
-</details>
-
-<details>
-<summary>What does Global mean in the Country menu?</summary>
-
-**Global** searches the United States in English. Pick a country to see local numbers.
-
-</details>
-
-<details>
-<summary>Does running the same search twice use tasks twice?</summary>
-
-No. When the results are already saved, the search is free.
-
-</details>
-
-<details>
-<summary>Why does my own site say Add to calendar as page updates?</summary>
-
-On your own site, the keywords already have pages. Arrowsterr plans them as updates to those pages.
-
-</details>
-
-<details>
-<summary>What happens when I run out of tasks?</summary>
-
-Searches stop and Arrowsterr tells you when the tasks reset. Buy a task pack to keep going, or move up a plan. See [Plans and billing](/workspace/plans-and-billing/).
-
-</details>
+| Message | Cause | Resolution |
+| - | - | - |
+| "Enter a competitor's domain, like acme.com." | The field is empty or isn't a domain | Enter a domain |
+| "Pick a different domain from your own." | The domain is the brand's own site | Enter another site |
+| "Enter a site, like acme.com, or a page, like acme.com/blog/post." | The backlink target isn't a valid address | Correct the address |
+| "Could not load Google's results. Try again in a minute." | The live Google request failed | Run the lookup again |
+| **Research not set up** | No editor has opened Research for the brand | Have an editor open the page once |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Plan the keywords you found." />
-  <LinkCard title="Rank tracking" href="/organic-research/rank-tracking/" description="Track where you rank every day." />
-  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="See which brands AI names." />
-  <LinkCard title="Reports" href="/reports/reports/" description="Download a Keyword or Domain Report." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="Keyword selection, clustering and scheduling." />
+  <LinkCard title="Analytics" href="/ai-visibility/analytics/" description="Measured clicks and rankings from Google." />
+  <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="Brands named in AI answers." />
+  <LinkCard title="Reports" href="/reports/reports/" description="Keyword and Domain Reports." />
 </CardGrid>

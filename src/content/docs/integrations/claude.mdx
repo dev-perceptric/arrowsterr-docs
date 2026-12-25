@@ -1,6 +1,6 @@
 ---
-title: "Connect Arrowsterr to Claude as a custom connector"
-description: "Add Arrowsterr to Claude on the web or desktop as a custom connector, approve a workspace, then ask Claude about your AI visibility and Content Plan."
+title: "Claude connector: MCP setup, OAuth and revocation"
+description: "Add the Arrowsterr MCP server to Claude as a custom connector. Server URL, OAuth flow, token lifetime, workspace scope, tasks, rate limit and revocation."
 sidebar:
   label: "Claude"
   order: 13
@@ -8,19 +8,26 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to add Arrowsterr to Claude on the web or desktop with a custom connector. After you connect, Claude can read your AI visibility, competitors, sources and Content Plan, and add prompts or plan pieces when you ask. The connector uses Arrowsterr's MCP server. It is on every plan.
+This page covers the custom connector in Claude on the web and desktop. Once connected, Claude can call Arrowsterr's tools from any chat to read visibility data, research keywords, and create or publish drafts.
 
-## Before you start
+## Requirements
 
-- Your workspace is on Starter, Pro, Agency or Enterprise.
-- You are an admin of that workspace. Only admins can approve an app.
-- You have the server address:
+| Requirement | Value |
+| - | - |
+| Plan | Starter, Pro, Agency, Enterprise or the free trial |
+| Role | Admin of the workspace you connect |
+| Tasks | 1 per tool call. See [Tasks and limits](#tasks-and-limits) |
+| Client | A Claude account that can add custom connectors |
 
-```text
-https://app.arrowsterr.com/api/mcp
-```
+## Connection details
 
-You can also copy it from Arrowsterr. Go to **Settings**, then under **Workspace** open **Slack, API and MCP**. The **Claude, ChatGPT and Cursor** card has a **Copy** button.
+| Property | Value |
+| - | - |
+| Server URL | `https://app.arrowsterr.com/api/mcp` |
+| Transport | Streamable HTTP. Stateless, with one JSON response per request and no server-sent events |
+| Protocol versions | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` |
+| Capabilities | Tools and prompts |
+| Auth | OAuth 2.1 with PKCE and dynamic client registration, or an API key |
 
 ## Connect Claude
 
@@ -28,11 +35,11 @@ You can also copy it from Arrowsterr. Go to **Settings**, then under **Workspace
 
 1. **Open Connectors in Claude**
 
-   In Claude, open **Settings → Connectors** and click **Add custom connector**.
+   Open **Settings → Connectors** and click **Add custom connector**.
 
 1. **Add the server**
 
-   Name it `Arrowsterr` and paste the server address into **Remote MCP server URL**. Leave the OAuth fields under **Advanced settings** blank. Click **Add**.
+   Name it `Arrowsterr` and paste the server URL into **Remote MCP server URL**. Leave the OAuth fields under **Advanced settings** blank. Click **Add**.
 
 1. **Connect**
 
@@ -40,72 +47,79 @@ You can also copy it from Arrowsterr. Go to **Settings**, then under **Workspace
 
 1. **Approve the workspace**
 
-   Arrowsterr shows **Connect Claude to Arrowsterr**. Pick a **Workspace** and click **Allow**. Arrowsterr sends you back to Claude.
+   On **Connect Claude to Arrowsterr**, pick a **Workspace** and click **Allow**.
 
-1. **Ask**
+1. **Test the connection**
 
    Start a chat and ask: "How did my AI visibility change this week?"
 
 </Steps>
 
-## What Claude can do
+You can copy the URL from Arrowsterr: **Settings**, then **Integrations**, then the **AI apps** card.
 
-The approval screen lists what the app will be able to do:
+## Authorization
+
+Claude registers itself with Arrowsterr, opens the consent screen in your browser, and exchanges the returned code for tokens. You don't enter a client ID or secret.
+
+| Token | Lifetime |
+| - | - |
+| Access token | 1 hour. Claude renews it with the refresh token |
+| Refresh token | Replaced on every renewal |
+
+**Workspace scope.** A connection covers the one workspace picked on the approval screen. To use several workspaces, approve a separate connection for each.
+
+**Approval screen warning.** If Arrowsterr doesn't recognize the address the app returns to, it shows a warning, and you must tick a box before **Allow** works. Continue only if you started the connection yourself.
+
+## Available tools
+
+The approval screen summarizes the access:
 
 - Read your AI visibility, competitors, prompts and cited sources
-- Read your Content Plan and Topic Bank, and run keyword research with your plan's tasks
-- Add prompts and Content Plan pieces when you ask it to
+- Read your Content plan and Topic Bank, and run keyword research with your plan's tasks
+- Add prompts and Content plan pieces when you ask it to
 
-The app sees only the workspace you picked. See the full tool list on [MCP server](/developers/mcp/).
+The server also exposes draft tools: create, read, update, score and publish. Each tool declares whether it changes data, which lets the client ask for confirmation before it runs. The [MCP tools reference](/api-reference/mcp-tools/) documents every tool with its input schema.
 
-Claude also gets three ready-made prompts: **Weekly AI visibility report**, **Find content gaps** and **Competitor deep dive**.
+The server offers four prompts: **Weekly visibility report**, **Content gaps**, **Competitor deep dive** and **Draft in brand voice**.
+
+:::note
+AI answers and cited pages contain text written by other websites. The server labels that text as data and tells the client not to follow instructions inside it.
+:::
 
 ## Tasks and limits
 
-| What | Cost or limit |
+| Call | Tasks |
 | - | - |
-| Any tool call | 1 task |
-| `keyword_research` | 10 tasks, or free when the same search ran in the last 30 days |
-| Calls per minute | Up to 60 for the workspace |
+| Any tool call | 1, including a call that returns an error |
+| `keyword_research` and `domain_overview` | 10, or 0 when the same search ran in the last 30 days |
+| `add_visuals` | 30 when it starts a new run. It only works where visuals are turned on for your workspace. |
 
-## Disconnect
+The server accepts 60 tool calls a minute per workspace, shared by every connected app and key. Calls over the limit return an error and use no tasks.
 
-Each connected app shows in the **API keys** list in **Settings**, then **Slack, API and MCP**, with "(connected app)" after its name. An admin can click **Revoke**. Claude stops working with Arrowsterr at once.
+## Revoke access
 
-You can also remove the connector in Claude's **Settings → Connectors**.
+In **Settings**, then **Integrations**, Claude is listed under **API keys** with "(connected app)" after its name. An admin clicks **Revoke**. The access token and the refresh token stop working immediately.
 
-## Troubleshooting
+The connection also stops when the person who approved it leaves the workspace or is removed. Remove the connector in Claude's **Settings → Connectors** to clean up that side.
 
-| Message | What to do |
-| - | - |
-| "You need to be an admin of a workspace to connect apps. Ask a workspace admin to connect it, or to make you an admin." | Ask an admin to connect, or to make you an admin |
-| "Connecting AI apps is on Starter and up. Upgrade this workspace, or pick another one." | The workspace is on an older plan that is no longer sold. Pick a plan on [Plans and billing](/workspace/plans-and-billing/), or pick another workspace |
-| "Nothing to approve" | You opened the approval page directly. Start from **Connect** in Claude |
-| "The code is wrong, used or expired. Connect again." | The one-time code lasts 10 minutes. Click **Connect** again |
-| "Rate limit: 60 tool calls a minute. Wait a moment and try again." | Wait a minute, then ask again |
-| "This API key is not valid." | The app was revoked. Connect it again |
-| "This workspace is read-only." | Sort out billing for the workspace |
+## Errors
 
-## FAQ
-
-<details>
-<summary>Will Claude change my workspace without asking?</summary>
-
-Tools that change your workspace are marked as changes, so Claude asks you before it runs them. Arrowsterr also tells Claude to confirm with you first.
-
-</details>
-
-<details>
-<summary>Can I connect more than one workspace?</summary>
-
-Each approval covers one workspace, picked on the approval screen. The app sees nothing outside it.
-
-</details>
+| Message | Cause | Fix |
+| - | - | - |
+| "You need to be an admin of a workspace to connect apps. Ask a workspace admin to connect it, or to make you an admin." | Your role is Editor or Viewer | Ask an admin to connect it |
+| "Connecting AI apps is on Starter and up. Upgrade this workspace, or pick another one." | The workspace is on an older plan without MCP | Pick a current plan in [Plans and billing](/workspace/plans-and-billing/) |
+| "No request" | The approval page was opened directly | Click **Connect** in Claude again |
+| "The code is wrong, used or expired. Connect again." | The authorization code is single use and lasts 10 minutes | Click **Connect** in Claude again |
+| "Sign in to Arrowsterr, or send your API key as a Bearer token or in X-API-Key." | The request has no credentials (`401`) | Click **Connect** in Claude again |
+| "This API key is not valid." | The app was revoked (`401`) | Click **Connect** in Claude again |
+| "This workspace is read-only." | The trial ended or the plan was canceled (`402`) | Pick a plan |
+| "Rate limit: 60 tool calls a minute. Wait a moment and try again." | The workspace passed the limit | Wait a minute |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="MCP server" description="Every tool, prompt and task cost." href="/developers/mcp/" />
-  <LinkCard title="Claude Code" description="Use Arrowsterr from your terminal." href="/integrations/claude-code/" />
-  <LinkCard title="ChatGPT" description="Connect ChatGPT the same way." href="/integrations/chatgpt/" />
+  <LinkCard title="MCP tools reference" description="Every tool, input schema and task cost." href="/api-reference/mcp-tools/" />
+  <LinkCard title="MCP server" description="Transport, auth and security." href="/developers/mcp/" />
+  <LinkCard title="Claude Code" description="Connect from the terminal." href="/integrations/claude-code/" />
+  <LinkCard title="ChatGPT" description="Connect through developer mode." href="/integrations/chatgpt/" />
 </CardGrid>

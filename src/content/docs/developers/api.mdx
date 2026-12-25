@@ -1,69 +1,235 @@
 ---
 title: "Arrowsterr API and webhooks"
-description: "Pull brands, AI visibility, prompts, your Topic Bank and Content Plan from the Arrowsterr REST API, and get webhooks for daily results and alerts."
+description: "Integration guide for the Arrowsterr REST API and webhooks: architecture, authentication, warehouse sync, publishing drafts from CI, event handling and Zapier."
 sidebar:
   label: "API and webhooks"
 ---
 
-The Arrowsterr API gives your own tools read access to your brands, AI visibility, prompts, Topic Bank and Content Plan, and sends webhooks when results change. It is on Pro and up.
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This guide covers the common integration patterns for the Arrowsterr REST API and webhooks: exporting AI visibility to a warehouse, publishing drafts from a repository and reacting to events. For each endpoint's parameters and responses, see the [API reference](/api-reference/).
+
+## Requirements
+
+| Requirement | Detail |
+| - | - |
+| Plan | Pro, Agency or Enterprise. Starter doesn't include the API or webhooks |
+| Role | Workspace admin or owner, to create a key |
+| Toolset | SEO Research, to create, update or publish drafts |
+| Task cost | None |
+
+## Choose an interface
+
+| Interface | Direction | Best for | Plan |
+| - | - | - | - |
+| REST API | You call Arrowsterr | Scheduled exports, dashboards, draft pipelines | Pro and up |
+| Webhooks | Arrowsterr calls you | Alerts and triggers with low latency | Pro and up |
+| Zapier | Arrowsterr calls Zapier | No-code workflows | Pro and up |
+| [MCP server](/developers/mcp/) | An AI app calls Arrowsterr | Questions and agent workflows in Claude, ChatGPT or Cursor | Every plan |
+
+The REST API has data the app shows in aggregate form: visibility per day and model, competitors, prompts and plans. Prompt-level answers, cited sources, keyword research and Google Search Console data are available through MCP only.
 
 ## Authentication
 
-Create a key in Arrowsterr under **Settings**, then **Workspace**, then **Slack, API and MCP**. Give it a **Key name** so you can tell keys apart. Keys start with `aw_live_`.
+Create a key under **Settings > Integrations** and send it in the `X-API-Key` header, or as `Authorization: Bearer <key>`.
 
-Send the key in the `X-API-Key` header, or as `Authorization: Bearer <key>`.
-
-```bash theme={null}
+```bash
 curl https://app.arrowsterr.com/api/v1/brands \
   -H "X-API-Key: aw_live_your_key"
 ```
 
-Base URL: `https://app.arrowsterr.com/api/v1`
-
 | Response | Meaning |
 | - | - |
-| 401 | The key is missing or not valid |
+| 401 | The key is missing, revoked or not valid |
 | 402 | The workspace is read-only |
-| 403 | The workspace's plan does not include the API |
+| 403 | The workspace's plan doesn't include the API |
+
+A key has read and write access to the whole workspace, so keep it on a server. [Authentication](/api-reference/authentication/) covers key format and rotation.
 
 ## Endpoints
 
+Base URL: `https://app.arrowsterr.com/api/v1`
+
 | Method | Path | Returns |
 | - | - | - |
-| GET | `/me` | The workspace the key belongs to. Use it to test a connection. |
-| GET | `/brands` | Brands: `id`, `name`, `domain` |
-| GET | `/visibility?brand_id=…&days=30` | AI visibility by day, with the top competitors and the AIs checked that day |
+| GET | `/me` | The workspace the key belongs to |
+| GET | `/brands` | Brands: `id`, `name`, `domain`, `created_at` |
+| GET | `/visibility?brand_id=…&days=30` | AI visibility by day, with the top competitors and the AI models checked that day |
+| GET | `/visibility/models?brand_id=…&days=30` | AI visibility per AI model, in total and by day |
+| GET | `/competitors?brand_id=…&days=30&limit=15` | Every brand AI names next to yours, most visible first |
 | GET | `/prompts?brand_id=…` | Tracked prompts and topics |
 | GET | `/topic-bank?brand_id=…` | Topic Bank keywords: volume, difficulty, intent, stage, CPC, theme, job |
 | GET | `/calendar?brand_id=…` | Content Plan items with status, due date, brief status and live URL |
-| GET | `/webhooks` | Your webhook subscriptions and the list of events |
-| POST | `/webhooks` | Subscribe with `{ "url": "https://…", "event": "daily.result" }`, or `"*"` for all events. Returns `{ id }`. |
-| DELETE | `/webhooks/{id}` | Stop a subscription |
-| GET | `/samples/{event}` | A sample of an event, as a list of one |
+| GET | `/drafts?brand_id=…` | Drafts, most recently updated first |
+| POST | `/drafts` | Creates a draft from Markdown or HTML, or updates the one with the same `external_id` |
+| GET | `/drafts/{id}` | One draft with its text |
+| PATCH | `/drafts/{id}` | Replaces a draft's text, title or meta |
+| GET | `/drafts/{id}/score` | A 0 to 100 score with coverage and fixes |
+| GET | `/drafts/{id}/brief` | The content brief for a draft |
+| POST | `/drafts/{id}/publish` | Sends a draft to the brand's connected site |
+| GET | `/webhooks` | Webhook subscriptions and the list of events |
+| POST | `/webhooks` | Creates a subscription for one event, or `"*"` for all |
+| DELETE | `/webhooks/{id}` | Deletes a subscription |
+| GET | `/samples/{event}` | A sample payload, as a list of one |
 
-When you compare visibility across days, only the AIs checked on both days count, since Claude and Perplexity are checked weekly.
+## Export AI visibility to a warehouse
+
+`GET /visibility/models` returns one row per day and AI model, which maps directly onto a fact table.
+
+```sql
+CREATE TABLE ai_visibility_daily (
+  brand_id   uuid    NOT NULL,
+  day        date    NOT NULL,
+  model      text    NOT NULL,
+  answers    integer NOT NULL,
+  mentions   integer NOT NULL,
+  position   numeric,
+  sentiment  integer,
+  PRIMARY KEY (brand_id, day, model)
+);
+```
+
+Store `answers` and `mentions` instead of only the percentage. Counts add up across days and models, so any later aggregate stays exact:
+
+```sql
+SELECT date_trunc('week', day) AS week,
+       round(100.0 * sum(mentions) / nullif(sum(answers), 0), 1) AS visibility
+FROM ai_visibility_daily
+WHERE brand_id = '3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14'
+GROUP BY 1
+ORDER BY 1;
+```
+
+The export job reads an overlapping window and upserts, so a missed run repairs itself on the next one:
+
+```python
+import os
+
+import psycopg
+import requests
+
+BASE = "https://app.arrowsterr.com/api/v1"
+session = requests.Session()
+session.headers["X-API-Key"] = os.environ["ARROWSTERR_API_KEY"]
+
+
+def get(path, **params):
+    res = session.get(f"{BASE}{path}", params=params, timeout=30)
+    res.raise_for_status()
+    return res.json()
+
+
+UPSERT = """
+INSERT INTO ai_visibility_daily (brand_id, day, model, answers, mentions, position, sentiment)
+VALUES (%s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (brand_id, day, model) DO UPDATE SET
+  answers = excluded.answers, mentions = excluded.mentions,
+  position = excluded.position, sentiment = excluded.sentiment
+"""
+
+with psycopg.connect(os.environ["DATABASE_URL"]) as db, db.cursor() as cur:
+    for brand in get("/brands")["brands"]:
+        rows = get("/visibility/models", brand_id=brand["id"], days=7)["days"]
+        cur.executemany(UPSERT, [
+            (brand["id"], r["day"], r["model"], r["answers"], r["mentions"], r["position"], r["sentiment"])
+            for r in rows
+        ])
+```
+
+| Setting | Recommended value | Reason |
+| - | - | - |
+| Schedule | Once a day, early morning UTC | Each brand's check starts between 00:00 and 20:00 UTC, so the previous day is usually complete by then |
+| Window | `days=7` | Covers missed runs and the weekly models |
+| Backfill | `days=365`, once | The longest window the API accepts |
+
+## Push a draft
+
+`POST /drafts` with an `external_id` is an upsert, so a repository can own the text and Arrowsterr stays in step with it.
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/v1/drafts \
+  -H "X-API-Key: aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"brand_id": "your-brand-id", "external_id": "posts/best-crm.md", "markdown": "# Best CRM for startups\n\nYour first CRM should..."}'
+```
+
+### Sync a folder from CI
+
+This GitHub Actions workflow pushes every changed Markdown file, then fails the job when a score is under 80:
+
+```yaml
+name: Sync drafts
+on:
+  push:
+    branches: [main]
+    paths: ["posts/**.md"]
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Push and score
+        env:
+          ARROWSTERR_API_KEY: ${{ secrets.ARROWSTERR_API_KEY }}
+          BRAND_ID: ${{ vars.ARROWSTERR_BRAND_ID }}
+        run: |
+          api=https://app.arrowsterr.com/api/v1
+          failed=0
+          while IFS= read -r file; do
+            id=$(jq -n --arg b "$BRAND_ID" --arg e "$file" --rawfile m "$file" \
+                  '{brand_id: $b, external_id: $e, markdown: $m}' |
+                curl -sS --fail-with-body -X POST "$api/drafts" \
+                  -H "X-API-Key: $ARROWSTERR_API_KEY" \
+                  -H "Content-Type: application/json" -d @- | jq -r '.draft.id')
+            score=$(curl -sS "$api/drafts/$id/score" -H "X-API-Key: $ARROWSTERR_API_KEY" | jq '.score')
+            echo "$file: $score"
+            [ "$score" -ge 80 ] || failed=1
+          done < <(git diff --name-only --diff-filter=AM HEAD~1 -- 'posts/*.md')
+          exit $failed
+```
+
+An API push replaces the draft's text, including edits made in the app since the last push. The replaced text stays in the version history. Agree on one place where people edit, or read the draft before you overwrite it. See [`/drafts`](/api-reference/drafts/) for field rules, the scoring formula and publishing.
 
 ## Webhooks
 
-Each webhook gets a JSON `POST` with `event` and the fields below. Answer `410 Gone` to unsubscribe.
+A webhook delivery is an HTTP `POST` with a JSON body. Deliveries are sent once, time out after 10 seconds and aren't signed. Return `410 Gone` to delete the subscription. [Webhook events](/api-reference/webhooks/) has the full payloads, a receiver example and idempotency keys.
 
 | Event | When it fires | Fields |
 | - | - | - |
-| `daily.result` | After each brand's daily check | `visibility`, `previous`, `change`, `competitors` |
-| `visibility.alert` | Visibility moved by the workspace's alert size, or a competitor overtook the brand | The daily fields plus `reasons` |
+| `daily.result` | After each brand's daily check | `brand`, `day`, `visibility`, `previous`, `change`, `competitors` |
+| `visibility.alert` | Visibility moved by the alert size, or a competitor overtook the brand | The daily fields plus `reasons` |
 | `brief.ready` | A content brief is ready | `keyword`, `item_id`, `url` |
 | `post.published` | A draft was published live | `title`, `url`, `cms` |
+| `draft.created` | A draft came in from outside the app, through MCP, the API, a file or Google Drive | `draft` |
+| `draft.updated` | A draft was updated from outside the app | `draft` |
+| `shopping.alert` | AI Shopping found a price, stock, reseller or product share problem | `brand`, `day`, `reasons` |
 
-```bash Subscribe to every event theme={null}
+```bash
 curl -X POST https://app.arrowsterr.com/api/v1/webhooks \
   -H "X-API-Key: aw_live_your_key" \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com/arrowsterr-hook", "event": "*"}'
 ```
 
+### Test a receiver locally
+
+<Steps>
+
+1. Start your handler, then expose it over HTTPS with a tunnel such as `cloudflared tunnel --url http://localhost:3000`.
+2. Fetch a payload from [`GET /samples/{event}`](/api-reference/samples/#replay-a-sample-against-your-handler) and post it to the handler.
+3. Subscribe the tunnel URL to `draft.created` and push a test draft. A real delivery arrives within seconds.
+4. Delete the subscription when you're done.
+
+</Steps>
+
 ## Zapier
 
-Arrowsterr works with Zapier through the same key and events: a trigger for each event (Daily result, Visibility alert, Brief ready, Post published), plus searches to find a brand and get visibility. The Zapier app is invite-only for now, so [contact us](https://arrowsterr.com/contact/) for the invite link.
+Arrowsterr's Zapier app uses the same API key and events. It has triggers for Daily result, Visibility alert, Brief ready and Post published, plus searches to find a brand and get its visibility. Each active Zap creates one webhook subscription, which counts toward the limit of 50.
+
+The Zapier app is invite-only for now. [Contact us](https://arrowsterr.com/contact/) for the invite link.
 
 ## Plans
 
@@ -72,4 +238,22 @@ Arrowsterr works with Zapier through the same key and events: a trigger for each
 | Starter | Not included |
 | Pro, Agency, Enterprise | Included |
 
-To let AI apps read your data instead, use the [MCP server](/developers/mcp/), which is on every plan.
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| - | - | - |
+| `401` with a key that looks right | An extra space or newline in the environment variable, or the key was revoked | Call [`GET /me`](/api-reference/me/) with the raw key |
+| `404 Brand not found` | The id belongs to another workspace, or `brand_id` is missing | Read ids from [`GET /brands`](/api-reference/brands/) with the same key |
+| `429` on a draft write | The plan doesn't include SEO Research | Add the toolset under **Plans & billing** |
+| `409` on `POST /drafts` | Another draft already uses the keyword | Update that draft, or send another `keyword` |
+| Webhooks stopped | The handler returned `410`, or the plan no longer includes the API | List subscriptions with [`GET /webhooks`](/api-reference/webhook-subscriptions/#get-webhooks) |
+| An event arrives twice | Two subscriptions match it, often one for the event and one for `*` | Delete one |
+| Browser requests are blocked | The API sends no CORS headers | Call it from your server |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="API reference" href="/api-reference/" description="Conventions, errors, retries and every endpoint." />
+  <LinkCard title="Webhook events" href="/api-reference/webhooks/" description="Payloads and delivery semantics." />
+  <LinkCard title="MCP server" href="/developers/mcp/" description="Connect Claude, ChatGPT, Claude Code or Cursor." />
+</CardGrid>

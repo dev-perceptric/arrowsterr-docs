@@ -1,0 +1,137 @@
+---
+title: "Strapi connector: v4 and v5 API, blocks and media library"
+description: "Publish Arrowsterr articles to Strapi 4 or 5. Full access token, collection and field mapping, blocks or HTML bodies, media uploads, draft state and errors."
+sidebar:
+  label: "Strapi"
+  order: 8.3
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+The Strapi connector writes entries to one collection type through Strapi's REST API. It supports Strapi 4 and 5 and detects the version from an existing entry.
+
+## Requirements
+
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research, or the free trial |
+| Role | Admin to connect or disconnect, editor to publish |
+| Tasks | None |
+| Strapi | A public address and a collection type for articles. One existing entry is recommended, for version and format detection |
+| Auth | API token of type **Full access**. Arrowsterr writes entries and uploads files |
+
+## Connect Strapi
+
+<Steps>
+
+1. **Open Publishing sites**
+
+   In the sidebar, open **Content plan**, then click **Publishing sites**. The connection belongs to the brand on screen.
+
+1. **Pick Strapi**
+
+   Find **Strapi** in the list and click **Connect**.
+
+1. **Enter the address**
+
+   Type it into **Strapi address**, like `https://cms.example.com`, and click **Open Strapi** to open the API tokens page. A trailing `/admin` or `/api` is removed.
+
+1. **Create a token**
+
+   Click **Create new API Token**, name it `Arrowsterr`, pick **Full access** and save. Paste it into **API token**.
+
+1. **Name the collection**
+
+   In **Content-Type Builder**, copy the collection's plural API ID, like `articles`, into **Collection plural API ID**.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr reads one entry and reports the result, such as "Collection: articles (Strapi 5). Articles go in content as blocks."
+
+</Steps>
+
+### Fields
+
+| Field | Required | Default | Notes |
+| - | - | - | - |
+| **Strapi address** | Yes | | Base URL of the server |
+| **API token** | Yes | | |
+| **Collection plural API ID** | Yes | | Example: `articles` |
+| **Title field** | No | `title` | Accepts several paths separated by commas |
+| **Body field** | No | `content` | |
+| **Slug field** | No | `slug` | Skipped when the box is empty and the collection has no `slug` field |
+| **Description fields** | No | Not sent | Accepts several, like `description, seo.metaDescription` |
+| **Image field** | No | Not sent | Example: `cover` |
+| **Post address** | No | None | See [Live URLs](#live-urls) |
+
+Use a dot for a field inside a component, like `seo.metaDescription`. When the collection has an entry, every name is checked against it. With no entries, names are first checked by Strapi at publish time.
+
+## Body format detection
+
+| Body in the existing entry | Format sent |
+| - | - |
+| A list, from **Rich text (Blocks)** | Strapi blocks |
+| A string, from **Rich text (Markdown)** or a text field | HTML, with the **Schema (JSON-LD)** script appended |
+| No entry yet | HTML first. If Strapi rejects the body field's type, blocks |
+
+A Markdown or text field holds the HTML as a string, so your front end must render it as HTML.
+
+### Blocks conversion
+
+| HTML | Block |
+| - | - |
+| `p`, `h1` to `h6`, `blockquote`, `pre` | `paragraph`, `heading` with its level, `quote`, `code` |
+| `ul`, `ol` | `list`, `unordered` or `ordered`, nested |
+| `a` | `link` |
+| `img` | `image` with the uploaded file |
+| Bold, italic, underline, strikethrough, inline code | Text modifiers |
+| `table` | One `paragraph` per row, cells joined with a vertical bar |
+| `hr` | Dropped |
+
+Interactive modules, JSON-LD, video, audio, forms and iframes aren't sent in blocks.
+
+## Images
+
+For a blocks body, images are uploaded to the media library, up to 20 MB each, with the article's title as alternative text. File names look like `arrowsterr-3f2b8c1e9a4d4e6b.png` and are derived from the source URL, so a later publish finds the existing file instead of uploading it again. An image that fails is left out, and the article still publishes.
+
+An HTML body keeps the original image URLs. **Image field** gets the uploaded file's ID in both cases.
+
+## Create and update
+
+| Action | Strapi 5 | Strapi 4 |
+| - | - | - |
+| **Draft** | Saves with `status=draft` | Saves with `publishedAt` set to `null` |
+| **Publish now** | Saves with `status=published` | Sets `publishedAt`. The first publish date is kept on updates |
+| **Schedule** | Saves a draft, then publishes at the chosen time | Same |
+| Stored ID | `documentId` | Numeric `id` |
+
+Later publishes update the same entry, and fields outside the mapping aren't sent. If the entry was deleted in Strapi, a new one is created. Nested fields are sent as a partial component, so check how your component handles values Arrowsterr doesn't send.
+
+### Live URLs
+
+Strapi doesn't know your site's URLs. Set **Post address** to a pattern such as `https://example.com/blog/{slug}` to get a link for live posts. Without `{slug}` in the pattern, the slug is added to the end. When the box is empty, the **Publish** window shows no link, and `url` in the `post.published` event is `null`.
+
+## Disconnect
+
+In **Publishing sites**, click **Disconnect** under **Connected sites** and confirm. Entries stay in Strapi. Delete the token in Strapi to end access there.
+
+## Errors
+
+This table lists Strapi-specific messages. See [Shared errors](/integrations/#shared-errors) for the rest.
+
+| Message | Cause | Fix |
+| - | - | - |
+| "This collection has no field ..." | The name isn't on the sampled entry | Enter the name your collection uses |
+| "... isn't a field name. Use letters, numbers and underscores, with a dot for a nested field." | An invalid character in a field box | Correct the name in the message |
+| "Strapi didn't save the entry." | Strapi answered without an entry | Publish again, then check the collection in Strapi |
+| "You don't have access to this. Ask a workspace admin." | The token isn't **Full access** | Create a **Full access** token |
+| "We couldn't find that. It may have been moved or deleted." | Wrong address, or the singular API ID | Use the plural API ID, like `articles` |
+| "Couldn't publish. Try again. (Ref ...)" | Often a required field that Arrowsterr doesn't fill | Check the collection's required fields |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="CMS publishing reference" description="Field limits, modes and shared behavior." href="/integrations/#fields-sent-to-a-cms" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
+  <LinkCard title="Contentful" description="Publish to a Contentful content type." href="/integrations/contentful/" />
+</CardGrid>

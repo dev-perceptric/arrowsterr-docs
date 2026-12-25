@@ -3,12 +3,12 @@ title: "GET /calendar"
 description: "Get every piece on a brand's Content Plan from the Arrowsterr API, with keyword, funnel stage, status, due date, owner, live URL and content brief status."
 sidebar:
   label: "GET /calendar"
-  order: 8
+  order: 10
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Returns every piece on a brand's Content Plan, the list the app shows on its **Content plan** page. Pieces come back by due date, earliest first. Pieces with no due date come last.
+Returns every piece on a brand's Content Plan, the list the app shows on its **Content plan** page. Items are ordered by `due_date` ascending, with undated items last.
 
 ```http
 GET https://app.arrowsterr.com/api/v1/calendar?brand_id={brand_id}
@@ -115,12 +115,53 @@ items = res.json()["items"]
 | `items[].stage` | string or null | Funnel stage: `bofu` (ready to buy), `mofu` (comparing) or `tofu` (learning). |
 | `items[].volume` | number or null | Monthly Google search volume. |
 | `items[].difficulty` | number or null | Keyword difficulty, 0 to 100. |
-| `items[].status` | string | `planned`, `brief`, `writing`, `review` or `published`. |
+| `items[].status` | string | `planned`, `writing`, `review` or `published`. The app shows `review` as **Ready**. |
 | `items[].due_date` | string or null | The due date, as `YYYY-MM-DD`. |
 | `items[].owner` | string or null | Who the piece is assigned to. |
 | `items[].url` | string or null | The live URL once it is published. |
 | `items[].action` | string | `new` for a page to write, `update` for an existing page to improve. |
 | `items[].brief_status` | string or null | The content brief: `running`, `done` or `failed`. `null` when no brief was started. |
+
+## Status lifecycle
+
+| `status` | Meaning | Typical transition |
+| - | - | - |
+| `planned` | On the plan, with no draft | Set when the piece is added |
+| `writing` | A draft is in progress | Set when a draft is created, including through [`POST /drafts`](/api-reference/drafts/#post-drafts) |
+| `review` | Ready for review or publishing | Set in the app or through MCP |
+| `published` | Live | Set when Arrowsterr publishes the piece. `url` is filled when the CMS returns an address |
+
+People can also change the status by hand, so don't assume that items move through every state or only forward. `brief_status` is independent of `status`: a `planned` piece can already have a finished brief.
+
+## Usage notes
+
+- A brand has one piece per keyword.
+- `id` is the same value as `item_id` in [`brief.ready`](/api-reference/webhooks/#briefready) and in [`GET /drafts/{id}/brief`](/api-reference/drafts/#get-draftsidbrief).
+- The endpoint returns the whole plan with no filters. Filter by `status` or `due_date` in your code.
+- `due_date` is a calendar date without a time zone. Scheduled publishing uses 9:00 UTC on that date.
+
+### Export upcoming work
+
+```python
+import csv
+import datetime as dt
+import sys
+
+import requests
+
+items = requests.get(
+    "https://app.arrowsterr.com/api/v1/calendar",
+    params={"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"},
+    headers={"X-API-Key": "aw_live_your_key"},
+).json()["items"]
+
+today = dt.date.today().isoformat()
+upcoming = [i for i in items if i["due_date"] and i["due_date"] >= today and i["status"] != "published"]
+
+out = csv.DictWriter(sys.stdout, fieldnames=["due_date", "keyword", "status", "owner"], extrasaction="ignore")
+out.writeheader()
+out.writerows(upcoming)
+```
 
 ## Errors
 
@@ -130,8 +171,9 @@ items = res.json()["items"]
 | 401 | `This API key is not valid.` |
 | 402 | `This workspace is read-only.` |
 | 403 | `The API is on Pro and up.` |
-| 404 | `No Content plan for this brand yet.` The brand has no Content Plan set up yet, or the `brand_id` is missing or wrong. |
-| 500 | `The API is not set up on the server.`, or a database error message |
+| 404 | `Brand not found. Get its id from /api/v1/brands.` The `brand_id` is missing or does not belong to this workspace. |
+| 404 | `No Content plan for this brand yet.` The brand has no Content Plan set up yet. |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
 
 ## Related
 

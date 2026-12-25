@@ -3,18 +3,29 @@ title: "GET, POST, DELETE /webhooks"
 description: "List, create and delete webhook subscriptions with the Arrowsterr API. Subscribe an https URL to one event or to every event, up to 50 webhooks per workspace."
 sidebar:
   label: "/webhooks"
-  order: 9
+  order: 12
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-These endpoints manage your webhook subscriptions. A subscription sends an event to your URL each time it happens. Zapier uses the same endpoints as REST hooks. For the events and their payloads, see [Webhook events](/api-reference/webhooks/).
+A subscription binds one HTTPS URL to one event type, or to all of them. These endpoints list, create and delete subscriptions, and follow the REST Hooks pattern that Zapier uses. For delivery semantics and payloads, see [Webhook events](/api-reference/webhooks/).
 
 | Method | Path | Does |
 | - | - | - |
 | GET | `/webhooks` | Lists your subscriptions and the events you can subscribe to |
 | POST | `/webhooks` | Subscribes a URL to an event |
 | DELETE | `/webhooks/{id}` | Stops a subscription |
+
+## Subscription model
+
+| Property | Behavior |
+| - | - |
+| Scope | The workspace. A subscription receives events for every brand, so filter on `brand.id` in your handler |
+| Limit | 50 subscriptions per workspace, including Zapier's |
+| Uniqueness | Not enforced. The same URL and event can be subscribed twice and is then delivered twice |
+| Verification | No handshake. The URL isn't called when you subscribe |
+| Updates | Not supported. Delete the subscription and create a new one |
+| Ownership | Belongs to the workspace, so it outlives the API key that created it |
 
 ## GET /webhooks
 
@@ -91,6 +102,8 @@ data = res.json()
     "visibility.alert": "When a brand's AI visibility moves by your alert size, or a competitor overtakes it.",
     "brief.ready": "When a content brief is ready.",
     "post.published": "When a draft is published live to a CMS.",
+    "draft.created": "When a draft is added from outside the app: your own AI through MCP, the API, a file, a Google Doc, a Drive folder or a live page.",
+    "draft.updated": "When a draft is updated from outside the app, including a Drive folder sync.",
     "shopping.alert": "When AI Shopping finds your store at the wrong price, a price under your floor, an out-of-stock product, a new reseller, or a real drop in product share."
   }
 }
@@ -129,9 +142,25 @@ Content-Type: application/json
 | Name | Type | Required | Description |
 | - | - | - | - |
 | `url` | string | Yes | The URL to send events to. It must start with `https://` and contain no spaces. You can send `target_url` instead, which is the name Zapier uses. |
-| `event` | string | No | One of `daily.result`, `visibility.alert`, `brief.ready`, `post.published` or `shopping.alert`. Send `*` for every event. Default `*`. |
+| `event` | string | No | One of `daily.result`, `visibility.alert`, `brief.ready`, `post.published`, `draft.created`, `draft.updated` or `shopping.alert`. Send `*` for every event. Default `*`. |
 
-A workspace can have up to 50 webhooks. Arrowsterr does not check for duplicates, so if you subscribe the same URL to the same event twice, you get each event twice.
+### Subscribe idempotently
+
+`POST /webhooks` always creates a new subscription. When your deploy script registers a webhook on every run, look for an existing one first:
+
+```js
+const api = 'https://app.arrowsterr.com/api/v1/webhooks';
+const headers = { 'X-API-Key': process.env.ARROWSTERR_API_KEY, 'Content-Type': 'application/json' };
+
+async function ensureWebhook(url, event) {
+  const { webhooks } = await (await fetch(api, { headers })).json();
+  const found = webhooks.find((w) => w.url === url && w.event === event);
+  if (found) return found;
+  const res = await fetch(api, { method: 'POST', headers, body: JSON.stringify({ url, event }) });
+  if (!res.ok) throw new Error((await res.json()).error);
+  return res.json();
+}
+```
 
 ### Request
 
@@ -205,13 +234,13 @@ webhook = res.json()
 | Status | `error` |
 | - | - |
 | 400 | `Send an https url.` The `url` is missing, does not start with `https://`, has a space, or the body is not valid JSON. |
-| 400 | `Unknown event. Use one of: daily.result, visibility.alert, brief.ready, post.published, shopping.alert.` |
+| 400 | `Unknown event. Use one of: daily.result, visibility.alert, brief.ready, post.published, draft.created, draft.updated, shopping.alert.` |
 | 400 | `A workspace can have up to 50 webhooks.` Delete one first. |
 | 401 | `Add your API key in the X-API-Key header.` |
 | 401 | `This API key is not valid.` |
 | 402 | `This workspace is read-only.` |
 | 403 | `The API is on Pro and up.` |
-| 500 | `The API is not set up on the server.`, or a database error message |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
 
 ## DELETE /webhooks/\{id\}
 

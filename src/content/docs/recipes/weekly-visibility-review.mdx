@@ -1,6 +1,6 @@
 ---
-title: "Run a 15-minute weekly AI visibility review"
-description: "A short weekly routine with the Prompts, Competitors and Sources pages and their filters, to spot what moved in AI answers and pick next week's work."
+title: "Runbook: weekly AI visibility review"
+description: "Isolate the topic, prompt and AI behind a weekly visibility change, check competitors and citations, and generate the comparison from the REST API."
 sidebar:
   label: "Weekly visibility review"
   order: 2
@@ -8,63 +8,162 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Once a week, look at what moved in your AI answers and decide what to do about it. This routine uses the three Visibility pages and the filter bar at the top of each one. It takes about 15 minutes.
+This runbook compares the last 7 days with the 7 days before, then narrows a change to a topic, a prompt and an AI. The manual version takes about 15 minutes.
 
-**Goal:** spot what changed this week and pick one or two actions.
+## Requirements
 
-**Plan:** any plan with AI Visibility. Every plan checks your prompts on all six AIs, most of them daily, so a weekly review has a full week of data.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with AI Visibility. The script needs Pro or higher. |
+| Role | Viewer. Sharing a link requires Editor. |
+| Tasks | 0, or 3 per message to Zippie |
+| Data | At least 14 days of checks for a full comparison |
+| Optional | [Google Analytics](/integrations/google-analytics/) connected, for AI referrals |
+
+## How the comparison works
+
+Visibility pools every answered check in the window, and the change is in percentage points:
+
+```text
+change = visibility (last 7 days) − visibility (previous 7 days)
+```
+
+Seven days is the shortest window that contains every AI, because Claude and Perplexity are checked once a week. In a 7-day window an AI checked daily contributes 7 answers per prompt, and a weekly one contributes 1.
+
+## Procedure
 
 <Steps>
 
 1. **Set the filters**
 
-   Open **Prompts**. In the bar at the top, set **Time period** to **Last 7 days**, **Topic** to **All topics** and **Model** to **All models**. The filters stay the same as you move between Visibility pages.
+   On **Prompts**, set **Time period** to **Last 7 days**, **Topic** to **All topics** and **Model** to **All models**. The filters carry over to **Competitors**.
 
 1. **Read the score cards**
 
-   The headline says how many points your visibility moved compared with the days before. Each card shows your rank among the brands AI names, such as "Rank 3 of 12", with an arrow when it changed. Note any card that moved.
+   Record visibility, position and sentiment with their changes, and the rank, such as "Rank 3 of 12". The headline reads "steady" for a visibility change under 0.5 points.
 
-1. **Find the topic that moved**
+1. **Isolate the topic**
 
-   Scan the **Visibility** column in the prompts table. Click a topic to fold or open it. On the topic that dropped most, click **Show trend** to chart you against the top 3 brands.
+   Compare topics in the **Visibility** column. On the one that moved most, click **Show trend** to chart your brand against the top 3 brands.
 
-1. **Open the prompts behind it**
+1. **Isolate the AI**
 
-   Click a prompt in that topic. In **Brand mentions**, switch to **Latest check** to see who took your spot. **Brand mention stability** tells you if the change is steady or noise: a **Low** stability tag means the answer often flips.
+   Set **Model** to one AI at a time. A change on one AI only points to that AI's sources or ranking. A change on all of them points to the topic.
 
-1. **Check each AI**
+1. **Isolate the prompt**
 
-   Set **Model** to one AI at a time. A drop on one AI often has a cause on that AI, such as a new source it reads. Claude and Perplexity are checked weekly, so their numbers move less often.
+   Open the prompts in that topic. In **Brand mentions**, **Latest check** shows who is named now. Use **Brand mention stability** to separate a trend from variance:
 
-1. **Check the competition**
+   | Your stability | Mention rate | Reading |
+   | - | - | - |
+   | **High** | High | You are named consistently |
+   | **High** | Low or zero | You are missing consistently. This is a content or citation gap. |
+   | **Low** | Any | The answer varies between checks. Extend the period before you act. |
 
-   Open **Competitors**. See if any brand moved between groups on the quadrant, such as from **Challengers** to **Leaders**. In **Topic Leaders**, check which topics changed hands. For the rival that gained most, open the **Battle card** and split by **By topic**.
+1. **Compare competitors**
 
-1. **Check the sources**
+   On **Competitors**, look for brands that changed quadrant group and topics whose **Leader** changed. For the brand that gained most, open the **Battle card** and split **Visibility comparison** **By topic**.
 
-   Open **Sources**. On the **Third-party** and **Review sites** tabs, look for sites near the top that you do not recognize. On the **Owned** tab, see which of your pages AI cites, and the **AI visits** column if Google Analytics is connected.
+1. **Check citations and referrals**
 
-1. **Pick your actions and share**
+   In that competitor's panel, read **Top sources** for sites that are new to you. On **Analytics**, the **AI referrals** tab shows landing pages, sessions from AI assistants and the number of tracked prompts that cite each page.
 
-   Pick one or two actions, such as a page to write or a site to get listed on. To keep a record, click **Download PDF** in the top bar, or click **Share** on **Prompts** or **Competitors** to send a link.
+1. **Record the result**
+
+   Click **Download PDF** or **Share** in the top bar. A share link is a snapshot and keeps the numbers of that moment.
 
 </Steps>
 
-:::tip
-Turn on the **Weekly summary** email under **Settings**, then **Account**, then **Notifications**. It lists your visibility by AI, the brands named most next to you, and **Prompts this week** tagged **New** or **Lost**. Read it before you start and you know where to look first.
-:::
+## Expected output
 
-## What good looks like
+* The change in points, with the topic, prompts and AI that account for it.
+* The competitor that gained, and the sources cited for it.
+* One action per confirmed cause, such as a piece on the [Content Plan](/content/content-plan/).
 
-* You can say in one line what moved and why.
-* Each drop you found has an owner and a next step, such as a piece in your [Content Plan](/content/content-plan/).
-* Over a few weeks, the topics you worked on rise in the **Visibility** column.
+## Verify
 
-On Pro and up, [alerts](/ai-visibility/alerts/) tell you between reviews when visibility moves by your alert size or a competitor overtakes you.
+* The move also appears with **Model** set to a single AI that is checked daily. If it exists only in **All models**, look at Claude and Perplexity first.
+* The prompt has several checks in the period. A single answer isn't evidence of a trend.
+* After a fix, the same prompt's **Mention rate** rises across later checks.
+
+## Automate
+
+### REST API
+
+This script pools exact answer counts from [`GET /visibility/models`](/api-reference/visibility-models/) into two 7-day windows, then lists the leading brands from [`GET /competitors`](/api-reference/competitors/).
+
+```js title="weekly-review.mjs"
+const BASE = 'https://app.arrowsterr.com/api/v1';
+const { ARROWSTERR_API_KEY, BRAND_ID } = process.env;
+
+async function get(path) {
+  const res = await fetch(BASE + path, { headers: { 'X-API-Key': ARROWSTERR_API_KEY } });
+  const body = await res.json();
+  if (!res.ok) throw new Error(`${res.status} ${body.error}`);
+  return body;
+}
+
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const inWindow = (day, from, to) => day > daysAgo(from) && day <= daysAgo(to);
+const pct = (rows) => {
+  const answers = rows.reduce((n, r) => n + r.answers, 0);
+  return answers ? (rows.reduce((n, r) => n + r.mentions, 0) / answers) * 100 : null;
+};
+const show = (v) => (v === null ? 'no data' : v.toFixed(1));
+
+// The windows end yesterday, because today's check may still be running.
+const { brand, days } = await get(`/visibility/models?brand_id=${BRAND_ID}&days=16`);
+const now = days.filter((d) => inWindow(d.day, 8, 1));
+const before = days.filter((d) => inWindow(d.day, 15, 8));
+
+console.log(`${brand.name}: ${show(pct(now))}% (previous ${show(pct(before))}%)`);
+for (const model of [...new Set(days.map((d) => d.model))]) {
+  const a = pct(now.filter((d) => d.model === model));
+  const b = pct(before.filter((d) => d.model === model));
+  const change = a === null || b === null ? 'n/a' : `${(a - b).toFixed(1)} pts`;
+  console.log(`  ${model}: ${show(a)}% (${change})`);
+}
+
+const { competitors } = await get(`/competitors?brand_id=${BRAND_ID}&days=7&limit=5`);
+for (const c of competitors) {
+  console.log(`  ${c.you ? '*' : ' '} ${c.name}: ${c.visibility}%, position ${c.position ?? 'none'}`);
+}
+```
+
+Example output:
+
+```text
+Acme: 42.3% (previous 39.1%)
+  ChatGPT: 48.6% (4.4 pts)
+  Gemini: 37.9% (1.9 pts)
+    Northwind: 47.1%, position 1.8
+  * Acme: 42.3%, position 2.4
+```
+
+### Built-in options
+
+| Option | What it sends | Plan |
+| - | - | - |
+| **Weekly summary** email, under **Settings**, then **Account**, then **Notifications** | Visibility by AI, the brands named most, and prompts gained (**New**) or lost (**Lost**), on Monday morning | Any |
+| **Weekly AI check** [automation](/zippie/automations/) | Zippie's written review, by email or team chat. 3 tasks per run. | Any. Team chat on Pro and up. |
+| [`daily.result`](/api-reference/webhooks/#dailyresult) webhook | Each day's numbers, comparing only AIs checked on both days | Pro and up |
+| `weekly_ai_visibility_report` [MCP prompt](/api-reference/mcp-tools/#ready-made-prompts) | A client-ready summary in your AI app | Any |
+
+A prompt is **New** when some AI names you in the last 7 days and none did in the 7 before. **Lost** is the reverse. Both need answers in both periods.
+
+## Errors
+
+| Error | Cause | Fix |
+| - | - | - |
+| `403 The API is on Pro and up.` | The plan has no API | Use the built-in options, or move to Pro |
+| `404` on a brand | `BRAND_ID` isn't in this workspace | Read ids from `GET /brands` |
+| `no data` for a model | That AI had no answers in the window | Check whether the prompts were tracked during both weeks |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="The score cards, the prompts table and every answer." />
-  <LinkCard title="Win back a lost prompt" href="/recipes/win-back-a-lost-prompt/" description="Turn a drop you found into a published page." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Score cards, the prompts table and answers." />
+  <LinkCard title="Win back a lost prompt" href="/recipes/win-back-a-lost-prompt/" description="Turn a confirmed gap into a published page." />
+  <LinkCard title="Alerts" href="/ai-visibility/alerts/" description="Thresholds and channels between reviews." />
+  <LinkCard title="Glossary" href="/reference/glossary/#stability" description="Stability and mention rate formulas." />
 </CardGrid>

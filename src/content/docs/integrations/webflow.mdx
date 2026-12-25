@@ -1,6 +1,6 @@
 ---
-title: "Connect Webflow and publish to your blog collection"
-description: "Connect Webflow with a sign-in or a site API token, choose the blog collection and fields, and publish Arrowsterr drafts as live or draft CMS items."
+title: "Webflow connector: OAuth scopes, field mapping and updates"
+description: "Publish Arrowsterr articles to a Webflow CMS collection. OAuth scopes, token setup, field slug mapping, draft and live items, update behavior and errors."
 sidebar:
   label: "Webflow"
   order: 3
@@ -8,36 +8,50 @@ sidebar:
 
 import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a Webflow site to a brand, which fields Arrowsterr fills in your blog collection, how to disconnect, and what each error means. Publishing to Webflow works on every plan. Only admins can connect or disconnect a site.
+The Webflow connector creates and updates items in one CMS collection through the Webflow Data API v2. Each article maps to one collection item.
+
+## Requirements
+
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research, or the free trial |
+| Role | Admin to connect or disconnect, editor to publish |
+| Tasks | None |
+| Webflow | A CMS collection with a rich text field |
+
+## Authentication
+
+| Method | Access | Collection and fields |
+| - | - | - |
+| **Sign in with Webflow** (OAuth 2.0) | `sites:read`, `cms:read`, `cms:write` | Detected during sign-in |
+| **Use a site token** | Site API token with CMS read and write | You enter the collection ID and field slugs |
 
 ## Connect your site
-
-There are two ways to connect. When Arrowsterr offers **Sign in with Webflow**, use it. It finds your blog collection and its fields for you.
 
 <Tabs>
   <TabItem label="Sign in with Webflow">
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. The connection belongs to the brand on screen.
 
 1. **Pick Webflow**
 
-   Under **Connect where you publish**, find **Webflow** and click **Connect**.
+   Find **Webflow** in the list and click **Connect**.
 
-1. **Sign in**
+1. **Authorize**
 
-   Click **Sign in with Webflow**. A Webflow window opens. Sign in and pick your site. The button reads **Waiting for Webflow...** until you finish.
+   Click **Sign in with Webflow**, sign in and select your site. **Open Webflow again** reopens the window.
 
-1. **Check the result**
+1. **Check the collection**
 
-   Arrowsterr shows **Webflow connected** with the collection it picked, like "Collection: Blog Posts". Click **Done**.
+   Arrowsterr shows the collection it picked, such as "Collection: Blog Posts". Click **Done**.
 
 </Steps>
 
-Arrowsterr asks Webflow to read your sites and read and write your CMS. It uses the first shared site that has a collection that looks like a blog and has a rich text field.
+Arrowsterr reads the sites you shared in order and uses the first one with a matching collection that has a rich text field. A collection matches when its name contains a blog term: blog, post, article, news, insights, resources or guide. If no name matches, the site's first collection is used. To target another collection, connect with a site token.
 
   </TabItem>
   <TabItem label="Site API token">
@@ -46,23 +60,19 @@ Arrowsterr asks Webflow to read your sites and read and write your CMS. It uses 
 
 1. **Open the token form**
 
-   In **Integrations**, click **Connect** on **Webflow**. If you see **Sign in with Webflow**, click **Use a site token** instead.
+   In **Publishing sites**, click **Connect** on **Webflow**, then **Use a site token** if you see the sign-in button.
 
-1. **Open Webflow**
+1. **Generate a token**
 
-   Click **Open Webflow** and pick your site.
-
-1. **Make a token**
-
-   Open **Site settings**, then **Apps & integrations**, then **API access**. Generate a token with CMS read and write, then paste it into **API token**.
+   Click **Open Webflow** and pick your site. In **Site settings**, open **Apps & integrations**, then **API access**. Generate a token with CMS read and write, and paste it into **API token**.
 
 1. **Copy the collection ID**
 
-   Open your blog collection's settings and copy its collection ID. Paste it into **Blog collection ID**.
+   Open the collection's settings in Webflow, copy its ID and paste it into **Blog collection ID**.
 
-1. **Add field slugs (optional)**
+1. **Set field slugs**
 
-   If your collection uses different field names from Webflow's blog template, type the slugs of your rich text, summary and image fields.
+   Fill in the slugs that differ from the defaults below.
 
 1. **Test and connect**
 
@@ -70,83 +80,83 @@ Arrowsterr asks Webflow to read your sites and read and write your CMS. It uses 
 
 </Steps>
 
+The test confirms the token and the collection ID. It doesn't validate field slugs, so a wrong slug surfaces at the first publish.
+
   </TabItem>
 </Tabs>
 
 ### Fields for a site token
 
-| Field | Example | Required |
+| Field | Required | Default | Example |
+| - | - | - | - |
+| **API token** | Yes | | |
+| **Blog collection ID** | Yes | | `64f1c2...` |
+| **Rich text field slug** | No | `post-body` | `content` |
+| **Summary field slug** | No | `post-summary` | `excerpt` |
+| **Image field slug** | No | None. No image is sent | `main-image` |
+
+## Field mapping
+
+| **Publish** window field | Webflow field | Notes |
 | - | - | - |
-| **API token** | | Yes |
-| **Blog collection ID** | `64f1c2...` | Yes |
-| **Rich text field slug** | `post-body` | No. Arrowsterr uses `post-body` when empty |
-| **Summary field slug** | `post-summary` | No. Arrowsterr uses `post-summary` when empty |
-| **Image field slug** | `main-image` | No. Without it, no image is sent |
+| **Title** | `name` | |
+| **Slug** | `slug` | Omitted when empty, so Webflow generates it |
+| Article body | Rich text field | HTML |
+| **Schema (JSON-LD)** | Rich text field | Appended as a `<script type="application/ld+json">` |
+| **Meta description** | Summary field | Omitted when empty |
+| **Featured image URL** | Image field | Sent as a URL. Omitted when no image field is set |
+| **Publish as** | `isDraft` | `true` for a draft, `false` for live |
 
-## What Arrowsterr sends to Webflow
+With **Sign in with Webflow**, each target takes the first field of the right type whose name contains one of these words:
 
-| Publish panel field | Webflow field |
+| Target | Field type | Words | If none matches |
+| - | - | - | - |
+| Body | Rich text | content, body, post, article, text | The first rich text field |
+| Summary | Plain text | summary, excerpt, description, intro, subtitle, teaser | Not sent |
+| Image | Image | image, cover, thumbnail, hero, featured, main | The first image field |
+
+Images in the body keep their original URLs. Interactive modules become sandboxed iframes. See [HTML conversion](/integrations/#html-conversion).
+
+## Create and update
+
+| Action | Behavior |
 | - | - |
-| **Title** | Name |
-| **Slug** | Slug |
-| Article body | Your rich text field |
-| **Schema (JSON-LD)** | Added to the end of the rich text field as a script |
-| **Meta description** | Your summary field |
-| **Featured image URL** | Your image field, when one is set |
+| First publish | Creates an item and stores its ID |
+| Later publishes | Updates the same item by ID |
+| **Draft** | Saves a draft item |
+| **Publish now** | Creates or updates the item live. The rest of the site isn't republished |
+| **Schedule** | Saves a draft, then publishes it live at the chosen time |
 
-Interactive modules go into the body as self-contained frames. A broken module is left out.
+Only mapped fields are written. Other fields in the item keep their values. A field that is empty in Arrowsterr is omitted, so clearing the meta description or image in Arrowsterr doesn't clear it in Webflow.
 
-**Draft** saves the item as a draft. **Publish now** publishes the item live. **Schedule** saves it as a draft now and publishes it live at the time you pick, with the article as it is then.
+If the item was deleted in Webflow, the update fails. Arrowsterr doesn't recreate it.
 
 :::note
-Webflow does not send back the post's address, so the Publish panel shows no link after you publish.
+Webflow doesn't return the post's URL. The **Publish** window shows no link, and `url` in the `post.published` event is `null`.
 :::
 
-### Update an item
+## Reconnect and disconnect
 
-Publish again, or click **Sync to CMS** on the draft, to update the same item. Once an item is live, the panel only offers **Live**. Sending it back as a draft would take it off your site.
+Signing in again for the same collection replaces the stored token on the existing connection. In **Publishing sites**, click **Disconnect** under **Connected sites** to delete the connection. Published items stay. For a site token, delete the token in Webflow too.
 
-## Disconnect
+## Errors
 
-In **Integrations**, find the site under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Items already published stay on your site. You can also delete the API token in Webflow.
+This table lists Webflow-specific messages. See [Shared errors](/integrations/#shared-errors) for the rest.
 
-If your workspace has more than one brand, use the **Brand** menu on the site's card to move it to another brand.
-
-## Troubleshooting
-
-| Message | What to do |
-| - | - |
-| "Webflow said no: ..." | Webflow turned down the test. Check the token has CMS read and write, and that the collection ID belongs to this site |
-| "Your browser blocked the Webflow window. Allow pop-ups for this site, or paste the keys." | Allow pop-ups, or click **Use a site token** |
-| "Webflow access was not allowed." | You turned down access in Webflow. Sign in again and allow it |
-| "No Webflow site was shared. Sign in again and pick your site." | Pick a site in the Webflow window |
-| "None of the shared sites has a blog collection with a rich text field. Add one in Webflow, then sign in again." | Add a collection with a rich text field in Webflow |
-| "The sign-in link expired. Try again." | Start again from **Connect** |
-| "You need admin access to connect a publishing site." | Ask an admin to connect the site |
-| "Webflow connected, but the site didn't show up. Reload and check Settings." | Reload the page and look under **Connected** |
-| "This post is live. Publish now updates it." | You tried to save a live item as a draft. Use **Live** to update it |
-| "Could not publish: ..." | Webflow returned an error. The text after it says why |
-
-## FAQ
-
-<details>
-<summary>What if I sign in with Webflow again?</summary>
-
-If you sign in again for the same collection, Arrowsterr refreshes that site.
-
-</details>
-
-<details>
-<summary>Why didn't my featured image show up?</summary>
-
-With a site token, Arrowsterr only sends the image when you fill in **Image field slug**. With **Sign in with Webflow**, it finds the image field for you when the collection has one.
-
-</details>
+| Message | Cause | Fix |
+| - | - | - |
+| "Your browser blocked the Webflow window. Allow pop-ups for this site, or paste the keys." | Pop-up blocked | Allow pop-ups, or use a site token |
+| "Webflow access was not allowed." | You declined the authorization | Sign in again and approve it |
+| "The sign-in link expired. Try again." | The authorization took too long | Start again from **Connect** |
+| "No Webflow site was shared. Sign in again and pick your site." | No site was selected in Webflow | Select a site |
+| "None of the shared sites has a blog collection with a rich text field. Add one in Webflow, then sign in again." | No usable collection | Add a rich text field to the blog collection |
+| "Webflow connected, but the site didn't show up. Reload, then look in Content plan → Publishing sites." | The page didn't refresh after sign-in | Reload the page |
+| "Couldn't publish. Try again. (Ref ...)" | Often a wrong field slug, or a required field that Arrowsterr doesn't fill | Check the slugs and the collection's required fields |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="CMS publishing reference" description="Field limits, modes and shared behavior." href="/integrations/#fields-sent-to-a-cms" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
   <LinkCard title="Framer" description="Publish to a Framer CMS collection." href="/integrations/framer/" />
-  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
 </CardGrid>

@@ -1,0 +1,111 @@
+---
+title: "Knowledge: pages, scopes, limits and how they're read"
+description: "Reference for Knowledge pages: sources, Workspace and Personal scopes, file and size limits, and how much of each page Zippie and the AI Writer read."
+sidebar:
+  label: "Knowledge"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+Knowledge is a set of Markdown pages with facts about your business. Zippie loads them as reference material when it answers, and the AI Writer reads the pages you select. The page is in the sidebar under **Zippie Training**, as **Knowledge**.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Role to add and change pages | Editor, admin or owner |
+| Role to read | Any |
+| Task cost of **Fill it in** | 3. It costs 0 for the brand's own site when setup has already read it. |
+| Task cost of writing, uploading and linking | 0 |
+
+## Generate pages from a website
+
+<Steps>
+
+1. **Open the form**
+
+   With no pages, the form is **Teach Zippie your business**. Later, click **Fill in from a website**.
+
+1. **Run it**
+
+   Enter the website and click **Fill it in**. Zippie writes pages on what the company sells, who buys it and who it competes with.
+
+1. **Verify the pages**
+
+   Correct anything that's missing or out of date. Zippie and the AI Writer treat these pages as facts.
+
+</Steps>
+
+Existing pages are never changed by this step.
+
+## Add a page
+
+| Source | Action | Behavior |
+| - | - | - |
+| Text | Click the plus next to **Workspace** or **Personal** | Autosaves about a second after you stop typing |
+| File | **Upload** | Text is extracted from the [file types a chat accepts](/zippie/zippie/#share-a-file) |
+| Web page | **Link**, then **Page link** and **Add page** | Read once and stored as a copy |
+
+A linked page isn't fetched again. To update it, add it again or edit the stored copy. Pages use Markdown, and **Preview** renders it.
+
+### Limits
+
+| Limit | Value |
+| - | - |
+| Page length | 400,000 characters |
+| Upload size | 10 MB per file |
+
+## Scopes
+
+| Scope | Readable by | Used in | Notes |
+| - | - | - | - |
+| **Workspace** | Everyone in the workspace | Zippie, and the AI Writer when selected | Default for uploaded files |
+| **Personal** | You | Zippie, in chats you start | Never read by the AI Writer |
+
+Chats are visible to the whole workspace. If Zippie uses a Personal page in an answer, your teammates can read that answer.
+
+## How pages are read
+
+| Reader | Pages | Limit |
+| - | - | - |
+| Zippie | Every Workspace page and your Personal pages | 15,000 characters per page and 60,000 in total, loaded with each message |
+| AI Writer | Workspace pages turned on in **Settings > Brand > Writing > Knowledge** | 12,000 characters in total |
+
+**Zippie** loads pages in the order they were created. For text beyond the limits, it gets the page's name and length, and reads the rest in parts when a question needs it.
+
+**The AI Writer** reads the selected pages in order and cuts at the limit. The text after the cut isn't used for the article.
+
+```text
+Page A   5,000 characters → read in full
+Page B   6,000 characters → read in full
+Page C   4,000 characters → first 1,000 read
+Total   12,000 characters
+```
+
+Put the most important facts at the top of a page, and keep pages for the AI Writer short.
+
+### Multiple brands
+
+A page that was read from one brand's own website is left out when the AI Writer works for another brand. Pages you write or upload apply to every brand, so include the brand's name in the title and text.
+
+## Recommended contents
+
+* Products: function, audience and price
+* Differences from named competitors
+* Terms and claims to avoid, with the reason
+* Answers to frequent customer questions
+
+Style settings belong in [Brand voice](/content/brand-voice/), and repeatable procedures belong in [Skills](/zippie/skills/).
+
+## Create a page from a chat
+
+Ask Zippie to write a Knowledge page. It returns a card with the text, and **Save to Knowledge** stores it.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Chat with Zippie" href="/zippie/zippie/" description="Context, limits and permissions." />
+  <LinkCard title="Skills" href="/zippie/skills/" description="Built-in skills and the SKILL.md format." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/#set-how-the-writer-works" description="Select the pages the writer reads." />
+  <LinkCard title="Brand voice" href="/content/brand-voice/" description="Persona, voice, Brand Kit and guidelines." />
+</CardGrid>

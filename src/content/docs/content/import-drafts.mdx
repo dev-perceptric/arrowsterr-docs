@@ -1,0 +1,181 @@
+---
+title: "Import drafts: parsing, deduplication and sync"
+description: "Import .docx, Markdown, HTML, Google Docs, Drive folders and live pages. Reference for parsing rules, front matter, dedupe keys, sync conflicts and errors."
+sidebar:
+  label: "Import drafts"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+An import converts external content into an Arrowsterr draft attached to a [Content Plan](/content/content-plan/) piece. Five sources are supported: files, Google Docs, a synced Drive folder, public web pages, and AI apps through MCP. Importing the same source again updates the existing draft.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Toolset | SEO Research |
+| Role | Editor, admin or owner |
+| Task cost | 0 for files, Google Docs, Drive folders and pages. MCP uses 1 task per tool call. |
+| Drive folder sync | Google Drive connected in **Settings > Integrations** by an admin |
+| MCP | Any paid plan, or the free trial |
+| REST API | Pro or higher |
+
+## Import a draft
+
+<Steps>
+
+1. **Open the import window**
+
+   In **Content plan**, click **Add piece > Upload a draft**.
+
+1. **Select the source**
+
+   Choose **File**, **Google Doc**, **Drive folder**, **Page** or **Your AI**.
+
+1. **Open the draft**
+
+   The piece is added as **Ready**. **Recent imports** lists the last 5.
+
+</Steps>
+
+## Sources
+
+| Source | Input | Constraints |
+| - | - | - |
+| **File** | **Choose files**, one or more | 8 MB per file. `.docx`, `.md`, `.markdown`, `.html`, `.htm`, `.txt` |
+| **Google Doc** | **Google Docs link** | Link sharing set to "Anyone with the link can view", or Google Drive connected |
+| **Drive folder** | **Folder link** | 50 Google Docs, most recently modified first |
+| **Page** | **Page address** | Public page with at least 50 words |
+| **Your AI** | [MCP](/developers/mcp/) | 400,000 characters |
+
+## Parsing
+
+All sources are converted to the editor's document format.
+
+| Kept | Dropped |
+| - | - |
+| Headings H1 to H6, paragraphs, line breaks | Scripts, styles, forms, embedded frames, SVG |
+| Bold, italic, underline, strikethrough, inline code | Navigation, footers and sidebars |
+| Links with `http`, `https` or `mailto` | Links with any other scheme |
+| Nested lists, tables, quotes, code blocks, dividers | Fonts, colors and spacing |
+| Images with a public address, alt text and captions | Images embedded as data, and images inside list items |
+
+Google redirect links are replaced by their destination. The source format adds these rules:
+
+| Format | Rules |
+| - | - |
+| `.docx` | Heading 1 to 6 and Title styles become headings. Tracked insertions are included. Nested lists are flattened. Embedded images aren't imported, so add them in the editor. |
+| `.html` and pages | The first `<article>` element is used, then `<main>`, then `<body>` |
+| `.md` | Front matter is read as metadata |
+
+### Title
+
+The front matter `title` always wins in a Markdown file. Otherwise the first match is used, up to 300 characters:
+
+1. The first H1 in the content
+2. For an uploaded file, the file name, with dashes and underscores replaced by spaces
+3. For a web page or a Google Doc link, the page's `<title>`
+
+### Front matter
+
+Markdown files can set metadata in a YAML header. Each value can hold up to 400 characters.
+
+```md
+---
+title: Best CRM for startups
+keyword: best crm for startups
+description: How to pick a CRM when your team is small.
+slug: best-crm-for-startups
+meta_title: Best CRM for startups in 2026
+---
+```
+
+| Key | Alias | Draft field |
+| - | - | - |
+| `title` | | Title |
+| `keyword` | `focus_keyword` | Keyword |
+| `description` | `meta_description` | Meta description |
+| `slug` | | Slug |
+| `meta_title` | `seo_title` | Meta title |
+
+### Keyword and piece
+
+The keyword is the front matter `keyword`, or the lowercased title when there's none, up to 200 characters. If the plan already has a piece for that keyword, the draft joins it. Otherwise a new piece is created. A piece that already has a different draft rejects the import, so an import can't replace unrelated work.
+
+## Deduplication
+
+Each imported draft stores a key for its source. An import with a matching key updates that draft and doesn't create a new one.
+
+| Source | Key | Scope |
+| - | - | - |
+| File | File name, case-insensitive | Brand |
+| Google Doc | Google document ID | Brand |
+| Drive folder | Google file ID | Brand |
+| Page | Final URL after redirects, without query string, fragment or trailing slash | Brand |
+| REST API and MCP | `external_id`, up to 300 characters | Workspace |
+
+Two different articles with the same file name share a key, so the second overwrites the first. Use distinct file names within a brand.
+
+An update saves the current text as a version, then replaces the title and body. Metadata fields that the new source doesn't contain are kept. Earlier text stays under **Versions** in the editor, up to 50 versions per draft.
+
+## Drive folder sync
+
+**Sync folder** runs the first sync immediately. Later syncs run about once a day, and **Sync now** starts one on demand. **Stop** ends the sync and keeps its drafts.
+
+* Only Google Docs at the top level of the folder are read. Subfolders and other file types are skipped.
+* Shared drives are supported.
+* A doc that fails doesn't stop the others. The last error shows on the folder.
+* When Google limits the request rate, the sync retries after 10 minutes, up to 3 times.
+
+### Conflict rules
+
+| Doc in Drive | Draft in Arrowsterr | Result |
+| - | - | - |
+| New | None | Draft created |
+| Unchanged since the last sync | Any | Skipped |
+| Changed | Not edited since the last import | Draft updated, earlier text saved as a version |
+| Changed | Edited since the last import | Skipped, and the Arrowsterr edits are kept |
+
+These rules apply to the folder sync. Importing a file, doc or page by hand always replaces the text.
+
+## Programmatic access
+
+| Interface | Operation |
+| - | - |
+| REST | [`POST /drafts`](/api-reference/drafts/#post-drafts) creates a draft, or updates it when `external_id` matches |
+| MCP | [`create_draft`](/api-reference/mcp-tools/#create_draft), [`get_brief`](/api-reference/mcp-tools/#get_brief), [`score_draft`](/api-reference/mcp-tools/#score_draft), [`get_brand_voice`](/api-reference/mcp-tools/#get_brand_voice) |
+| Webhooks | [`draft.created`](/api-reference/webhooks/#draftcreated), [`draft.updated`](/api-reference/webhooks/#draftupdated) |
+
+**Set up MCP** in the **Your AI** tab connects an AI app. Example request:
+
+```text
+Write a draft on "best crm for startups" in our brand voice and push it to Arrowsterr.
+```
+
+The AI app reads the brand voice and the brief, creates the draft and requests its [draft check score](/content/agentic-writer/#draft-check-score).
+
+## Errors
+
+| Message | Cause | Resolution |
+| - | - | - |
+| "Files can be up to 8 MB." | The file is too large | Remove embedded images, or split the document |
+| "Upload a .docx, .md, .html or .txt file." | Unsupported file type | Convert the file |
+| "... has no text Arrowsterr can read." | The file is empty or holds only images | Check the file's content |
+| "This file isn't a Word document Arrowsterr can read. Save it as .docx and try again." | Damaged file, or the older `.doc` format | Save it as `.docx` |
+| "Arrowsterr can't open that doc..." | The doc is private and Google Drive isn't connected | Share the doc by link, or connect Google Drive |
+| "That doc has no text yet." | The doc is empty | Add content, then import again |
+| "Paste a full address that starts with https://." | The page address is incomplete | Paste the full URL |
+| "Couldn't read ... Check the address is live and public." | The page returned an error or requires a login | Check the URL in a private window |
+| "... has too little writing to import." | The page has fewer than 50 words in its HTML | Check that the article text loads without JavaScript |
+| "Google Drive can't find that folder with the connected account." | The connected Google account has no access | Share the folder with that account |
+| "This brand has no website in Drafts yet. Open Drafts in the app once to set it up." | The brand isn't set up for drafts | Open the **Drafts** tab once |
+| "... already has a draft..." | Another draft uses the keyword | Update that draft, or send a different keyword |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Drafts API" href="/api-reference/drafts/" description="Create and update drafts from code." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Editor, content score and versions." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="CMS connections, field mapping and schedules." />
+  <LinkCard title="Google Drive and other apps" href="/integrations/" description="Connect accounts for the workspace." />
+</CardGrid>

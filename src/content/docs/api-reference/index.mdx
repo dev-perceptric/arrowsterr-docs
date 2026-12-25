@@ -1,14 +1,23 @@
 ---
 title: "Arrowsterr API reference"
-description: "Base URL, authentication, error format, status codes and versioning for the Arrowsterr REST API, plus links to every endpoint, webhook event and MCP tool."
+description: "Technical reference for the Arrowsterr REST API v1: base URL, conventions, error model, idempotency, rate limits, pagination, versioning and every endpoint."
 sidebar:
   label: "Overview"
   order: 1
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-The Arrowsterr REST API gives your own tools access to your brands, AI visibility, prompts, Topic Bank and Content Plan. It also lets you subscribe to webhooks. Every endpoint returns JSON. The API is on Pro and up.
+The Arrowsterr REST API exposes a workspace's brands, AI visibility metrics, competitors, tracked prompts, Topic Bank, Content Plan and drafts. It accepts and returns JSON over HTTPS, authenticates with a workspace API key, and pushes events to your systems through webhooks.
+
+## Requirements
+
+| Requirement | Value |
+| - | - |
+| Plan | Pro, Agency or Enterprise |
+| Toolset | Any for reads. `POST /drafts`, `PATCH /drafts/{id}` and `POST /drafts/{id}/publish` also need SEO Research |
+| Credential | A workspace API key (`aw_live_…`), created by a workspace admin |
+| Task cost | None. REST requests don't use tasks |
 
 ## Base URL
 
@@ -16,18 +25,18 @@ The Arrowsterr REST API gives your own tools access to your brands, AI visibilit
 https://app.arrowsterr.com/api/v1
 ```
 
-All paths in this reference are relative to the base URL. For example, `GET /brands` means `GET https://app.arrowsterr.com/api/v1/brands`.
+Paths in this reference are relative to the base URL. `GET /brands` means `GET https://app.arrowsterr.com/api/v1/brands`.
 
 ## Authentication
 
-Send your API key in the `X-API-Key` header, or as `Authorization: Bearer <key>`. Keys start with `aw_live_`. You create them in **Settings > Workspace > Slack, API and MCP**.
+Send the key in `X-API-Key`, or as a Bearer token in `Authorization`:
 
 ```bash
 curl https://app.arrowsterr.com/api/v1/me \
   -H "X-API-Key: aw_live_your_key"
 ```
 
-Each key belongs to one workspace. Every request reads and writes that workspace only. See [Authentication](/api-reference/authentication/) for details.
+A key is scoped to one workspace. The API resolves the workspace from the key, so no request takes a workspace id. [Authentication](/api-reference/authentication/) covers key format, storage, rotation and the order in which checks run.
 
 ## Endpoints
 
@@ -35,18 +44,53 @@ Each key belongs to one workspace. Every request reads and writes that workspace
 | - | - | - |
 | GET | [`/me`](/api-reference/me/) | The workspace the key belongs to |
 | GET | [`/brands`](/api-reference/brands/) | The workspace's brands |
-| GET | [`/visibility`](/api-reference/visibility/) | AI visibility by day for a brand, with its top competitors |
+| GET | [`/visibility`](/api-reference/visibility/) | Daily AI visibility for a brand, with its top competitors |
+| GET | [`/visibility/models`](/api-reference/visibility-models/) | AI visibility per AI model, in total and by day |
+| GET | [`/competitors`](/api-reference/competitors/) | Every brand AI names next to yours |
 | GET | [`/prompts`](/api-reference/prompts/) | A brand's tracked prompts and topics |
 | GET | [`/topic-bank`](/api-reference/topic-bank/) | A brand's Topic Bank keywords |
 | GET | [`/calendar`](/api-reference/calendar/) | A brand's Content Plan pieces |
-| GET | [`/webhooks`](/api-reference/webhook-subscriptions/) | Your webhook subscriptions and the list of events |
+| GET | [`/drafts`](/api-reference/drafts/#get-drafts) | Drafts, most recently updated first |
+| POST | [`/drafts`](/api-reference/drafts/#post-drafts) | Create a draft, or update the one with the same `external_id` |
+| GET | [`/drafts/{id}`](/api-reference/drafts/#get-draftsid) | One draft with its text |
+| PATCH | [`/drafts/{id}`](/api-reference/drafts/#patch-draftsid) | Replace a draft's text, title or meta |
+| GET | [`/drafts/{id}/score`](/api-reference/drafts/#get-draftsidscore) | A draft's score, coverage and fixes |
+| GET | [`/drafts/{id}/brief`](/api-reference/drafts/#get-draftsidbrief) | The content brief for a draft |
+| POST | [`/drafts/{id}/publish`](/api-reference/drafts/#post-draftsidpublish) | Send a draft to the brand's connected CMS |
+| GET | [`/webhooks`](/api-reference/webhook-subscriptions/) | Webhook subscriptions and the list of events |
 | POST | [`/webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) | Subscribe a URL to an event |
-| DELETE | [`/webhooks/{id}`](/api-reference/webhook-subscriptions/#delete-webhooksid) | Stop a subscription |
+| DELETE | [`/webhooks/{id}`](/api-reference/webhook-subscriptions/#delete-webhooksid) | Delete a subscription |
 | GET | [`/samples/{event}`](/api-reference/samples/) | A sample payload for an event |
+
+## Request conventions
+
+| Aspect | Behavior |
+| - | - |
+| Request body | JSON, sent with `Content-Type: application/json`. A body that isn't valid JSON is read as an empty object, so the endpoint returns the error for its first missing field |
+| Query numbers | Out-of-range values are clamped to the documented range. A value that isn't a number, or `0`, falls back to the default |
+| Unknown parameters | Ignored |
+| Path ids | Must be URL-encoded. An `external_id` such as `posts/best-crm.md` becomes `posts%2Fbest-crm.md` |
+| Browser calls | The API sends no CORS headers, so a browser blocks cross-origin requests. Call it from a server, which also keeps the key private |
+
+## Response conventions
+
+| Type | Format |
+| - | - |
+| Ids | UUID strings for brands, Content Plan pieces, drafts and webhook subscriptions |
+| Timestamps | ISO 8601 strings, such as `2026-12-15T09:30:12.204Z` |
+| Days | `YYYY-MM-DD` calendar dates in UTC |
+| Percentages | Numbers from 0 to 100, rounded to one decimal. `41` means 41% |
+| Changes | Percentage points, rounded to one decimal |
+| Position | Average rank, rounded to one decimal. `1` is best |
+| Sentiment | Integer from 0 to 100 |
+| Missing values | `null`. A metric that can't be calculated, such as position with zero mentions, is `null`. It's never sent as `0` |
+| Empty lists | `[]` with status `200` |
+
+New fields can appear in any object. Parse by field name and ignore fields you don't recognize.
 
 ## Errors
 
-When a request fails, the response has an HTTP error status and a JSON body with one `error` field. The message is plain text you can show to a person.
+A failed request returns a 4xx or 5xx status and a JSON body with an `error` string:
 
 ```json
 {
@@ -54,50 +98,170 @@ When a request fails, the response has an HTTP error status and a JSON body with
 }
 ```
 
+Some bodies carry more fields:
+
+| Field | Type | When it's present |
+| - | - | - |
+| `error` | string | Always. A readable message. Match on the HTTP status, since the wording can change |
+| `ref` | string | On unexpected server errors. A short code that identifies the failure in Arrowsterr's logs. Include it when you contact support |
+| `limit` | boolean | `true` on a `429` caused by a toolset the plan doesn't include |
+
+```json
+{
+  "error": "Something went wrong with your data. Try again.",
+  "ref": "7KQ2M"
+}
+```
+
 ## Status codes
 
-| Status | Meaning |
-| - | - |
-| 200 | The request worked. |
-| 201 | The webhook subscription was created. |
-| 400 | The request body is not valid. The message says what to fix. |
-| 401 | The API key is missing, does not start with `aw_live_`, was revoked or does not exist. |
-| 402 | The workspace is read-only. |
-| 403 | The workspace's plan does not include the API. |
-| 404 | The brand, its Topic Bank, its Content Plan or the sample event was not found. |
-| 500 | Something failed on the server. The message comes from the database or the server setup. |
+| Status | Meaning | Retry |
+| - | - | - |
+| 200 | The request succeeded | |
+| 201 | A draft or webhook subscription was created | |
+| 400 | A parameter or body field is missing or invalid | No. Fix the request |
+| 401 | The key is missing, malformed, revoked, expired or unknown | No. Replace the key |
+| 402 | The workspace is read-only, for example after a trial ends | No. Pick a plan |
+| 403 | The workspace's plan doesn't include the API | No. Upgrade |
+| 404 | The brand, its site, the draft or the sample event doesn't exist in this workspace | No |
+| 409 | The keyword already has a draft. The message contains that draft's id | No. Update that draft |
+| 429 | The plan doesn't include the SEO Research toolset | No. This status isn't a rate limit here |
+| 500 | The request failed on the server | Yes, with backoff |
 
-These messages come back from every endpoint when the key check fails:
+These errors come from the shared key check, so every endpoint can return them:
 
 | Status | `error` |
 | - | - |
 | 401 | `Add your API key in the X-API-Key header.` |
 | 401 | `This API key is not valid.` |
+| 401 | `This token expired. Your app should refresh it.` |
 | 402 | `This workspace is read-only.` |
 | 403 | `The API is on Pro and up.` |
 | 500 | `The API is not set up on the server.` |
 
+## Idempotency and retries
+
+| Request | Safe to repeat | Notes |
+| - | - | - |
+| Any `GET` | Yes | Reads never change data |
+| `POST /drafts` with `external_id` | Yes | Behaves as an upsert. A repeat updates the same draft and returns `200` with `created: false` |
+| `POST /drafts` without `external_id` | Partly | A repeat returns `409`, because the keyword already has a draft |
+| `PATCH /drafts/{id}` | Yes | The final state is the same. Each call that sends text adds a version to the draft's history and fires `draft.updated` |
+| `POST /drafts/{id}/publish` | Yes | The CMS post created by the first call is updated on later calls |
+| `POST /webhooks` | No | A repeat creates a second subscription, and events arrive twice |
+| `DELETE /webhooks/{id}` | Yes | Returns `200` even when the subscription is already gone |
+
+Retry network failures and `500` responses with exponential backoff. Other 4xx statuses fail again until the request or the workspace changes.
+
+<Tabs syncKey="lang">
+  <TabItem label="JavaScript">
+
+```js
+const BASE = 'https://app.arrowsterr.com/api/v1';
+
+export async function arrowsterr(path, { method = 'GET', body, tries = 4 } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    let res;
+    try {
+      res = await fetch(BASE + path, {
+        method,
+        headers: {
+          'X-API-Key': process.env.ARROWSTERR_API_KEY,
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (err) {
+      if (attempt >= tries) throw err;
+    }
+    if (res?.ok) return res.json();
+    if (res && (res.status < 500 || attempt >= tries)) {
+      const { error, ref } = await res.json().catch(() => ({}));
+      throw new Error(`${res.status} ${error ?? res.statusText}${ref ? ` (ref ${ref})` : ''}`);
+    }
+    await new Promise((r) => setTimeout(r, 500 * 2 ** (attempt - 1) + Math.random() * 250));
+  }
+}
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import os
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+BASE = "https://app.arrowsterr.com/api/v1"
+
+session = requests.Session()
+session.headers["X-API-Key"] = os.environ["ARROWSTERR_API_KEY"]
+session.mount("https://", HTTPAdapter(max_retries=Retry(
+    total=3,
+    backoff_factor=0.5,
+    status_forcelist=[500, 502, 503, 504],
+    allowed_methods=["GET", "PATCH", "DELETE"],
+    raise_on_status=False,
+)))
+
+
+def arrowsterr(method, path, **kwargs):
+    res = session.request(method, BASE + path, timeout=30, **kwargs)
+    if not res.ok:
+        try:
+            body = res.json()
+        except ValueError:
+            body = {}
+        raise RuntimeError(f"{res.status_code} {body.get('error', res.reason)} {body.get('ref', '')}".strip())
+    return res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+The JavaScript helper retries every method, so send an `external_id` when you use it for `POST /drafts`, and avoid it for `POST /webhooks`.
+
 ## Rate limits
 
-The REST API has no per-minute limit. The [MCP server](/api-reference/mcp-tools/) allows 60 tool calls a minute per workspace.
+The REST API has no published per-minute limit and sends no rate limit headers. AI visibility data changes once a day per brand, so one read per brand per day is enough to stay current. The [MCP server](/api-reference/mcp-tools/) is limited to 60 tool calls a minute per workspace.
 
 ## Pagination
 
-The API does not paginate. Each list endpoint returns every item in one response.
+Endpoints return a single page. There are no cursors.
+
+| Endpoint | Maximum items | How to narrow the result |
+| - | - | - |
+| `GET /drafts` | 100 (default 50) | `brand_id`, `source`, and `since` for incremental reads |
+| `GET /competitors` | 50 (default 15), plus your brand | `limit`, `days` |
+| `GET /visibility`, `GET /visibility/models` | 365 days back | `days` |
+| Other list endpoints | Every item | `brand_id` |
+
+To read more than 100 drafts, split the read by `brand_id` and `source`. For ongoing sync, store the highest `updated_at` you've seen and pass it as `since`.
+
+## Data freshness
+
+| Data | Updated |
+| - | - |
+| Visibility, competitors | After each brand's daily check. ChatGPT, Gemini, AI Overview and AI Mode are checked daily, and Claude and Perplexity weekly |
+| Prompts, brands, Content Plan, drafts | Immediately. Reads return the current state |
+
+Each brand's daily check starts at its own time between 00:00 and 20:00 UTC. Subscribe to [`daily.result`](/api-reference/webhooks/#dailyresult) to know when a day's numbers are ready.
 
 ## IDs
 
-Brands, Content Plan pieces and webhook subscriptions have UUIDs. Most endpoints take a `brand_id` query parameter. Get it from [`GET /brands`](/api-reference/brands/).
+Most endpoints take a `brand_id` query parameter. Get it from [`GET /brands`](/api-reference/brands/). An id from another workspace returns `404`, the same as an id that doesn't exist. Drafts can also be addressed by the `external_id` you assign.
 
 ## Versioning
 
-The version is part of the path: `/api/v1`. This reference covers v1.
+The major version is part of the path: `/api/v1`. This reference covers v1.
 
-## Next steps
+## Related
 
 <CardGrid>
-  <LinkCard title="Authentication" href="/api-reference/authentication/" description="Create a key and send it with each request." />
-  <LinkCard title="Webhook events" href="/api-reference/webhooks/" description="Every event Arrowsterr sends, with full payloads." />
-  <LinkCard title="MCP tools" href="/api-reference/mcp-tools/" description="Every tool your AI app can call, with its inputs." />
-  <LinkCard title="API and webhooks guide" href="/developers/api/" description="A short guide to the API and Zapier." />
+  <LinkCard title="Authentication" href="/api-reference/authentication/" description="Key format, headers, rotation and errors." />
+  <LinkCard title="Webhook events" href="/api-reference/webhooks/" description="Delivery semantics and every payload." />
+  <LinkCard title="MCP tools" href="/api-reference/mcp-tools/" description="JSON-RPC methods, OAuth and every tool schema." />
+  <LinkCard title="Integration guide" href="/developers/api/" description="Sync, CI and webhook patterns with code." />
 </CardGrid>

@@ -8,7 +8,7 @@ sidebar:
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Returns a brand's AI visibility for each day in a period, with the competitors AI named most that day. Visibility is the share of AI answers that name the brand.
+Returns a daily time series of a brand's AI visibility, with the 10 most visible competitors and the AI models checked on each day. Visibility is the percentage of AI answers that name the brand.
 
 ```http
 GET https://app.arrowsterr.com/api/v1/visibility?brand_id={brand_id}&days=30
@@ -21,7 +21,7 @@ GET https://app.arrowsterr.com/api/v1/visibility?brand_id={brand_id}&days=30
 | `brand_id` | query | string | Yes | The brand's id, from [`GET /brands`](/api-reference/brands/). |
 | `days` | query | number | No | How many days back to look. Default `30`. Values under 1 become 1 and values over 365 become 365. A missing value, `0` or text uses 30. |
 
-The period starts `days` days before today (UTC) and runs to now.
+The window starts at the UTC date `days` days before today and includes today when today's check has finished. `days=7` can therefore return up to 8 entries.
 
 ## Request
 
@@ -109,14 +109,52 @@ data = res.json()
 | `days[].day` | string | The date, as `YYYY-MM-DD`. |
 | `days[].answers` | number | AI answers checked that day, across every AI. |
 | `days[].visibility` | number | The percent of those answers that name the brand, to one decimal. `0` when there were no answers. |
-| `days[].engines` | array of strings | The AIs checked that day, like `ChatGPT`, `Claude`, `Gemini`, `Perplexity` or `AI Overview`. |
+| `days[].engines` | array of strings | The AIs checked that day, like `ChatGPT`, `Claude`, `Gemini`, `Perplexity`, `AI Overview` or `AI Mode`. |
 | `days[].competitors` | array | Up to 10 other brands named that day, highest visibility first. |
 | `days[].competitors[].name` | string | The competitor's name as AI wrote it. |
 | `days[].competitors[].visibility` | number | The percent of that day's answers that name it, to one decimal. |
 
-:::note
-Some AIs are checked weekly, so `engines` can change from day to day. A day's `visibility` counts only the AIs checked that day. Keep that in mind when you compare two days.
-:::
+## How visibility is calculated
+
+For each day, Arrowsterr adds up answers and mentions across every AI model checked that day:
+
+```text
+visibility = round(mentions / answers × 100, 1)
+```
+
+- An answer counts when the AI returned a response. Failed and empty responses are excluded from both sides.
+- An answer that names the brand several times counts as one mention.
+- Competitor names are merged without regard to case before the top 10 are picked, so `Northwind` and `northwind` are one entry.
+- Every brand on a day shares the same denominator. Visibility values don't add up to 100, because one answer can name several brands.
+
+**Worked example.** A brand tracks 40 prompts. On one day ChatGPT, Gemini and AI Overview each answer all 40, which gives 120 answers. The brand is named in 55 of them, so `visibility` is `55 / 120 × 100 = 45.8`.
+
+## Compare days correctly
+
+ChatGPT, Gemini, AI Overview and AI Mode are checked daily. Claude and Perplexity are checked weekly. The set in `engines` therefore changes between days, and so does the denominator. A move between two days with different `engines` can come from the mix of models alone.
+
+| Goal | Approach |
+| - | - |
+| Compare two days like for like | Use [`daily.result`](/api-reference/webhooks/#dailyresult), which counts only the models checked on both days |
+| Chart one model | Use the `days` array from [`GET /visibility/models`](/api-reference/visibility-models/) and filter by `model` |
+| Report a period | Weight by `answers`, as below. A plain average of daily percentages gives small days too much weight |
+
+```js
+const total = days.reduce((n, d) => n + d.answers, 0);
+const period = total
+  ? days.reduce((sum, d) => sum + d.visibility * d.answers, 0) / total
+  : null;
+```
+
+For exact period totals, read `visibility` from [`GET /competitors`](/api-reference/competitors/), which divides raw mentions by raw answers.
+
+## Edge cases
+
+| Case | Result |
+| - | - |
+| The brand has no checks in the window | `"days": []` with status `200` |
+| Every response failed on a day | The day is left out of `days` |
+| No other brand was named that day | `"competitors": []` |
 
 ## Errors
 
@@ -127,12 +165,13 @@ Some AIs are checked weekly, so `engines` can change from day to day. A day's `v
 | 402 | `This workspace is read-only.` |
 | 403 | `The API is on Pro and up.` |
 | 404 | `Brand not found. Get its id from /api/v1/brands.` The `brand_id` is missing or does not belong to this workspace. |
-| 500 | `The API is not set up on the server.`, or a database error message |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="GET /brands" href="/api-reference/brands/" description="Get the brand_id." />
+  <LinkCard title="GET /visibility/models" href="/api-reference/visibility-models/" description="The same numbers for each AI." />
+  <LinkCard title="GET /competitors" href="/api-reference/competitors/" description="Every brand AI names next to yours." />
   <LinkCard title="daily.result webhook" href="/api-reference/webhooks/#dailyresult" description="Get each day's result pushed to you." />
   <LinkCard title="Read your results" href="/get-started/read-your-results/" description="What visibility means in the app." />
 </CardGrid>

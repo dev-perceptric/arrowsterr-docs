@@ -1,0 +1,275 @@
+---
+title: "Visitor Identification: tag, matching and account scoring"
+description: "Install the Arrowsterr tag, and see how visits are recorded, matched to companies and scored, with consent controls, retention and privacy details."
+sidebar:
+  label: "Visitor Identification"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+Visitor Identification records page views on your site through a JavaScript tag, matches visits to companies by network, and groups them into accounts with a score from 0 to 100. A person is identified only when they submit a form with their email address.
+
+Open it from the sidebar: **Visibility**, then **Visitor Identification**.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Toolset | AI Visibility |
+| Plan | Every plan with AI Visibility |
+| Read, check the tag | Every role |
+| Set up, change the site, email the tag | Editor, admin or owner |
+| Site access | Permission to add a script to the `<head>` of every page |
+| Task cost | None |
+
+Each brand has one site. The site covers its domain and all subdomains.
+
+## Set it up
+
+<Steps>
+
+1. **Enter the website**
+
+   Click **Set up Visitor Identification** if the setup isn't open. Under **What's your website?**, confirm the domain and click **Continue**.
+
+1. **Select the platform**
+
+   Choose WordPress, Shopify, Webflow, Wix, Squarespace, Framer, Google Tag Manager or **Something else**. Arrowsterr reads the home page and marks the detected platform **Found**.
+
+1. **Select who installs the tag**
+
+   **Add it myself** shows the platform's steps. **Email my developer** sends the tag and its placement to an address you enter.
+
+1. **Install the tag**
+
+   Click **Copy code**, add it as described for the platform, publish, and click **I've added it**. If the site already has an Arrowsterr tag, replace it with this one.
+
+1. **Verify**
+
+   Click **Check now**. Arrowsterr fetches the home page and looks for the tag with your site key.
+
+</Steps>
+
+The tag has this form. Copy yours from the app, because `data-site` holds the key of your site:
+
+```html
+<script defer src="https://app.arrowsterr.com/t/script.js" data-site="YOUR_SITE_KEY"></script>
+```
+
+| Platform | Location |
+| - | - |
+| WordPress | The header box of the WPCode plugin |
+| Shopify | `theme.liquid`, above `</head>` |
+| Webflow | Custom code, head |
+| Wix | Custom Code, all pages, head. Requires a paid Wix plan. |
+| Squarespace | Code Injection, header |
+| Framer | Custom code, end of `<head>` |
+| Google Tag Manager | Custom HTML tag with the All Pages trigger |
+| Other | The `<head>` of every page, or the shared header template |
+
+**Check now** reads the HTML of the home page. A tag injected by Google Tag Manager isn't part of that HTML, so the setup is confirmed when the first page view arrives. If the site sends a Content Security Policy, allow `https://app.arrowsterr.com` in `script-src` and `connect-src`.
+
+**Show the tag** displays the code again. **Change site** moves the brand to another domain and keeps the same key.
+
+## How it works
+
+1. **Load.** The tag loads with `defer`. It stops without sending anything when the browser signals Do Not Track or Global Privacy Control, or when consent is off.
+2. **Page view.** The tag sends the path, the referrer, `utm_source`, `utm_medium` and whether the URL carries an ad click id. Route changes in single-page apps count as page views.
+3. **Filtering.** Requests from other domains, bots, link previews, uptime monitors and browser prefetches are dropped.
+4. **Visit.** The page view is added to the visitor's visit for that UTC day.
+5. **Company match.** The network is matched to a company, as described below.
+6. **Time on page.** The time a page is in the foreground is added when the visitor hides or leaves it, up to 30 minutes per page.
+7. **Form.** A submitted form with an email address attaches the person to that day's visit.
+
+New visits appear within seconds.
+
+### What a visit contains
+
+| Field | Detail |
+| - | - |
+| Pages | Paths with timestamps, up to 50 per visit. Query strings and fragments are removed, and a path that contains an email address isn't stored. |
+| Active time | Sum of foreground time |
+| Source | One of the 8 values below |
+| Location | Country and city |
+| Company | Name and domain, when matched |
+| Person | Name, email and form page, after a form submission |
+
+A visit is one visitor on one UTC day. The same browser on another day, or another browser on the same day, is a new visit.
+
+### Sources
+
+The first matching rule sets the source of the visit, based on its first page view:
+
+| Order | Source | Rule |
+| - | - | - |
+| 1 | Ads | `gclid`, `fbclid`, `msclkid` or `li_fat_id` in the URL, or a paid `utm_medium` such as `cpc`, `ppc` or `paid` |
+| 2 | Email | `utm_medium` or `utm_source` contains email or newsletter |
+| 3 | LinkedIn | `utm_source` contains linkedin |
+| 4 | AI | `utm_source` names ChatGPT, OpenAI, Perplexity, Claude, Gemini or Copilot |
+| 5 | Direct | No referrer, or a referrer on your own site. With `utm_medium=social` the source is Social. |
+| 6 | LinkedIn, AI, Search, Email, Social | The referring site belongs to that group. AI uses the [same list of sites](/integrations/google-analytics/#what-you-see-after-you-connect) as Analytics. |
+| 7 | Referral | Any other referrer |
+
+## How companies and people are matched
+
+### Companies
+
+* Arrowsterr looks up the company that the visitor's network belongs to. A company is assigned only when it accounts for at least half of the network.
+* Internet providers, mobile carriers, cloud and hosting networks and your own domain are never reported as companies.
+* The lookup covers public IPv4 addresses. IPv6 visits are recorded without a network match.
+* The result is reused for 30 days for the same network, including a result without a company.
+* New network lookups have a monthly cap for each workspace. Past it, visits are still recorded, without a company from the network. Reused results don't count.
+
+A visit without a match shows as **Unknown visitor**. Traffic from home and mobile connections normally falls in this group.
+
+### People
+
+The tag reads the email and name fields when a form is submitted. Standard HTML forms and embedded HubSpot forms are supported.
+
+| Case | Result |
+| - | - |
+| Work email | Identifies the person, and names the company from the email domain when the network didn't |
+| Free email provider, such as Gmail | Identifies the person only |
+| Disposable email provider | Ignored |
+| Form with a password field | Never read |
+| Form with `data-arrowsterr-ignore`, on the form or a parent element | Never read |
+
+```html
+<form data-arrowsterr-ignore>...</form>
+```
+
+## How the score works
+
+Visits from one company form an account. Its score sums points for each event and halves every event's value every 14 days.
+
+```text
+score = min(100, sum of points × 0.5 ^ (days since the event / 14))
+```
+
+| Rule | Points | Counted when |
+| - | - | - |
+| **Asked for a demo** | 30 | A form is submitted on a page whose path contains demo, contact, sales, quote, trial, book or talk |
+| **Filled a form** | 20 | A form is submitted on any other page |
+| **Saw the demo page** | 15 | A visit includes `/demo`, `/book-a-demo`, `/request-a-demo`, `/get-a-demo` or `/contact-sales` |
+| **Saw pricing** | 12 | A visit includes `/pricing` or `/plans` |
+| **Another person from the team** | 10 | Each identified person after the first |
+| **Compared you with another tool** | 8 | A visit includes `/compare`, `/vs`, `/alternative`, `/alternatives` or a path with `-vs-` |
+| **Came back on another day** | 6 | Each additional UTC day with a visit |
+| **Found you through AI** | 3 | A visit has the source AI |
+| **Read other pages** | 1 each | Pages outside the groups above, up to 10 points in total |
+
+Page rules count once per visit. Pages under the listed paths match too, such as `/pricing/enterprise`. Localized paths such as `/de/preise` don't match.
+
+Example: a contact submitted the form on `/demo` 14 days ago, and returns today to open `/pricing`.
+
+```text
+Asked for a demo           30 × 0.5^(14/14) = 15
+Saw the demo page          15 × 0.5^(14/14) =  7.5 → 8
+Came back on another day    6 × 0.5^0       =  6
+Saw pricing                12 × 0.5^0       = 12
+score = 15 + 8 + 6 + 12 = 41 → Engaged
+```
+
+Each rule's total is rounded before the sum.
+
+### Stages
+
+| Stage | Score |
+| - | - |
+| **Ready to buy** | 60 and up |
+| **Engaged** | 30 to 59 |
+| **Aware** | Under 30 |
+
+Stages are recalculated from the current score. An account without new activity moves down as its points decay. The journey marks the milestones **First visit**, **Became known** (first form), **Engaged** and **Ready to buy** at the time each was first reached.
+
+## Read the page
+
+The page covers the last 30 days, or the newest 2,000 visits when there are more. Scores use the same visits.
+
+| Tile | Definition |
+| - | - |
+| **Visits** | Visitor-days |
+| **Companies** | Distinct matched companies |
+| **Sent by AI** | Visits with the source AI |
+| **Filled a form** | Visits with an identified person |
+| **Ready to buy** | Accounts with a score of 60 or more |
+
+**Visits by day** splits AI from other sources by UTC day. Click a value in **Countries** or **Sources** to filter the visits.
+
+| Tab | Content |
+| - | - |
+| **Accounts** | Companies with score, stage, people, visits and last visit, sorted by score |
+| **Stages** | The same accounts in columns from **Aware** to **Ready to buy** |
+| **Visits** | Every visit, with filters for form fills, matched companies, AI and unknown visitors |
+
+An account opens to its journey: visits, pages, form submissions and the points per rule. A visit opens to its pages and time.
+
+## Privacy
+
+| Topic | Behavior |
+| - | - |
+| Cookies | The tag sets none |
+| IP address | Checked with a company lookup provider to find the company. The address itself isn't stored. |
+| Network hash | An irreversible scrambled copy of the address is kept for 30 days, so the same network isn't looked up twice |
+| Retention | Visits are deleted after 90 days |
+| Browser signals | Visitors with Do Not Track or Global Privacy Control aren't recorded |
+| Domains | Only page views on your domain and its subdomains are accepted |
+
+### Consent
+
+| Call | Effect |
+| - | - |
+| `Arrowsterr.consent(false)` | Stops sending, and stores the choice in the browser's local storage |
+| `Arrowsterr.consent(true)` | Clears the stored choice and allows sending |
+
+Sending is on by default. Connect both calls to your consent banner. For visitors in the EU, the UK and Switzerland, call `Arrowsterr.consent(false)` as the page loads and keep it off until they agree.
+
+The tag reports the first page view as soon as it runs, which can happen before your banner makes that call. To record nothing before consent, configure your consent manager to load the tag only after the visitor agrees. A stored refusal applies to later visits before anything is sent.
+
+Privacy laws differ by country. Mention the tag in your privacy policy and check which rules apply to you.
+
+## Messages
+
+| Message | Cause | Fix |
+| - | - | - |
+| "Enter your site's domain, like acme.com." | The value isn't a valid domain | Enter the domain without a path |
+| "We couldn't open acme.com (...)." | The home page didn't load for Arrowsterr | Check that the site is public and doesn't block automated requests |
+| "Enter a valid email address." | The developer's address is invalid | Correct it |
+
+## Common questions
+
+<details>
+<summary>Why are most visitors unknown?</summary>
+
+Home, mobile and shared networks don't belong to one company. A form submission is the only other way a visit gets a name.
+
+</details>
+
+<details>
+<summary>Why are there no visits?</summary>
+
+Confirm that the tag is on the published page and that its `data-site` value matches **Show the tag**. When you test in your own browser, turn off Do Not Track and Global Privacy Control. Also check that the domain in the setup is the one the pages are served from.
+
+</details>
+
+<details>
+<summary>Why does an account's score fall without new visits?</summary>
+
+Points halve every 14 days, and visits older than 30 days leave the calculation.
+
+</details>
+
+<details>
+<summary>How does this differ from Google Analytics?</summary>
+
+[Analytics](/ai-visibility/analytics/) reports aggregated sessions from GA4. Visitor Identification reports individual visits and the companies behind them, and doesn't need a GA4 property.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Analytics" href="/ai-visibility/analytics/" description="GA4 and Search Console reports." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="The AI answers that send visits." />
+  <LinkCard title="Team and roles" href="/workspace/team-and-roles/" description="Who can set it up." />
+</CardGrid>

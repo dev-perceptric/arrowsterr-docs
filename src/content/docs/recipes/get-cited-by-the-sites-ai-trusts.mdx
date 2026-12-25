@@ -1,6 +1,6 @@
 ---
-title: "Get cited by the sites AI trusts in your market"
-description: "Use the Sources page to find the third-party and review sites AI reads for your prompts, see which prompts cite each page, and target the right ones."
+title: "Runbook: get cited by the sites AI trusts"
+description: "Rank the external sites and pages AI cites for your prompts, filter them by type, build an outreach list, and export it with the get_cited_sources MCP tool."
 sidebar:
   label: "Get cited by trusted sites"
   order: 3
@@ -8,61 +8,140 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-AI answers lean on a short list of outside sites: review sites, lists, forums and news. If those sites name your competitors and skip you, AI tends to do the same. This recipe finds those sites on the **Sources** page and shows you which prompts each one feeds.
+This runbook finds the external pages AI answers cite for your tracked prompts and produces an outreach list of pages that leave your brand out.
 
-**Goal:** get your brand onto the outside pages AI cites for your prompts.
+## Requirements
 
-**Plan:** any plan. Sources is on every plan.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with AI Visibility. The script needs an API key, on Pro or higher. |
+| Role | Viewer |
+| Tasks | 3 per Zippie message, 1 per MCP tool call |
+| Data | Answers with citations in the selected period |
+
+## How sources are counted
+
+```text
+cited in   = answers that cite the site / answers × 100
+type share = citations of one site type / all citations × 100
+```
+
+One answer counts once per site for *cited in*, however many of its pages it links. `www.`, URL fragments and trailing slashes are ignored when pages are grouped.
+
+| Type | Example of the action |
+| - | - |
+| **Reviews** | Collect customer reviews on that profile |
+| **Editorial** | Contact the author with data or a product update |
+| **UGC** | Reply in the thread from an identified account |
+| **Reference** | Correct or add sourced facts under the site's rules |
+| **Corporate** | Ask for inclusion in a list or an integration page |
+| **Competitor** | Publish a stronger page on the same query |
+| **You** | Keep the page accurate and current |
+
+## Procedure
 
 <Steps>
 
-1. **Open the third-party sites**
+1. **Generate the list**
 
-   Open **Sources** and click the **Third-party** tab. It covers news, blogs, forums, reference sites and competitor sites. Keep **By site** on. **Top sites** lists each site with how often it was **Used**, in how many **Answers**, and how many of its **Pages** were cited. Sites with a **Competitor** tag belong to a rival.
+   Click **New chat**, type `/` and select the **Cited source outreach** skill. Name the brand when the workspace has several. Zippie returns a table of sources that don't mention you, the prompts they appear in and what to pitch. It drafts only, and sends nothing.
 
-1. **Open the review sites**
+1. **Narrow the scope**
 
-   Click the **Review sites** tab. It covers review and rating sites such as G2, Capterra and Trustpilot. The sites at the top are the ones AI trusts most for your market.
+   In the same chat, limit the list to one topic, one AI or one site type, for example "Only review sites for the topic CRM pricing".
 
-1. **Narrow to what matters**
+1. **Confirm each page**
 
-   Use **Topic** in the top bar to see the sites for one buying category. Use **Model** to see the sites one AI cites.
+   On **Prompts**, set **Model** to the AI that cites the page and open a listed prompt. **Linked sites** must contain the page, and **Full answer** shows how the AI used it.
 
-1. **Find the exact pages**
+1. **Compare with a competitor**
 
-   Switch to **By link**. **Most cited links** lists each page with **Used**, **Answers** and **Prompts**. Click a page to open its panel. A tag says what kind of page it is, such as **UGC**, **Reviews**, **Editorial**, **Reference** or **Corporate**.
+   On **Competitors**, open a competitor and read **Top sources**, which lists up to 10 sites. **Their site** marks the competitor's domain. The other sites that omit you are candidates.
 
-1. **See which prompts it feeds**
+1. **Act by type**
 
-   In the panel, **Prompts that cite it** lists each prompt whose answers link the page. Click a prompt to read the full answers. Check if your brand is in them. **By model** shows which AIs cite the page, and **First cited** and **Last cited** show when AI started and last linked it.
-
-1. **Check the pages behind a rival**
-
-   Open **Competitors** and click a competitor. Its **Top sources** shows the sites AI cites when it names them. Any outside site on that list that does not mention you is a target.
-
-1. **Act on the list**
-
-   For each target page, pick the move that fits its tag. A review site needs reviews from your customers. A list or editorial page needs the editor to know you exist. A forum thread needs a helpful answer from someone on your team. Where AI cites a competitor's own page, plan a better page of your own in the [Content Plan](/content/content-plan/).
-
-1. **Measure it**
-
-   Come back after a few weeks. Open the same link panel and check **Last cited** and **Prompts that cite it**. Then open the prompts it feeds and look for your brand in **Brand mentions**.
+   Follow the table above. For forum threads, the **Community replies** skill drafts one reply per thread, and you post it yourself.
 
 </Steps>
 
-:::tip
-Click **Open all** on the **By link** view to open the cited links in your browser, up to 300. It is a fast way to read what AI reads.
-:::
+## Expected output
 
-## What good looks like
+A prioritized list with these columns: page URL, site type, cited in, number of prompts, missing brand and requested change.
 
-* The outside pages AI cites most for your topics now mention your brand.
-* The prompts those pages feed start to name you in **Brand mentions**.
-* On the **Owned** tab, more of your own pages are cited over time.
+## Verify
+
+* The external page now names your brand. Check it directly.
+* Later answers that cite the page name your brand in **Brand mentions**.
+* A new run of **Cited source outreach** no longer lists the page.
+
+Compare equal periods before and after. *Cited in* moves with the number of answers, so a short period is noisy.
+
+## Automate
+
+This script exports the most cited external pages to CSV with [`get_cited_sources`](/api-reference/mcp-tools/#get_cited_sources). The tool returns up to 25 sites and 25 pages per call. One call per topic gives a deeper list and uses 1 task each.
+
+```python title="cited_pages.py"
+import csv
+import os
+import sys
+
+import requests
+
+BRAND = os.environ.get("BRAND", "acme.com")
+KEEP = {"Reviews", "Editorial", "UGC", "Reference", "Corporate"}
+
+
+def tool(name, args):
+    res = requests.post(
+        "https://app.arrowsterr.com/api/mcp",
+        headers={"Authorization": f"Bearer {os.environ['ARROWSTERR_API_KEY']}"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+              "params": {"name": name, "arguments": args}},
+        timeout=60,
+    )
+    res.raise_for_status()
+    result = res.json()["result"]
+    if result.get("isError"):
+        raise RuntimeError(result["content"][0]["text"])
+    return result["structuredContent"]
+
+
+brands = tool("list_brands", {})["brands"]
+brand = next(b for b in brands if BRAND in (b["domain"], b["name"], b["id"]))
+
+rows = {}
+for topic in brand["topics"]:
+    try:
+        data = tool("get_cited_sources", {"brand": brand["id"], "topic": topic["name"], "days": 30})
+    except RuntimeError as err:
+        print(f"{topic['name']}: {err}", file=sys.stderr)
+        continue
+    for page in data["pages"]:
+        if page["type"] in KEEP:
+            row = rows.setdefault(page["url"], {**page, "topics": [], "prompts": 0})
+            row["topics"].append(topic["name"])
+            row["prompts"] += page["prompts"]
+
+out = csv.writer(sys.stdout)
+out.writerow(["url", "title", "type", "prompts", "topics"])
+for row in sorted(rows.values(), key=lambda r: -r["prompts"]):
+    out.writerow([row["url"], row["title"], row["type"], row["prompts"], "; ".join(row["topics"])])
+```
+
+Run it with `python cited_pages.py > cited-pages.csv`. A brand has up to 8 topics, so a full export uses at most 9 tasks.
+
+## Errors
+
+| Error | Cause | Fix |
+| - | - | - |
+| `No AI answers for ... in the last 30 days yet.` | The topic has no answers in the period | Raise `days` or wait for the next check |
+| `No topic called "...". Topics: ...` | The topic name doesn't match | Use a name from `list_brands` |
+| `Rate limit: 60 tool calls a minute.` | Too many calls in one minute | Pause between brands |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Sources" href="/ai-visibility/sources/" description="Every tab, view and panel on the Sources page." />
-  <LinkCard title="Win back a lost prompt" href="/recipes/win-back-a-lost-prompt/" description="Write the page that wins a prompt back." />
+  <LinkCard title="See which pages AI cites" href="/ai-visibility/prompts/#see-which-pages-ai-cites" description="Citations per prompt and per AI in the app." />
+  <LinkCard title="Win back a lost prompt" href="/recipes/win-back-a-lost-prompt/" description="Publish a page where a competitor's page is cited." />
+  <LinkCard title="Zippie skills" href="/zippie/skills/" description="Run and write skills." />
 </CardGrid>

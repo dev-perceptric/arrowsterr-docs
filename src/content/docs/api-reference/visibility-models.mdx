@@ -1,0 +1,155 @@
+---
+title: "GET /visibility/models"
+description: "Get a brand's AI visibility split by AI model from the Arrowsterr API: answers, mentions, visibility, position and sentiment, in total and for each day."
+sidebar:
+  label: "GET /visibility/models"
+  order: 6
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Returns a brand's AI visibility broken down by AI model: one aggregate per model for the whole window, and one row per day and model. Use it to chart a single model or to find the models where the brand is weakest.
+
+```http
+GET https://app.arrowsterr.com/api/v1/visibility/models?brand_id={brand_id}&days=30
+```
+
+## Parameters
+
+| Name | In | Type | Required | Description |
+| - | - | - | - | - |
+| `brand_id` | query | string | Yes | The brand's id, from [`GET /brands`](/api-reference/brands/). |
+| `days` | query | number | No | How many days back to look. Default `30`. Values under 1 become 1 and values over 365 become 365. |
+
+The window starts at the UTC date `days` days before today and includes today when today's check has finished.
+
+## Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl "https://app.arrowsterr.com/api/v1/visibility/models?brand_id=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14&days=7" \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const params = new URLSearchParams({
+  brand_id: '3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14',
+  days: '7',
+});
+const res = await fetch(`https://app.arrowsterr.com/api/v1/visibility/models?${params}`, {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { models, days } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/visibility/models",
+    params={"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14", "days": 7},
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+data = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+## Response
+
+`200 OK`
+
+```json
+{
+  "brand": {
+    "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "name": "Acme",
+    "domain": "acme.com"
+  },
+  "models": [
+    { "model": "ChatGPT", "answers": 280, "mentions": 136, "visibility": 48.6, "position": 2.1, "sentiment": 73 },
+    { "model": "Gemini", "answers": 280, "mentions": 106, "visibility": 37.9, "position": 2.8, "sentiment": 69 }
+  ],
+  "days": [
+    { "day": "2026-12-14", "model": "ChatGPT", "answers": 40, "mentions": 20, "visibility": 50, "position": 2, "sentiment": 74 },
+    { "day": "2026-12-14", "model": "Gemini", "answers": 40, "mentions": 15, "visibility": 37.5, "position": 2.7, "sentiment": 70 }
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `brand` | object | The brand's `id`, `name` and `domain`. |
+| `models` | array | One entry per AI model, with totals for the whole period, highest visibility first. |
+| `days` | array | One entry per day and model, oldest day first. Days when a model wasn't checked are left out. |
+| `days[].day` | string | The date, as `YYYY-MM-DD`. |
+
+Every entry in `models` and `days` has these fields:
+
+| Field | Type | Description |
+| - | - | - |
+| `model` | string | The AI, like `ChatGPT`, `Claude`, `Gemini`, `Perplexity`, `AI Overview` or `AI Mode`. |
+| `answers` | number | Answers checked. |
+| `mentions` | number | How many of them named the brand. |
+| `visibility` | number | The percent of answers that name the brand, to one decimal. |
+| `position` | number or null | The brand's average spot in the list an answer names, to one decimal. 1 is best. `null` when it has no mentions. |
+| `sentiment` | number or null | How warmly AI talks about the brand, 0 to 100. `null` when it has no mentions. |
+
+## How the metrics are calculated
+
+Every daily check sends each tracked prompt to each AI model once. An **answer** is one completed response. Failed and empty responses are excluded from every number.
+
+| Metric | Formula | Rounding |
+| - | - | - |
+| `visibility` | `mentions / answers × 100` | One decimal |
+| `position` | `sum of ranks / mentions` | One decimal |
+| `sentiment` | `sum of sentiment scores / mentions` | Integer |
+
+Mentions, ranks and sentiment scores are summed first and divided once, so the values in `models` are weighted by volume. They can differ from the average of the daily values in `days`.
+
+**Worked example.** Over 7 days ChatGPT returned 280 answers and named the brand in 136, with ranks that sum to 286. `visibility` is `136 / 280 × 100 = 48.6` and `position` is `286 / 136 = 2.1`.
+
+## Check frequency by model
+
+| Model | Checked |
+| - | - |
+| ChatGPT, Gemini, AI Overview, AI Mode | Daily |
+| Claude, Perplexity | Weekly |
+
+A weekly model has about one row in `days` for every seven rows of a daily model. When you chart it, connect the points it has. A missing day means no check ran, and it isn't a zero.
+
+## Edge cases
+
+| Case | Result |
+| - | - |
+| No checks in the window | `"models": []` and `"days": []` with status `200` |
+| A model answered but never named the brand | `mentions` is `0`, `visibility` is `0`, and `position` and `sentiment` are `null` |
+| A model isn't checked for this brand | It has no entry |
+
+## Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `Brand not found. Get its id from /api/v1/brands.` The `brand_id` is missing or does not belong to this workspace. |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="GET /visibility" href="/api-reference/visibility/" description="Every AI together, by day." />
+  <LinkCard title="GET /competitors" href="/api-reference/competitors/" description="Every brand AI names next to yours." />
+  <LinkCard title="Read your results" href="/get-started/read-your-results/" description="What each number means." />
+</CardGrid>

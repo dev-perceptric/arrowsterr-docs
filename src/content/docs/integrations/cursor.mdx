@@ -1,6 +1,6 @@
 ---
-title: "Connect Arrowsterr to Cursor with mcp.json"
-description: "Add the Arrowsterr MCP server to Cursor in mcp.json, click Login to approve a workspace, and ask the agent about your AI visibility inside your editor."
+title: "Cursor: mcp.json setup with OAuth or an API key"
+description: "Add the Arrowsterr MCP server to Cursor or another MCP client. mcp.json config, OAuth login, API key header, tasks, rate limit, revocation and errors."
 sidebar:
   label: "Cursor"
   order: 16
@@ -8,20 +8,34 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to add Arrowsterr to Cursor. After you connect, Cursor's agent can read your AI visibility, competitors, sources and Content Plan, and add prompts or plan pieces when you ask. It uses Arrowsterr's MCP server and is on every plan.
+This page covers Cursor, and the same configuration works in other clients that support remote MCP servers over HTTP. Once connected, the agent can call Arrowsterr's tools from the editor.
 
-## Before you start
+## Requirements
 
-- Your workspace is on Starter, Pro, Agency or Enterprise.
-- You are an admin of that workspace. Only admins can approve an app.
+| Requirement | Value |
+| - | - |
+| Plan | Starter, Pro, Agency, Enterprise or the free trial |
+| Role | Admin of the workspace you connect |
+| Tasks | 1 per tool call. See [Tasks and limits](#tasks-and-limits) |
+| Client | Cursor, or another client with remote MCP support |
+
+## Connection details
+
+| Property | Value |
+| - | - |
+| Server URL | `https://app.arrowsterr.com/api/mcp` |
+| Transport | Streamable HTTP. Stateless, with one JSON response per request and no server-sent events |
+| Protocol versions | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` |
+| Capabilities | Tools and prompts |
+| Auth | OAuth 2.1 with PKCE and dynamic client registration, or an API key |
 
 ## Connect Cursor
 
 <Steps>
 
-1. **Add the server to mcp.json**
+1. **Add the server**
 
-   Open `~/.cursor/mcp.json` and add the Arrowsterr server:
+   Add this entry to `~/.cursor/mcp.json`:
 
    ```json title="~/.cursor/mcp.json"
    {
@@ -39,79 +53,105 @@ This page shows how to add Arrowsterr to Cursor. After you connect, Cursor's age
 
 1. **Approve the workspace**
 
-   Your browser opens Arrowsterr at **Connect Cursor to Arrowsterr**. Pick a **Workspace** and click **Allow**.
+   In the browser, on **Connect Cursor to Arrowsterr**, pick a **Workspace** and click **Allow**.
 
-1. **Ask**
+1. **Test the connection**
 
-   Ask the agent about your AI visibility right inside your editor.
+   Ask the agent for your AI visibility over the last 7 days.
 
 </Steps>
 
-You can copy the same JSON from Arrowsterr. Go to **Settings**, then **Slack, API and MCP**, and open **Cursor and other apps** in the **Claude, ChatGPT and Cursor** card.
+You can copy the same JSON from Arrowsterr: **Settings**, then **Integrations**, then **Cursor and other apps** in the **AI apps** card.
 
-## What Cursor can do
+## Authorization
 
-The approval screen lists what the app will be able to do:
+Cursor registers itself with Arrowsterr, opens the consent screen in your browser, and exchanges the returned code for tokens. You don't enter a client ID or secret.
+
+| Token | Lifetime |
+| - | - |
+| Access token | 1 hour. Cursor renews it with the refresh token |
+| Refresh token | Replaced on every renewal |
+
+**Workspace scope.** A connection covers the one workspace picked on the approval screen. To use several workspaces, approve a separate connection for each.
+
+**Approval screen warning.** If Arrowsterr doesn't recognize the address the app returns to, it shows a warning, and you must tick a box before **Allow** works. Continue only if you started the connection yourself.
+
+## Other MCP apps and API keys
+
+A client without OAuth support, or a job without a browser, can send an API key. Keys are created by an admin on Pro and up, and don't expire until revoked. See [Authentication](/api-reference/authentication/).
+
+```json title="mcp.json"
+{
+  "mcpServers": {
+    "arrowsterr": {
+      "url": "https://app.arrowsterr.com/api/mcp",
+      "headers": { "Authorization": "Bearer aw_live_your_key" }
+    }
+  }
+}
+```
+
+Don't commit a file that contains a key.
+
+| | OAuth | API key |
+| - | - | - |
+| Plan | Starter and up, and the free trial | Pro and up |
+| Created by | Approval in the browser | **Create key** in **API keys and Zapier** |
+| Expiry | 1 hour, renewed by the app | None |
+| Header | Set by the app | `Authorization: Bearer` or `X-API-Key` |
+| Use for | MCP | MCP, the REST API, event webhooks and Zapier |
+
+## Available tools
+
+The approval screen summarizes the access:
 
 - Read your AI visibility, competitors, prompts and cited sources
-- Read your Content Plan and Topic Bank, and run keyword research with your plan's tasks
-- Add prompts and Content Plan pieces when you ask it to
+- Read your Content plan and Topic Bank, and run keyword research with your plan's tasks
+- Add prompts and Content plan pieces when you ask it to
 
-See every tool on [MCP server](/developers/mcp/).
+The server also exposes draft tools: create, read, update, score and publish. Each tool declares whether it changes data, which lets the client ask for confirmation before it runs. The [MCP tools reference](/api-reference/mcp-tools/) documents every tool with its input schema.
+
+The server offers four prompts: **Weekly visibility report**, **Content gaps**, **Competitor deep dive** and **Draft in brand voice**.
+
+:::note
+AI answers and cited pages contain text written by other websites. The server labels that text as data and tells the client not to follow instructions inside it.
+:::
 
 ## Tasks and limits
 
-| What | Cost or limit |
+| Call | Tasks |
 | - | - |
-| Any tool call | 1 task |
-| `keyword_research` | 10 tasks, or free when the same search ran in the last 30 days |
-| Calls per minute | Up to 60 for the workspace |
+| Any tool call | 1, including a call that returns an error |
+| `keyword_research` and `domain_overview` | 10, or 0 when the same search ran in the last 30 days |
+| `add_visuals` | 30 when it starts a new run. It only works where visuals are turned on for your workspace. |
 
-## Other MCP apps
+The server accepts 60 tool calls a minute per workspace, shared by every connected app and key. Calls over the limit return an error and use no tasks.
 
-The same JSON works in other apps that support remote MCP servers over HTTP. The app opens a sign-in page the first time.
+## Revoke access
 
-Apps without sign-in can send an API key as a header. API keys are on Pro and up.
+In **Settings**, then **Integrations**, Cursor is listed under **API keys** with "(connected app)" after its name. An admin clicks **Revoke**. The access token and the refresh token stop working immediately.
 
-```text
-Authorization: Bearer aw_live_your_key
-```
+The connection also stops when the person who approved it leaves the workspace or is removed. Delete the entry in `mcp.json` to remove it from Cursor.
 
-## Disconnect
+## Errors
 
-In Arrowsterr, open **Settings**, then **Slack, API and MCP**. Cursor shows in the **API keys** list with "(connected app)" after its name. An admin can click **Revoke**. It stops at once.
-
-## Troubleshooting
-
-| Message | What to do |
-| - | - |
-| "You need to be an admin of a workspace to connect apps. Ask a workspace admin to connect it, or to make you an admin." | Ask an admin to connect, or to make you an admin |
-| "Connecting AI apps is on Starter and up. Upgrade this workspace, or pick another one." | The workspace is on an older plan that is no longer sold. Pick a plan on [Plans and billing](/workspace/plans-and-billing/) |
-| "Sign in to Arrowsterr, or send your API key as a Bearer token or in X-API-Key." | Click **Login** next to arrowsterr in **Cursor Settings → MCP** |
-| "The code is wrong, used or expired. Connect again." | The one-time code lasts 10 minutes. Click **Login** again |
-| "Rate limit: 60 tool calls a minute. Wait a moment and try again." | Wait a minute, then ask again |
-| "The MCP server is on Starter and up." | The workspace is on an older plan that is no longer sold. Pick any current plan |
-
-## FAQ
-
-<details>
-<summary>Where is mcp.json?</summary>
-
-In your home folder, at `~/.cursor/mcp.json`.
-
-</details>
-
-<details>
-<summary>Does Cursor see my other workspaces?</summary>
-
-No. Cursor sees only the workspace you picked when you clicked **Allow**.
-
-</details>
+| Message | Cause | Fix |
+| - | - | - |
+| "You need to be an admin of a workspace to connect apps. Ask a workspace admin to connect it, or to make you an admin." | Your role is Editor or Viewer | Ask an admin to connect it |
+| "Connecting AI apps is on Starter and up. Upgrade this workspace, or pick another one." | The workspace is on an older plan without MCP | Pick a current plan in [Plans and billing](/workspace/plans-and-billing/) |
+| "No request" | The approval page was opened directly | Click **Login** next to arrowsterr |
+| "The code is wrong, used or expired. Connect again." | The authorization code is single use and lasts 10 minutes | Click **Login** next to arrowsterr |
+| "Sign in to Arrowsterr, or send your API key as a Bearer token or in X-API-Key." | The request has no credentials (`401`) | Click **Login** next to arrowsterr |
+| "This API key is not valid." | The app was revoked (`401`) | Click **Login** next to arrowsterr |
+| "This workspace is read-only." | The trial ended or the plan was canceled (`402`) | Pick a plan |
+| "Rate limit: 60 tool calls a minute. Wait a moment and try again." | The workspace passed the limit | Wait a minute |
+| "The MCP server is on Starter and up." | The workspace is on an older plan without MCP (`403`) | Pick a current plan |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="MCP server" description="Every tool, prompt and task cost." href="/developers/mcp/" />
-  <LinkCard title="Claude Code" description="Use Arrowsterr from your terminal." href="/integrations/claude-code/" />
-  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+  <LinkCard title="MCP tools reference" description="Every tool, input schema and task cost." href="/api-reference/mcp-tools/" />
+  <LinkCard title="MCP server" description="Transport, auth and security." href="/developers/mcp/" />
+  <LinkCard title="Claude Code" description="Connect from the terminal." href="/integrations/claude-code/" />
+  <LinkCard title="All integrations" description="Every integration with its plan and role." href="/integrations/" />
 </CardGrid>

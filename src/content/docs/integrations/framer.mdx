@@ -1,6 +1,6 @@
 ---
-title: "Connect Framer and publish to a CMS collection"
-description: "Connect a Framer project with its link and an API key, see how Arrowsterr maps title, body, summary, image and date fields, and publish drafts to your site."
+title: "Framer connector: API key, collection matching and deploys"
+description: "Publish Arrowsterr articles to a Framer CMS collection. Project API key, collection and field matching, item updates, site publish and deploy, and errors."
 sidebar:
   label: "Framer"
   order: 4
@@ -8,119 +8,119 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a Framer project to a brand, how Arrowsterr picks the collection and fields, how to disconnect, and how to fix errors. Publishing to Framer works on every plan. Only admins can connect or disconnect a site.
+The Framer connector writes items to one CMS collection through Framer's Server API. A live publish also publishes the Framer site and deploys it to the custom domain.
 
-## Before you start
+## Requirements
 
-Your Framer project needs a CMS collection for your blog. That collection needs a formatted text field for the article body.
+| Requirement | Value |
+| - | - |
+| Plan | Any plan with SEO Research, or the free trial |
+| Role | Admin to connect or disconnect, editor to publish |
+| Tasks | None |
+| Framer | A CMS collection with a formatted text field |
+| Auth | Project API key. The key works for one project only |
 
 ## Connect your project
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. The connection belongs to the brand on screen.
 
 1. **Pick Framer**
 
-   Under **Connect where you publish**, find **Framer** and click **Connect**.
+   Find **Framer** in the list and click **Connect**.
 
 1. **Copy the project link**
 
-   Click **Open Framer** and open your website project. Copy the project's link from your browser's address bar and paste it into **Project link**.
+   Click **Open Framer**, open the project and copy its URL from the address bar into **Project link**.
 
-1. **Make an API key**
+1. **Create an API key**
 
    In Framer, open **Site Settings**, then **General**, then **API Keys**. Create a key named `Arrowsterr` and paste it into **API key**.
 
 1. **Name the collection (optional)**
 
-   Type the name of your blog collection in **Blog collection**. Leave it empty to use the one that looks like a blog.
+   Enter it in **Blog collection**, or leave the box empty for automatic matching.
 
 1. **Test and connect**
 
-   Click **Test and connect**. Arrowsterr opens the project and shows the collection it will use, like "Collection: Blog".
+   Click **Test and connect**. Arrowsterr opens the project and shows the collection, such as "Collection: Blog".
 
 </Steps>
 
-The key only works with this one project. You can delete it in Framer at any time.
-
 ### Fields
 
-| Field | Example | Required |
+| Field | Required | Example |
 | - | - | - |
-| **Project link** | `https://framer.com/projects/Website--abc123` | Yes |
-| **API key** | | Yes |
-| **Blog collection** | `Blog` | No |
+| **Project link** | Yes | `https://framer.com/projects/Website--abc123` |
+| **API key** | Yes | |
+| **Blog collection** | No | `Blog`, or a collection ID |
 
-## How Arrowsterr picks the collection
+## Collection matching
 
-- If you typed a name, Arrowsterr uses the collection with that name. If none matches, the test fails. Arrowsterr never guesses after a typo.
-- If you left it empty, Arrowsterr uses the first collection named like a blog (blog, posts, articles, news, insights, resources or guides). If none is, it uses the first collection.
-
-## What Arrowsterr sends to Framer
-
-Arrowsterr matches each part of the article to a field in your collection by type and name.
-
-| Publish panel field | Framer field it fills |
+| **Blog collection** | Collection used |
 | - | - |
-| Article body and **Schema (JSON-LD)** | The formatted text field, preferring one named content, body, post, article or text |
-| **Title** | A plain text field named title, name or headline |
-| **Meta description** | A plain text field named summary, excerpt, description, intro, subtitle or teaser |
-| **Featured image URL** | An image field, preferring one named image, cover, thumbnail, hero, featured or main |
-| Publish date | A date field named date, published or publish. Set only when the item is first made |
-| **Slug** | The item's slug, in lowercase letters, numbers and hyphens, up to 100 characters. Made from the title when empty |
+| A name or ID | The collection with that ID or name. Letter case and punctuation are ignored. No match is an error |
+| Empty | The first collection whose name contains a blog term: blog, post, article, news, insights, resources or guide. Otherwise the first collection |
 
-Interactive modules go into the body as self-contained frames.
+The collection and its fields are read again on every publish, so a renamed field is picked up without reconnecting.
 
-If your collection has no title field, the test result says "(no title field: the slug names each post)".
+## Field mapping
 
-## Publish
+Each value goes to the first field of the right type whose name contains one of these words:
 
-**Draft** saves the item as a draft. **Publish now** saves the item, publishes your Framer site and deploys it to your custom domain if you have one. **Schedule** saves a draft now and publishes it at the time you pick.
+| **Publish** window field | Framer field type | Words | If none matches |
+| - | - | - | - |
+| Article body and **Schema (JSON-LD)** | Formatted text | content, body, post, article, text | The first formatted text field |
+| **Title** | Plain text | title, name, headline | Not sent |
+| **Meta description** | Plain text | summary, excerpt, description, intro, subtitle, teaser | Not sent |
+| **Featured image URL** | Image | image, cover, thumbnail, hero, featured, main | The first image field |
+| Publish date, on create only | Date | date, published, publish | Not sent |
 
-Framer does not give Arrowsterr the post's address, so the Publish panel shows no link.
+**Slug** fills the item's slug: lowercase `a-z`, `0-9` and hyphens, up to 100 characters. An empty slug is made from the title. An empty meta description or image is omitted, so the value in Framer stays.
 
-### Update an item
+A collection without a title field still works. The test result then adds "(no title field: the slug names each post)".
 
-Publish again, or click **Sync to CMS** on the draft, to update the same item. If someone deleted the item in Framer, Arrowsterr makes it again. Once an item is live, the panel only offers **Live**.
+The body is sent as HTML. Interactive modules become sandboxed iframes, and images keep their original URLs.
+
+## Create and update
+
+| Action | Behavior |
+| - | - |
+| First publish | Adds an item and stores its ID |
+| Later publishes | Updates the item with that ID |
+| Item deleted in Framer | A new item is created |
+| **Draft** | Saves the item as a draft. The site isn't published |
+| **Publish now** | Saves the item, publishes the site and deploys it to the custom domain |
+| **Schedule** | Saves a draft, then runs the live publish at the chosen time |
+
+:::caution
+A live publish releases **every** unpublished change in the Framer project, because Framer publishes the site as a whole.
+:::
+
+Framer doesn't return the post's URL. The **Publish** window shows no link, and `url` in the `post.published` event is `null`.
 
 ## Disconnect
 
-In **Integrations**, find the project under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Items already published stay in Framer. To fully remove access, delete the API key in Framer too.
+In **Publishing sites**, click **Disconnect** under **Connected sites** and confirm. Items stay in Framer. Delete the API key in Framer to revoke access there.
 
-## Troubleshooting
+## Errors
 
-| Message | What to do |
-| - | - |
-| "Framer said no: No collection named Blog in this project." | Check the spelling of **Blog collection**, or leave it empty |
-| "Framer said no: This project has no CMS collection. Add a blog collection in Framer first." | Add a CMS collection in Framer |
-| "Framer said no: The Blog collection needs a formatted text field for the article." | Add a formatted text field to the collection |
-| "Framer didn't save the item. Try again." | Publish again |
-| "This post is live. Publish now updates it." | Use **Live** to update a live item |
-| "Could not publish: ..." | Framer returned an error. The text after it says why |
+This table lists Framer-specific messages. See [Shared errors](/integrations/#shared-errors) for the rest.
 
-## FAQ
-
-<details>
-<summary>Does Publish now publish my whole Framer site?</summary>
-
-Yes. Framer publishes the site, and Arrowsterr deploys it to your custom domain. Without a custom domain, the deploy step does nothing.
-
-</details>
-
-<details>
-<summary>Can I use a collection that isn't called Blog?</summary>
-
-Yes. Type its exact name in **Blog collection** when you connect.
-
-</details>
+| Message | Cause | Fix |
+| - | - | - |
+| "No collection named Blog in this project." | **Blog collection** matches nothing | Correct the name, or clear the box |
+| "This project has no CMS collection. Add a blog collection in Framer first." | The project has no collections | Create one in Framer |
+| "The Blog collection needs a formatted text field for the article." | No field can hold the body | Add a formatted text field |
+| "Framer didn't save the item. Try again." | The item wasn't found after saving | Publish again |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="CMS publishing reference" description="Field limits, modes and shared behavior." href="/integrations/#fields-sent-to-a-cms" />
+  <LinkCard title="Publishing" description="The Publish window, step by step." href="/content/publishing/" />
   <LinkCard title="Webflow" description="Publish to a Webflow collection." href="/integrations/webflow/" />
-  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
 </CardGrid>

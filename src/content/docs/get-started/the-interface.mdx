@@ -1,69 +1,88 @@
 ---
 title: "Find your way around the Arrowsterr app"
-description: "A tour of the Arrowsterr app: the Visibility, Plan and Create, Publish and Reports sections, the tasks meter, and Zippie, the assistant."
+description: "A tour of the Arrowsterr app: the Zippie Training, Visibility and Content sections of the sidebar, Settings, the tasks meter and the Zippie assistant."
 sidebar:
   label: "The interface"
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-The Arrowsterr app groups its pages into four sections in the left sidebar, one for each step from seeing how AI talks about you to proving the results. This page lists every page in each section, plus the tasks meter and Zippie.
+This page maps the Arrowsterr app: the sidebar sections and pages, the settings groups, how scope works, and how the tasks meter counts usage. The app opens on a chat with Zippie, the assistant, and every other page is in the left sidebar.
+
+## Workspace and brand scope
+
+| Scope | Holds |
+| - | - |
+| Workspace | Members, plan, tasks, API keys, connected apps, workspace alerts |
+| Brand | Prompts, results, competitors, Content Plan, drafts, brand voice, connected sites |
+
+Every page in the Visibility and Content sections shows the brand selected in the app. A workspace can hold several brands, up to its [plan limit](/reference/limits/), and all of them share the same monthly tasks.
 
 ## The sidebar
 
 | Section | Page | What it shows |
 | - | - | - |
-| Visibility | Traffic | Where your site ranks on Google for the keywords you track |
+| Top | New chat | A fresh chat with [Zippie](/zippie/zippie/) |
+| Zippie Training | Knowledge | What Zippie knows about your business. You can add pages and edit them. |
+| Zippie Training | Skills | Ready-made jobs Zippie can do |
+| Zippie Training | Automations | Jobs Zippie runs on a schedule or when something happens |
+| Zippie Training | Email reports | Reports sent by email on a schedule |
 | Visibility | Prompts | Your topics and prompts, with visibility, position and sentiment, and every AI answer |
-| Visibility | Competitors | Share of voice next to each competitor, and the prompts they win |
-| Visibility | Sources | The sites and pages AI reads when it answers: yours, third-party and review sites |
-| Visibility | AI Shopping | How AI answers shopping questions about your products |
-| Plan & Create | Research | Keyword research, domain research and competitive analysis |
-| Plan & Create | Opportunities | Your Content Plan: the keywords that bring buyers, picked by Arrowsterr |
-| Plan & Create | Calendar | The same pieces by date |
-| Publish | Drafts | Outlines, drafts and published articles from the AI Writer |
-| Publish | Integrations | Your CMS connections for publishing |
-| Reports | Reports | Report templates, live links and scheduled emails |
+| Visibility | Analytics | Your Search Console and Google Analytics numbers, with visits from AI |
+| Visibility | Competitors | How often AI names each competitor, and the prompts they win |
+| Visibility | AI Shopping | How AI answers shopping questions about your products. It shows up once you turn it on for the brand, in **Settings > Brand > AI Shopping**. |
+| Visibility | Visitor Identification | Who visits your website |
+| Content | Research | Keywords, domains, backlinks and competitive analysis |
+| Content | Content plan | Every piece you plan, write and publish, on a calendar, in a list or as drafts |
+
+Your chats are listed in the sidebar too. Which pages you can change depends on your role. See [Team and roles](/workspace/team-and-roles/).
 
 ## Settings
 
-**Settings** has three groups:
+**Settings** has four groups:
 
 * **Account**: your profile, password and security, and notifications
-* **Brand**: tone of voice, Brand Kit, guidelines, Google Analytics, AI Shopping, and Slack and alerts
-* **Workspace**: general settings, members, identity and access, the workspace Brand Kit, data retention, Slack, API and MCP, and Plans & billing
+* **Brand**: how the brand on screen sounds and looks, plus Google Analytics, AI Shopping, and Slack and alerts
+* **Workspace**: general settings, members, identity and access, AI, the Workspace Brand Kit, data retention, integrations, and Plans & billing
+* **Jobs**: imports and exports, and background actions
 
-Imports, exports and background actions live under **Jobs**.
+API keys, AI apps and the workspace's Slack, Teams and Discord alerts are all under **Integrations**.
 
 ## The tasks meter
 
-The sidebar shows **Tasks**, with how many you have used this month out of your plan's limit. Click it to open **Plans & billing**. SEO Research, the AI Writer, MCP and skills run on tasks. Tracking your prompts never uses tasks.
+Tasks are the usage unit for SEO Research, the AI Writer, MCP and skills. The sidebar shows **Tasks** with the number used this month and your plan's limit. Click it to open **Plans & billing**. Prompt tracking and the REST API don't use tasks.
 
 | Action | Tasks |
 | - | - |
 | One MCP tool call | 1 |
-| A small AI job: ideas, a summary, prompt suggestions | 3 |
 | A message to Zippie | 3 |
 | A keyword overview or a list of ideas | 10 |
 | A website's keywords, pages and competitors | 10 |
-| A writer agent job: a section, a table or links | 15 |
+| Who links to a site or page | 10 |
+| Learning your brand voice, persona or Brand Kit | 10 |
+| Rewriting a paragraph in a draft | 15 |
 | Google's top 10 for one keyword, every page read | 20 |
 | A competitive analysis | 25 |
-| An interactive element | 25 |
-| A writer agent job that searches the web for stats | 30 |
-| Every page of your site on Google | 40 |
-| A full content brief | 100 |
+| A refresh of a live page | 100 |
 | A full AI Writer article | 200 |
 
-Run out? Buy a task pack from 1,000 tasks for $12. Pack tasks never expire and are used after your monthly tasks. To get more every month, add 1,000 tasks a month for $10 on any plan.
+Tasks are drawn in this order:
+
+1. The plan's monthly tasks, which reset each billing period.
+2. Pack tasks, which never expire. Packs start at 1,000 tasks for $12.
+
+To raise the monthly limit, add 1,000 tasks a month for $10 on any plan. When both sources are empty, actions that need tasks stop until the next period or the next pack. Prompt checks keep running.
+
+**Worked example.** On Starter with both toolsets (1,200 tasks a month), 4 AI Writer articles use 800 tasks and 20 keyword overviews use 200. That leaves 200 tasks, which is enough for one more article.
 
 ## Zippie
 
-Zippie is the assistant built into the app. It reads your data and answers in plain words, with the next step to take. Type a question in the **Ask Zippie** box, or type / to pick a skill.
+Zippie is the assistant built into the app. It answers from your workspace's data and can run skills. Open it with **New chat**, or click **Ask Zippie** at the top of a page to chat beside that page. Type / to pick a skill. A message to Zippie uses 3 tasks.
 
 ## Next steps
 
 <CardGrid>
   <LinkCard title="Read your results" href="/get-started/read-your-results/" description="What each number means." />
   <LinkCard title="Connect your site" href="/get-started/connect-your-site/" description="Traffic from AI and CMS publishing." />
+  <LinkCard title="Meet Zippie" href="/zippie/zippie/" description="Ask questions and hand over work in plain words." />
 </CardGrid>

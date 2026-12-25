@@ -3,12 +3,12 @@ title: "Webhook events"
 description: "Every webhook event Arrowsterr sends: when it fires, a full example payload and each field, plus delivery timeouts, retries and unsubscribing with a 410."
 sidebar:
   label: "Webhook events"
-  order: 11
+  order: 14
 ---
 
 import { CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
 
-Arrowsterr sends a webhook to your URL when something happens in your workspace, like a daily visibility result or a finished content brief. You subscribe with [`POST /webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) or through Zapier. Webhooks are on Pro and up.
+Webhooks push workspace events to your HTTPS endpoint as JSON. Create subscriptions with [`POST /webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) or through Zapier. Webhooks need Pro, Agency or Enterprise.
 
 ## Events
 
@@ -18,6 +18,8 @@ Arrowsterr sends a webhook to your URL when something happens in your workspace,
 | [`visibility.alert`](#visibilityalert) | A brand's visibility moves by your alert size, or a competitor overtakes it |
 | [`brief.ready`](#briefready) | A content brief is ready |
 | [`post.published`](#postpublished) | A draft is published live to a CMS |
+| [`draft.created`](#draftcreated) | A draft comes in from outside the app |
+| [`draft.updated`](#draftupdated) | A draft is updated from outside the app |
 | [`shopping.alert`](#shoppingalert) | AI Shopping finds a price, stock, reseller or product share problem |
 
 Subscribe to `*` to get every event.
@@ -34,16 +36,74 @@ Content-Type: application/json
 {"event":"daily.result","brand":{"id":"3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14","name":"Acme","domain":"acme.com"},"day":"2026-11-14","visibility":41,"previous":45.8,"change":-4.8,"competitors":[{"name":"Northwind","visibility":43.5}]}
 ```
 
-- The body always has an `event` field with the event name. The other fields depend on the event.
-- Every subscription that matches the event, or that listens to `*`, gets its own delivery.
-- Arrowsterr waits up to 10 seconds for your response.
-- Arrowsterr sends events only while the workspace's plan includes the API. On a lower plan, nothing is sent.
+| Property | Value |
+| - | - |
+| Method | `POST` |
+| Content type | `application/json` |
+| Envelope | A flat object with an `event` string. The other fields depend on the event |
+| Fan-out | One request per matching subscription, sent in parallel. A subscription matches on its event or on `*` |
+| Timeout | 10 seconds |
+| Guarantee | At most once. There are no retries |
+| Ordering | Not guaranteed between events |
+| Signature | None |
+| Plan check | Made at send time. When the plan doesn't include the API, nothing is sent and the subscription is kept |
+
+The payload has no delivery id and no send timestamp. Build an idempotency key from its fields:
+
+| Event | Key |
+| - | - |
+| `daily.result`, `visibility.alert` | `event`, `brand.id`, `day` |
+| `shopping.alert` | `event`, `brand.id`, `day` and a hash of `reasons` |
+| `brief.ready` | `event`, `item_id` |
+| `post.published` | `event`, `url` |
+| `draft.created`, `draft.updated` | `event`, `draft.id`, `draft.updated_at` |
+
+### Receive events
+
+Acknowledge first and process afterwards, so slow work doesn't run into the 10-second timeout:
+
+```js
+import express from 'express';
+
+const app = express();
+const seen = new Set(); // use a database or Redis in production
+
+app.post(`/hooks/${process.env.HOOK_SECRET}`, express.json(), (req, res) => {
+  const event = req.body;
+  if (typeof event?.event !== 'string') return res.sendStatus(400);
+  res.sendStatus(200);
+
+  const key = [event.event, event.brand?.id ?? event.item_id ?? event.draft?.id ?? event.url, event.day ?? event.draft?.updated_at ?? ''].join(':');
+  if (seen.has(key)) return;
+  seen.add(key);
+
+  queueMicrotask(() => handle(event).catch(console.error));
+});
+
+async function handle(event) {
+  switch (event.event) {
+    case 'visibility.alert':
+      return notify(`${event.brand.name}: ${event.reasons.join('. ')}`);
+    case 'draft.created':
+    case 'draft.updated':
+      return syncDraft(event.draft.id);
+  }
+}
+```
 
 ### Retries
 
-Arrowsterr sends each event once. It does not retry when your server is down, times out or returns an error. Apart from `410`, the status code you return makes no difference.
+Arrowsterr sends each event once. It doesn't retry when your server is down, times out or returns an error. Apart from `410`, the status code you return has no effect.
 
-If you need every event, use [`GET /visibility`](/api-reference/visibility/) or [`GET /calendar`](/api-reference/calendar/) to fill gaps.
+Treat webhooks as a low-latency signal and the REST API as the source of truth. A scheduled reconciliation closes any gaps:
+
+| Event | Reconcile with |
+| - | - |
+| `daily.result`, `visibility.alert` | [`GET /visibility`](/api-reference/visibility/) once a day |
+| `brief.ready` | [`GET /calendar`](/api-reference/calendar/), filtered on `brief_status` |
+| `post.published` | [`GET /calendar`](/api-reference/calendar/), filtered on `status` |
+| `draft.created`, `draft.updated` | [`GET /drafts?since=…`](/api-reference/drafts/#incremental-sync) |
+| `shopping.alert` | The app. AI Shopping data isn't in the REST API |
 
 ### Unsubscribe with 410
 
@@ -58,11 +118,11 @@ app.post('/arrowsterr-hook', (req, res) => {
 
 ### Verify deliveries
 
-Arrowsterr does not sign deliveries. Requests carry no signature header, so you cannot check that a request came from Arrowsterr.
+Deliveries aren't signed, so a request can't be proven to come from Arrowsterr. Reduce the risk on your side:
 
-:::tip
-Use a long, random path in your webhook URL and keep it private. Check that the body has an `event` field you expect before you act on it.
-:::
+- Put a long random secret in the URL path or query string, and reject requests without it. The full URL is sent as you registered it.
+- Validate `event` and the ids in the body against values you expect.
+- For anything sensitive, use the payload only as a trigger and read the current state from the REST API with your key.
 
 ## daily.result
 
@@ -102,7 +162,14 @@ Fires each time a brand's AI answers are checked and its numbers for the day are
 | `change` | number or null | `visibility` minus `previous`, in points, to one decimal. `null` when `previous` is `null`. |
 | `competitors` | array | Up to 5 other brands, highest visibility first, each with `name` and `visibility`. |
 
-When there is a previous day, `visibility`, `previous` and `competitors` count only the AIs checked on both days. Claude and Perplexity are checked weekly, so this keeps the two days comparable. When there is no previous day, they count every AI that answered that day.
+### How the comparison works
+
+1. Arrowsterr looks for the most recent day with data in the 14 days before `day`.
+2. When there is one, `visibility`, `previous` and `competitors` count only the AI models that answered on both days. Claude and Perplexity are checked weekly, so this keeps both sides on the same set of models.
+3. `change = round(visibility − previous, 1)`.
+4. When there's no earlier day, `previous` and `change` are `null`, and every model that answered counts.
+
+Because of step 2, `visibility` here can differ from the same day in [`GET /visibility`](/api-reference/visibility/), which always counts every model. Store the two series separately.
 
 ## visibility.alert
 
@@ -110,8 +177,8 @@ When there is a previous day, `visibility`, `previous` and `competitors` count o
 
 Fires right after `daily.result`, when either of these is true:
 
-- The brand's visibility moved up or down by at least your alert size. The alert size is the brand's own setting, or the workspace's when the brand has none. The default is 5 points. You can pick 3, 5, 10 or 15.
-- A competitor is now above the brand, and it was at or below the brand on the previous day.
+- **Movement:** `abs(change)` is at least the alert size. The alert size is 3, 5, 10 or 15 points. The brand's setting applies first, then the workspace's, then the default of 5.
+- **Overtaken:** a competitor is now above the brand, and it was at or below the brand's visibility on the previous day. A competitor that wasn't named on the previous day counts as 0.
 
 It needs a previous day to compare with, so a brand's first check never sends it.
 
@@ -182,14 +249,51 @@ Fires when a draft is published live to a connected CMS. Scheduled posts send it
 | - | - | - |
 | `event` | string | `post.published` |
 | `title` | string | The post's title. |
-| `url` | string | The live URL of the post. |
-| `cms` | string | The CMS: `wordpress`, `webflow`, `framer`, `shopify`, `hubspot`, `ghost`, `wix` or `webhook`. |
+| `url` | string or null | The live URL of the post. `null` when the CMS didn't give one back. |
+| `cms` | string | The CMS: `wordpress`, `webflow`, `framer`, `shopify`, `hubspot`, `ghost`, `wix`, `contentful`, `sanity`, `strapi` or `webhook`. |
+
+## draft.created
+
+Fires when a draft comes in from outside the app. That covers your own AI through the MCP server, the API, an uploaded file, a Google Doc, a Google Drive folder and a live page. Drafts the AI Writer makes don't send it.
+
+```json
+{
+  "event": "draft.created",
+  "draft": {
+    "id": "b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 1840,
+    "brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "source": "api",
+    "external_id": "posts/best-crm.md",
+    "source_url": null,
+    "published_url": null,
+    "updated_at": "2026-12-15T09:30:12.204Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a&brand=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"
+  }
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `event` | string | `draft.created` |
+| `draft` | object | The draft, in the same shape the API returns. See [the draft object](/api-reference/drafts/#the-draft-object). |
+
+The payload leaves out the text. To read it, call [`GET /drafts/{id}`](/api-reference/drafts/#get-draftsid) with `draft.id`.
+
+## draft.updated
+
+Fires when a draft is updated from outside the app, including when a Google Drive folder syncs. Edits people make in the Arrowsterr editor don't send it.
+
+The payload is the same as [`draft.created`](#draftcreated), with `draft.updated` as the `event`.
 
 ## shopping.alert
 
 <Badge text="Alert" variant="caution" />
 
-Fires when AI Shopping finds a problem with a brand's products in ChatGPT or Google AI Mode. Each problem is sent once. A delivery holds up to 8 reasons.
+Fires when AI Shopping finds a problem with a brand's products in ChatGPT or Google AI Mode. Each product problem is sent at most once a day, and a reseller that isn't on the retailer list at most once a month. A delivery holds up to 8 reasons.
 
 ```json
 {

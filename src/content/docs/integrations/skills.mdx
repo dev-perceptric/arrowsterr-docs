@@ -1,6 +1,6 @@
 ---
-title: "Zippie skills: playbooks for SEO, AI visibility and writing"
-description: "Every built-in Zippie skill by group, what each one does, how to run one with / in a chat, how to copy and edit skills, and how skills use your plan's tasks."
+title: "Zippie skill catalog: 55 built-in skills, results and task costs"
+description: "Reference for every built-in Zippie skill by group: what it does, Quick and Deep runs, results, role requirements, change approval and task costs."
 sidebar:
   label: "Skills"
   order: 17
@@ -8,20 +8,27 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page explains skills in Zippie, the AI agent inside Arrowsterr. A skill is a playbook Zippie follows for one job, like a site health check or a content brief. You will find every built-in skill by group, how to run one, how to make your own, and how skills use tasks.
+A skill is a set of instructions that Zippie, the AI agent inside Arrowsterr, follows for one type of job. This page is the catalog of built-in skills. [Skills in Zippie Training](/zippie/skills/) covers the `SKILL.md` format and validation.
 
-## Find your skills
+## Requirements
 
-In the sidebar, click **Zippie** at the top, then click **Skills**. The **Explore skills** page lists every skill. Use **Find a skill** to search, or pick a group tab such as **Technical SEO** or **Writing**. **Your skills** shows the ones you or your team made.
-
-Each skill shows:
-
-| Label | What it tells you |
+| Requirement | Value |
 | - | - |
-| **Quick** or **Deep** | How big the job is. Deep skills take longer, like a crawl of a whole site |
-| **Result** | What you get, like **Report**, **Changes to approve** or **Card you save** |
-| **Group** | Which group it belongs to |
-| **Tools** | The Arrowsterr tools it uses, like `crawl_site` or `get_prompt_answers` |
+| Plan | Any plan, or the free trial |
+| Toolset | Skills that read research or write articles need SEO Research |
+| Role | Any role can run a skill that answers a question. Editor to change content, prepare site changes, or create and edit skills |
+| Tasks | 3 per message, plus the cost of each job the skill starts. See [Task costs](#task-costs) |
+| Publishing site | Required by skills with the result **Changes to approve** |
+
+## Skill properties
+
+In the sidebar, click **Zippie Training**, then **Skills**. **Find a skill** searches the list, and the menu next to it filters by group, **Workspace** or **Personal**. A card opens the full instructions.
+
+| Property | Values | Meaning |
+| - | - | - |
+| Speed | **Quick**, **Deep** | Expected size of the job. A **Deep** skill can crawl a site or read many pages |
+| **Result** | Such as **Report**, **Changes to approve** or **Card you save** | What the skill returns |
+| Scope | **System**, **Workspace**, **Personal** | Who sees the skill and who can edit it |
 
 ## Run a skill
 
@@ -29,27 +36,29 @@ Each skill shows:
 
 1. **Open a chat**
 
-   In Zippie, click **New chat**.
+   Click **New chat** at the top of the sidebar.
 
-1. **Type a slash**
+1. **Open the skill menu**
 
-   Type `/` in the message box, or click the **Skills** button next to it. A menu of skills opens, sorted by group.
+   Type `/` in the message box, or click **Skills** next to it.
 
-1. **Pick a skill**
+1. **Pick a skill and add the input**
 
-   Pick one and add what Zippie needs, like a page address or the text to check. Then send.
+   Add the page address, keyword or text that the skill needs, then send.
 
 </Steps>
 
-You can also open a skill on the **Skills** page and click **Use in chat**. Zippie can pick a skill on its own too, when your message matches what the skill is for.
+**Use** on a card, or **Use in chat** on the skill's page, starts a chat with the skill selected.
 
-:::note
-Skills that end in **Changes to approve** never change your site on their own. Zippie shows a review card in the chat. You approve and apply the changes, and you can undo them. These skills need a connected [publishing site](/integrations/).
-:::
+If no skill is selected, Zippie compares the message with the skill descriptions and applies the one that matches, if any. The answer shows which skill was used.
+
+### Approval of site changes
+
+Skills with the result **Changes to approve** don't write to your site. They produce a review card in the chat with the proposed changes. An editor approves and applies them, and can undo them. See [Site fixes](/zippie/zippie/#site-fixes).
 
 ## Built-in skills
 
-Arrowsterr writes and updates the built-in skills, called **System** skills. They are the same in every workspace.
+Built-in skills have the **System** scope. Arrowsterr maintains them, and they are the same in every workspace.
 
 ### Technical SEO
 
@@ -72,10 +81,10 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 
 | Skill | What it does |
 | - | - |
-| Cluster link plan | For one cluster from Opportunities: which pages link to the pillar, which the pillar links to, and the anchor for each |
-| Add internal links | Links each post to up to 3 related pages, using words already in the text |
+| Cluster link plan | For one topic cluster in your Content Plan: which pages link to the pillar, which the pillar links to, and the anchor for each |
+| Internal links | Links each post to up to 3 related pages, using words already in the text |
 | Orphan page rescue | Finds pages nothing else links to, and the older posts that should link to them |
-| Link a new post | Finds 3 to 5 older posts on the new post's topic and adds a link from each |
+| New post links | Finds 3 to 5 older posts on the new post's topic and adds a link from each |
 | Anchor text review | Finds vague anchors like "click here" and anchors that repeat one keyword too often |
 | Cannibalization check | Finds keywords where two of your pages swap places in Google, and says whether to merge, redirect or split them |
 
@@ -83,11 +92,15 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 
 | Skill | What it does |
 | - | - |
-| Meta titles and descriptions | SEO titles and meta descriptions that earn the click, prepared for your CMS |
+| Meta titles and descriptions | SEO titles and meta descriptions, prepared for your CMS |
 | FAQ sections | FAQ sections built from the questions buyers ask AI, with FAQ structured data |
 | Content refresh | Marks each dated fact on a live page as current, stale or to check, then plans the update |
 | Answer-first rewrite | Rewrites a section so it answers its question in the first sentence |
-| Content brief | A brief for one keyword: the reader, the angle, the outline, the questions to answer and what competitors and AI say |
+| Content brief | A brief for one keyword, written in the chat: the reader, the angle, the outline, the questions to answer and what competitors and AI say |
+| Top 10 results | Reads the pages on Google's first page for a keyword and shows what they cover |
+| Outline | Builds an outline and puts it in Drafts |
+| Full article | Writes a full article and puts it in Drafts |
+| Drafts to review | Lists your drafts, with what to do first |
 
 ### AI visibility
 
@@ -97,14 +110,14 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 | Competitor teardown | Why AI picks a competitor over the brand, and how to close the gap |
 | Prompt finder | Suggests prompts to track from the Content Plan, the market and competitors, without repeats |
 | Cited source outreach | The sources AI cites most that never mention the brand, and what to pitch each one |
-| Community replies | Helpful, honest replies for the Reddit and forum threads AI quotes |
+| Community replies | Replies for the Reddit and forum threads AI quotes |
 
 ### Research and reports
 
 | Skill | What it does |
 | - | - |
 | Content gaps | Topics competitors get cited or rank for that the brand doesn't cover |
-| Cluster review | Checks the Opportunities clusters: pillars, pages in the wrong cluster, clusters to merge or split, and which to work on first |
+| Cluster review | Checks the topic clusters in your Content Plan: pillars, pages in the wrong cluster, clusters to merge or split, and which to work on first |
 | Rank drop explainer | Why a keyword fell: the page changed, a competitor moved up, links were lost, or two pages split the traffic |
 | Monthly SEO report | Rankings, AI visibility, posts published and the next 3 moves, for the last month |
 
@@ -113,10 +126,10 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 | Skill | What it does |
 | - | - |
 | Writer persona | Builds or updates the brand's writer persona from its own site and posts |
-| Humanize in our voice | Rewrites text that sounds like AI so it reads like the brand wrote it, keeping every fact |
+| Brand voice rewrite | Rewrites text that sounds like AI so it reads like the brand wrote it, keeping every fact |
 | Anti-AI review | A strict review for AI tells, with a verdict (Clean, Passes with flags or Fails) and the lines to fix |
 | 47-pattern check | Checks text against 47 AI writing patterns, report only |
-| Fix default structure | Finds the default shapes AI writing falls into and reorders the piece |
+| Structure fix | Finds the default shapes AI writing falls into and reorders the piece |
 | Claim check | Lists every factual claim as supported, unsupported or uncertain, with a fix for each |
 | Fact-safety check | Compares two versions of a text and flags any number, date, name, quote, link or hedge that changed or went missing |
 | House lint | Checks text against the house rules, like sentence length, banned words and reading level |
@@ -133,69 +146,50 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 
 | Skill | What it does |
 | - | - |
-| Create a skill | Writes a new skill and shows it on a card to save as **Personal** or for the whole **Workspace** |
-| Add to Knowledge | Turns a page, a file or a note into Knowledge pages (Brand, Product, Competitor, Proof, Persona, Style) and shows a card to save them |
+| Skill builder | Writes a new skill and shows it on a card to save as **Personal** or for the whole **Workspace** |
+| Knowledge entry | Turns a page, a file or a note into Knowledge pages (Brand, Product, Competitor, Proof, Persona, Style) and shows a card to save them |
 
-## Make your own skills
+## Custom skills
 
-The **Skills** page has three lists: **Workspace**, **Personal** and **System**.
+| Scope | Visible to | Edited by |
+| - | - | - |
+| **System** | Every workspace | Read only |
+| **Workspace** | Everyone in the workspace | Editors and admins |
+| **Personal** | You | You |
 
-- **Workspace** skills are shared with everyone in the workspace.
-- **Personal** skills are yours.
-- **System** skills are read only.
+- **Copy a built-in skill.** Open it and click **Copy to edit**. The copy is added to **Personal** with "(copy)" after its name.
+- **Write a new one.** Click **New skill**, or run **Skill builder** in a chat to have Zippie write it.
+- **Edit.** Switch between **Preview** and **Edit**. Changes autosave.
+- **Delete.** Click **Delete skill** and confirm. Chats that used the skill are kept.
 
-To change a system skill, open it and click **Copy to edit**. Arrowsterr adds a copy to **Personal** named "(copy)" after the original. Switch between **Preview** and **Edit** to change it. Your changes save on their own.
+A skill holds up to 12 files of 40,000 characters each. [SKILL.md format](/zippie/skills/#skillmd-format) lists the header fields and [validation errors](/zippie/skills/#validation-errors).
 
-To start from scratch, click the plus next to **Workspace** or **Personal**. You can also ask Zippie to use **Create a skill** after you walk it through a job.
-
-Editors and admins can create, edit and delete skills. Deleting a skill asks first. Chats that used it stay.
-
-## How skills use tasks
-
-Skills run inside Zippie, so they use your plan's tasks like any Zippie chat.
+## Task costs
 
 | Action | Tasks |
 | - | - |
 | Each message you send to Zippie | 3 |
-| Alt text for images | 2 per image |
+| Google's top 10 for one keyword | 20 |
+| An article by the AI Writer | 200 |
+| Alt text | 2 per image |
 | SEO titles and meta descriptions | 1 per page |
 | Structured data | 1 per 10 pages, at least 1 |
 | FAQ sections | 5 per page |
 | Internal links | 3 per page |
 
-The last five rows apply when Zippie prepares site changes for a skill. Zippie asks before it starts a large one. When your tasks run out, buy a task pack or wait for your monthly reset. See [Plans and billing](/workspace/plans-and-billing/).
+The last five rows apply when Zippie prepares site changes.
 
-:::tip
-In Claude, ChatGPT or Cursor, Arrowsterr's [MCP server](/developers/mcp/) offers three ready-made prompts: **Weekly AI visibility report**, **Find content gaps** and **Competitor deep dive**. Each tool call there uses 1 task.
-:::
+```text title="Example: FAQ sections for 12 pages"
+1 message × 3 + 12 pages × 5 = 63 tasks
+```
 
-## FAQ
-
-<details>
-<summary>Can viewers use skills?</summary>
-
-Viewers can run skills that answer questions. They can't prepare site changes, change the Content Plan or save skills. Zippie suggests asking an editor.
-
-</details>
-
-<details>
-<summary>Does a skill change my site without asking?</summary>
-
-No. Site changes always go to a review card. Nothing goes live until you approve it.
-
-</details>
-
-<details>
-<summary>Why did Zippie pick a skill I didn't choose?</summary>
-
-Zippie reads each skill's description. When your message matches one, it uses that skill. The chat shows which skill it used.
-
-</details>
+When the remaining tasks don't cover an action, it's refused before it starts. See [How tasks are counted](/workspace/plans-and-billing/#how-tasks-are-counted).
 
 ## Related
 
 <CardGrid>
+  <LinkCard title="Skills in Zippie Training" description="SKILL.md format, limits and errors." href="/zippie/skills/" />
+  <LinkCard title="Automations" description="Run a skill on a schedule or an event." href="/zippie/automations/" />
   <LinkCard title="MCP server" description="Use Arrowsterr from Claude, ChatGPT or Cursor." href="/developers/mcp/" />
-  <LinkCard title="All integrations" description="Connect a CMS so skills can prepare changes." href="/integrations/" />
   <LinkCard title="Plans and billing" description="Tasks, resets and task packs." href="/workspace/plans-and-billing/" />
 </CardGrid>

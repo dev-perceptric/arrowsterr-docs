@@ -1,173 +1,256 @@
 ---
-title: "Publish articles to WordPress, Webflow, Shopify and more"
-description: "Connect WordPress, Webflow, Framer, Shopify, HubSpot, Ghost, Wix or a webhook, then publish drafts live, as drafts, or on a schedule with SEO fields and schema."
+title: "Publishing: CMS connections, field mapping and schedules"
+description: "Connect a CMS or webhook, see which fields each platform receives, and how scheduling, retries, updates, deduplication and JSON-LD output work."
 sidebar:
   label: "Publishing"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr publishes finished drafts straight to your site. Connect your CMS once on the **Integrations** page, then publish each article live, as a draft, or on a schedule.
+Arrowsterr publishes drafts to ten CMS platforms or to your own HTTPS endpoint. Each publish sends the article body, metadata, featured image and JSON-LD in the format the platform accepts. Later publishes of the same draft to the same site update the same post.
 
-Each brand has its own publishing sites. A draft can only go to its own brand's sites.
+## Requirements
 
-## Who can do what
-
-| Action | Who |
+| Action | Role |
 | - | - |
-| Connect, move or disconnect a site | Admins and owners |
-| Publish a draft, or sync it | Editors, admins and owners |
-| See connected sites | Everyone |
+| Connect, move or disconnect a site | Admin or owner |
+| Publish, update or schedule a post | Editor, admin or owner |
+| View connected sites | Any |
 
-Other people see the **Connect** buttons turned off, with "Admins connect sites".
+Publishing is included on every plan with SEO Research and costs 0 tasks. Publishing through the [REST API](/api-reference/drafts/) requires Pro or higher. A site belongs to one brand, and a draft can only go to its own brand's sites.
 
 ## Connect a site
 
-Open **Integrations** in the sidebar, under **Publish**. Under **Connect where you publish**, click **Connect** next to your platform. Arrowsterr tests the keys before it saves them.
+Open **Content plan > Publishing sites**, click **Connect** on a platform, enter the credentials and click **Test and connect**. Credentials are tested against the platform before they're saved.
 
-| Platform | What you need |
-| - | - |
-| **WordPress** | One click: type your site address, click **Connect with WordPress**, and approve the connection in WordPress. Or use a **Site address**, **Username** and **Application password**. |
-| **Webflow** | **Sign in with Webflow** and pick your site. Or use an **API token** and **Blog collection ID**, plus optional field slugs. |
-| **Framer** | **Project link**, **API key** and an optional **Blog collection** |
-| **Shopify blog** | Type your store address and click **Connect with Shopify**. Or use the **Store address**, an **Admin API token** and the **Blog ID**. |
-| **HubSpot** | **Sign in with HubSpot** and pick your account. Or use a **Private app token** and **Blog ID**. |
-| **Ghost** | **API URL** and **Admin API key**, from a custom integration |
-| **Wix** | **API key** with Wix Blog and Members permissions, and **Site ID** |
-| **Webhook** | **Your site's address** and an optional **Signing secret**. Arrowsterr sends each article as JSON. Use the secret to check the `X-Arrowsterr-Signature` header. |
+| Platform | One-click option | Manual credentials |
+| - | - | - |
+| [**WordPress**](/integrations/wordpress/) | **Connect with WordPress** | **Site address**, **Username**, **Application password** |
+| [**Webflow**](/integrations/webflow/) | **Sign in with Webflow** | **API token**, **Blog collection ID**, optional field slugs |
+| [**Framer**](/integrations/framer/) | No | **Project link**, **API key**, optional **Blog collection** |
+| [**Shopify blog**](/integrations/shopify/) | **Connect with Shopify** | **Store address**, **Admin API token**, **Blog ID** |
+| [**HubSpot**](/integrations/hubspot/) | **Sign in with HubSpot** | **Private app token**, **Blog ID** |
+| [**Ghost**](/integrations/ghost/) | No | **API URL**, **Admin API key** |
+| [**Wix**](/integrations/wix/) | No | **API key** with Blog and Members permissions, **Site ID** |
+| [**Contentful**](/integrations/contentful/) | No | **Space ID**, **Personal access token**, **Content type ID**, optional field IDs |
+| [**Sanity**](/integrations/sanity/) | No | **Project ID**, **Dataset**, **API token** with Editor rights, **Document type**, optional field names |
+| [**Strapi**](/integrations/strapi/) | No | **Strapi address**, **API token**, **Collection plural API ID**, optional field names |
+| [**Webhook**](/integrations/webhook/) | No | **Your site's address**, optional **Signing secret** |
 
-The connect window shows where to find each key in your CMS.
-
-Connected sites show under **Connected**. To give a site to another brand, pick the brand in its **Brand** menu. To stop publishing to one, click **Disconnect**. Articles already published stay on the site.
-
-| Message | What to do |
-| - | - |
-| "Your browser blocked the WordPress window..." | Allow pop-ups for Arrowsterr, or use an application password. |
-| "Type your site address, like example.com." | Fill in the address first. |
-| "You need admin access to connect a publishing site." | Ask an admin to connect it. |
+**Connected sites** lists the result. The **Brand** menu reassigns a site to another brand. **Disconnect** removes the connection, and posts already on the site stay there.
 
 ### The WordPress plugin
 
-On WordPress, also install the **Arrowsterr Connector** plugin. Click **Download the plugin**. In WordPress, open **Plugins**, then **Add New**, then **Upload Plugin**, pick the file and click **Activate**. Back in Arrowsterr, click **Check plugin**.
+WordPress accepts posts without a plugin, but its core API has no fields for SEO titles, meta descriptions or schema. The **Arrowsterr Connector** plugin adds them.
 
-The plugin carries interactive modules, SEO titles, meta descriptions and schema to your posts. It works with Yoast SEO and Rank Math. Without version 1.1, modules publish at a fixed height.
+| Output | Without the plugin | With the plugin (1.1.0 or later) |
+| - | - | - |
+| Title, body, slug, category, tags, featured image | Yes | Yes |
+| **Meta description** | Excerpt only | Excerpt and SEO description |
+| **Meta title** | No | Yes |
+| Schema | JSON-LD script at the end of the body | Post schema field |
+| Interactive blocks | Yes, at a fixed height | Yes, sized to their content |
+
+The plugin writes to Yoast SEO and Rank Math when either is installed. To install it, click **Download the plugin**, upload the file in WordPress under **Plugins > Add New > Upload Plugin**, activate it, then click **Check plugin** in Arrowsterr.
 
 ## Publish a draft
 
 <Steps>
 
-1. **Open Publish**
+1. **Select the destination**
 
-   Click **Publish** in a draft, or **Publish content** in your plan. Pick the site under **Publish to**. If the brand has no site yet, click **Connect a site**.
+   Open a **Ready** piece and click **Publish**. Choose the site and set **Publish as** to **Draft**, **Publish now** or **Schedule**. If the brand has no site, use **Connect a site**.
 
-1. **Check the fields**
+1. **Review the fields**
 
-   | Field | Notes |
-   | - | - |
-   | **Title** | Shows its length |
-   | **Slug** | The page address |
-   | **Meta title** | WordPress only. Up to 60 characters. |
-   | **Meta description** | Up to 155 characters |
-   | **Featured image URL** | Optional |
-   | **Category** | WordPress only. Picked from your site's categories. |
-   | **Tags** | WordPress only. Separate them with commas. |
-   | **Schema (JSON-LD)** | Optional. Added to the post. |
+   Values are pre-filled from the draft and its outline. See [Field reference](#field-reference).
 
-   The fields start from the draft and the outline.
+1. **Send**
 
-1. **Choose how it goes out**
-
-   Pick **Draft**, **Publish now** or **Schedule**. For **Schedule**, pick a **Publish date** and a **Publish time**, in half hours. If that time has passed, Arrowsterr says "That time has passed. It publishes now."
-
-1. **Publish**
-
-   The button names the site, such as **Save draft to Acme Blog**, **Publish to Acme Blog** or **Schedule on Acme Blog**. Arrowsterr confirms with "Saved as a draft.", "Published live." or "Scheduled.", with the post's address.
+   The button names the action and the site, such as **Publish to Acme Blog**. **Open it** opens the post when the platform returned an address.
 
 </Steps>
 
-### See the post's state
+## Field reference
 
-On WordPress, the panel reads the post back from your site and shows its state:
+| Field | Type | Limit | Platforms |
+| - | - | - | - |
+| **Title** | Text | 300 characters | All |
+| **Slug** | Text | 120 characters | All except Wix |
+| **Meta title** | Text | 300 characters, 60 recommended | WordPress |
+| **Meta description** | Text | 400 characters, 155 recommended | All |
+| **Featured image URL** | http or https URL | 1,000 characters | All except Wix |
+| **Category** | One of the site's categories | One | WordPress |
+| **Tags** | List | 20 | WordPress |
+| **Schema (JSON-LD)** | JSON | 50,000 characters | See [Schema output](#schema-output) |
 
-| State | What it means |
+The article body can hold up to 6,000,000 characters.
+
+## Field mapping
+
+### Hosted platforms
+
+| Platform | Body | Meta description | Featured image | Schema |
+| - | - | - | - | - |
+| WordPress | Gutenberg blocks | Excerpt, plus the SEO description with the plugin | Media library upload | Plugin field, or a script in the body |
+| Webflow | Field `post-body` | Field `post-summary` | Only when **Image field** is set | Script in the body |
+| Framer | The collection's formatted text field | Text field matched by name | Image field matched by name | Script in the body |
+| Shopify | Article body | Summary and `global.description_tag` metafield | Article image, with the title as alt text | Script in the body |
+| HubSpot | `postBody` | `metaDescription` | `featuredImage` | Script in the body |
+| Ghost | HTML | `meta_description`, and `custom_excerpt` up to 300 characters | `feature_image` | Post footer code injection |
+| Wix | Rich content | Excerpt, up to 500 characters | Not sent | Not sent |
+
+The Webflow field slugs shown are defaults and can be changed in the connect window.
+
+### Headless platforms
+
+| Platform | Defaults | Body format | Featured image |
+| - | - | - | - |
+| Contentful | Title, body, slug and description fields detected from the content type. Environment `master`. | Rich text or HTML in Long text, depending on the field | Media field, uploaded as an asset |
+| Sanity | `title`, `body`, `slug` | Portable Text, or HTML when the field is a string | Uploaded as an asset |
+| Strapi 4 and 5 | `title`, `content`, `slug` | Blocks or HTML, depending on the field | Uploaded to the media library |
+
+* Field names accept letters, numbers and underscores, with dots for nested fields. The description setting accepts several names, separated by commas.
+* Contentful writes to the default locale. An update keeps the values of other fields and locales. Short text values are cut to 255 characters.
+* Structured bodies (Contentful Rich text, Portable Text, Strapi Blocks and Wix rich content) can't hold scripts, so schema and interactive blocks are omitted. Where the format has no table type, each row becomes a line of text.
+* These platforms don't return a public address. Set **Post address** in the connect window, such as `https://acme.com/blog/{slug}`, to record the live link.
+
+### Images
+
+On WordPress, up to 30 images in the article are copied to the media library, once each. An image that can't be copied keeps its original address, and the publish result carries a warning.
+
+### Webhook
+
+Your endpoint receives one `POST` with a JSON body.
+
+```json
+{
+  "event": "publish",
+  "id": null,
+  "status": "published",
+  "title": "Best CRM for startups",
+  "slug": "best-crm-for-startups",
+  "description": "How to pick a CRM when your team is small.",
+  "image": "https://example.com/cover.png",
+  "html": "<h2>...</h2><p>...</p>",
+  "schema": "{\"@context\":\"https://schema.org\"}",
+  "sent_at": "2026-11-15T10:00:00.000Z"
+}
+```
+
+| Property | Value |
 | - | - |
-| **Live** | Published |
-| **Scheduled** | Set to publish on the date shown |
-| **Draft** | Saved as a draft |
-| **Pending review** | Waiting for review in WordPress |
-| **Private** | Private in WordPress |
-| **In trash** | Moved to the trash in WordPress |
-| **Deleted in WordPress** | Gone from your site |
+| `event` | `publish`, `update` or `test` |
+| Signature | `X-Arrowsterr-Signature: sha256=` followed by the hex HMAC-SHA256 of the raw body, when a secret is set |
+| Timeout | 20 seconds |
+| Redirects | Not followed |
+| Response | Any 2xx status. An optional JSON body with `id` and `url` is stored and used for updates. |
 
-**Edited in WordPress** means someone changed the post there. Click **Sync** to read it again.
+Signature verification code is in [Webhook](/integrations/webhook/). This request is separate from the [event webhooks](/api-reference/webhooks/) of the REST API, which aren't signed.
 
-On other platforms, the panel shows **Live**, **Scheduled** or **Draft**, and when it was sent.
+## Schema output
+
+**Schema (JSON-LD)** is pre-filled with `FAQPage` markup when the draft has an FAQ section, and it accepts any valid JSON-LD. On platforms with an HTML body, it's added at the end as a script:
+
+```html
+<script type="application/ld+json">
+{ "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [] }
+</script>
+```
+
+## Publish modes
+
+| Mode | WordPress | Other platforms |
+| - | - | - |
+| **Draft** | Post status `draft` | Unpublished item |
+| **Publish now** | Live immediately | Live immediately. HubSpot shows a new post after about a minute. |
+| **Schedule** | Post status `future`, published by WordPress | Draft sent now, then put live by Arrowsterr at the time |
+
+A time in the past, or less than a minute ahead, publishes immediately. The panel shows "That time has passed. It publishes now."
+
+On Framer, publishing live publishes and deploys the whole project, so other unpublished changes in it go live too.
+
+### Scheduled posts
+
+**WordPress.** WordPress publishes the post at its own scheduled time. Shortly after, Arrowsterr confirms that the post is live. If the article changed in Arrowsterr after scheduling, the latest version is sent, unless the post was edited in WordPress in the meantime.
+
+**Other platforms.** Arrowsterr publishes the article as it's saved at the scheduled time, so edits made before then are included. Changing or clearing the schedule cancels the earlier one.
+
+### Retries
+
+A scheduled publish that fails is retried with exponential backoff, for up to 8 attempts:
+
+```text
+wait = min(30 s × 2^attempt, 1 hour)
+```
+
+A publish started from the panel isn't retried. It returns the platform's error.
 
 ## Update a published post
 
-Edit the draft in Arrowsterr, then send the changes to the same post:
+Edit the article and click **Update**. The request goes to the same post, so its URL is kept unless you change the slug.
 
-* Click **Sync to CMS** in the draft, or **Sync** on its row in Drafts. The post stays a draft unless it is live on your site.
-* Or open **Publish** again. The button then reads **Update on** your site, or **Schedule on** your site.
+| Case | Behavior |
+| - | - |
+| Live post on a platform other than WordPress | Can only be updated live. **Publish as** offers **Live**. |
+| Post deleted on Contentful, Strapi or Framer | Recreated on the next publish |
+| Post deleted or trashed on WordPress | Not recreated automatically. The button reads **Publish as new post**. |
+| Sanity document with an open draft | A live update replaces the document and removes its draft. Fields that Arrowsterr doesn't map are kept. |
 
-On Webflow, Framer and the other platforms, a live post can only be updated live. Saving it as a draft would take it off the site, so the panel only offers **Live**.
+### Deduplication
 
-If a WordPress post was deleted or moved to the trash, the button reads **Publish as new post**.
+Each draft has one post per site. On WordPress, a second publish of the same article to the same site is rejected while the first is running. If the response to a create request is lost, the next attempt finds the existing post and doesn't create another.
 
-## Plans
+### Post states
 
-Publishing works on every plan with the AI Writer, which is every plan with SEO Research. Publishing uses no tasks. See [AI Writer](/content/agentic-writer/) for what an article costs in tasks.
+On WordPress, the panel reads the post's state from the site:
 
-The `post.published` webhook event fires when a draft goes live. See [API and webhooks](/developers/api/).
+| State | Meaning |
+| - | - |
+| **Live** | Published |
+| **Scheduled** | Publishes on the date shown |
+| **Draft** | Saved as a draft |
+| **Pending review** | Waiting for review in WordPress |
+| **Private** | Private in WordPress |
+| **In trash** | In the WordPress trash |
+| **Deleted in WordPress** | No longer on the site |
 
-## Common questions
+**Edited in WordPress** means the post was modified on the site after the last publish. **Sync** reads the state again. Other platforms show **Live**, **Scheduled** or **Draft** with the time of the last publish.
 
-<details>
-<summary>Why can't I click Connect?</summary>
+When a post goes live, the piece becomes **Published**, its **Live link** is set if an address is known, and the [`post.published`](/api-reference/webhooks/#postpublished) event is sent.
 
-Only admins and owners can connect a site. Ask one to connect it, or to change your role. See [Team and roles](/workspace/team-and-roles/).
+## Programmatic access
 
-</details>
+| Interface | Operation |
+| - | - |
+| REST | [Drafts API](/api-reference/drafts/), which can publish a draft to a connected site |
+| MCP | [`publish_draft`](/api-reference/mcp-tools/#publish_draft) |
+| Webhook event | [`post.published`](/api-reference/webhooks/#postpublished) |
 
-<details>
-<summary>Why don't I see Category and Tags?</summary>
+## Errors
 
-They show only for WordPress sites. Other platforms get the title, slug, meta description, featured image and schema.
-
-</details>
-
-<details>
-<summary>Do I need the WordPress plugin?</summary>
-
-You can publish without it. Install it to carry interactive modules, SEO titles, meta descriptions and schema to your posts.
-
-</details>
-
-<details>
-<summary>What happens when I disconnect a site?</summary>
-
-Arrowsterr stops publishing to it. Articles already published stay on the site.
-
-</details>
-
-<details>
-<summary>Why does my draft only show my brand's sites?</summary>
-
-Each brand has its own publishing sites. If a site belongs to another brand, an admin can move it with the **Brand** menu on its card.
-
-</details>
-
-<details>
-<summary>Can I schedule a post on any platform?</summary>
-
-Yes. Pick **Schedule** and a date and time. WordPress schedules the post itself. Other platforms get the post from Arrowsterr at that time.
-
-</details>
+| Message | Cause | Resolution |
+| - | - | - |
+| "Admins connect sites" | Your role is editor or viewer | Ask an admin to connect the site |
+| "Your browser blocked the WordPress window..." | Pop-ups are blocked | Allow pop-ups, or use an application password |
+| "Type your site address, like example.com." | The address is empty | Enter the site address |
+| "This user can't publish posts. Use an Author, Editor or Administrator." | The WordPress role is too low | Connect with a user who can publish |
+| "This article is being published to this site right now. Try again in a minute." | Another publish is running | Retry after it completes |
+| "This post is in the WordPress trash. Restore it there, or publish it again as a new post." | The post was trashed on the site | Restore it, or click **Publish as new post** |
+| "This post is live. Publish now updates it." | A live post was sent as a draft or a schedule | Use **Publish now** |
+| "Pick a date and time to publish." | **Schedule** has no date | Set both fields |
+| "That site belongs to another brand. Pick one of this brand's sites." | The site and the draft have different brands | Pick another site, or have an admin reassign it |
+| "This article is too large to publish." | The body is over 6,000,000 characters | Replace embedded image data with hosted images |
+| "This collection has no field ..." | A Strapi field name is wrong | Correct the name in the connect window |
+| "The ... collection needs a formatted text field for the article." | The Framer collection has no formatted text field | Add one in Framer |
+| "The site needs at least one member to write posts..." | The Wix site has no members | Add a member in Wix |
+| "It took too long to answer." | The webhook endpoint took over 20 seconds | Return a 2xx status sooner and process the article afterward |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Write and edit the drafts you publish." />
-  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Plan when each piece goes out." />
-  <LinkCard title="API and webhooks" href="/developers/api/" description="Publish to your own code with a webhook." />
+  <LinkCard title="Integrations" href="/integrations/" description="Setup guide for each platform." />
+  <LinkCard title="Webhook endpoint" href="/integrations/webhook/" description="Payload, response and signature verification." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Pipeline, content score and fact check." />
+  <LinkCard title="Drafts API" href="/api-reference/drafts/" description="Push, score and publish drafts from code." />
 </CardGrid>

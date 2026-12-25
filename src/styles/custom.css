@@ -8,10 +8,10 @@
   --aw-radius: 12px;
 }
 :root[data-theme='light'] {
-  --sl-color-white: #0b1220;
-  --sl-color-gray-1: #1f2937;
-  --sl-color-gray-2: #374151;
-  --sl-color-gray-3: #6b7280;
+  --sl-color-white: #070d1a;
+  --sl-color-gray-1: #111827;
+  --sl-color-gray-2: #1f2937;
+  --sl-color-gray-3: #475569;
   --sl-color-gray-5: #e5e7eb;
   --sl-color-gray-6: #f3f5f9;
   --sl-color-gray-7: #f8fafc;
@@ -24,6 +24,10 @@
   --sl-color-accent-low: #0e2457;
   --sl-color-accent: #7aa2f7;
   --sl-color-accent-high: #dbe5fb;
+  --sl-color-gray-1: #f1f4f9;
+  --sl-color-gray-2: #dde2ea;
+  --sl-color-gray-3: #aab3c2;
+  --sl-color-text-accent: #9dbcff;
 }
 
 /* Header and logo */
@@ -46,6 +50,8 @@ h1#_top { letter-spacing: -0.025em; font-weight: 700; }
 
 /* Tables */
 .sl-markdown-content table { display: table; width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--sl-color-hairline); border-radius: var(--aw-radius); overflow: hidden; font-size: .92rem; }
+/* On phones, wide tables scroll inside their own frame, so the page never scrolls sideways. */
+@media (max-width: 50rem) { .sl-markdown-content table { display: block; overflow-x: auto; } }
 .sl-markdown-content th { background: var(--sl-color-gray-7); font-weight: 600; text-align: left; }
 .sl-markdown-content th, .sl-markdown-content td { border-bottom: 1px solid var(--sl-color-hairline); padding: .6rem .8rem; }
 .sl-markdown-content tr:last-child td { border-bottom: 0; }

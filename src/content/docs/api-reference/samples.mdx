@@ -3,12 +3,12 @@ title: "GET /samples/{event}"
 description: "Get a fixed sample payload for any Arrowsterr webhook event, as a list of one. Use it to map fields in Zapier or to test your webhook handler."
 sidebar:
   label: "GET /samples/{event}"
-  order: 10
+  order: 13
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Returns a sample of a webhook event, as a list with one item. Zapier calls it to show fields while you build a Zap. You can call it to test your own handler. The sample is fixed and has made-up values.
+Returns a static sample payload for a webhook event, as an array with one item. Zapier calls it for field mapping, and you can use it as a fixture for your own handler. The values are fictional and never change with your data.
 
 ```http
 GET https://app.arrowsterr.com/api/v1/samples/{event}
@@ -18,7 +18,7 @@ GET https://app.arrowsterr.com/api/v1/samples/{event}
 
 | Name | In | Type | Required | Description |
 | - | - | - | - | - |
-| `event` | path | string | Yes | One of `daily.result`, `visibility.alert`, `brief.ready`, `post.published` or `shopping.alert`. `*` is not accepted here. |
+| `event` | path | string | Yes | One of `daily.result`, `visibility.alert`, `brief.ready`, `post.published`, `draft.created`, `draft.updated` or `shopping.alert`. `*` is not accepted here. |
 
 ## Request
 
@@ -122,6 +122,52 @@ These are the exact samples the endpoint returns. Each one comes back inside a l
 ```
 
   </TabItem>
+  <TabItem label="draft.created">
+
+```json
+{
+  "event": "draft.created",
+  "draft": {
+    "id": "d_123",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 1840,
+    "brand_id": "b_123",
+    "source": "mcp",
+    "external_id": "notes/best-crm.md",
+    "source_url": null,
+    "published_url": null,
+    "updated_at": "2026-10-10T09:00:00.000Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c_123&brand=b_123"
+  }
+}
+```
+
+  </TabItem>
+  <TabItem label="draft.updated">
+
+```json
+{
+  "event": "draft.updated",
+  "draft": {
+    "id": "d_123",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 2105,
+    "brand_id": "b_123",
+    "source": "drive",
+    "external_id": "drive:1AbC",
+    "source_url": "https://docs.google.com/document/d/1AbC/edit",
+    "published_url": null,
+    "updated_at": "2026-10-11T09:00:00.000Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c_123&brand=b_123"
+  }
+}
+```
+
+  </TabItem>
   <TabItem label="shopping.alert">
 
 ```json
@@ -139,6 +185,19 @@ These are the exact samples the endpoint returns. Each one comes back inside a l
 :::caution
 Samples can differ from real deliveries. Real `visibility.alert` payloads also carry `competitors`, and real `brief.ready` payloads have no `brand`. See [Webhook events](/api-reference/webhooks/) for what each delivery holds.
 :::
+
+### Replay a sample against your handler
+
+The endpoint returns the payload and doesn't deliver it. To exercise a handler end to end, post the sample to it yourself:
+
+```bash
+curl -s https://app.arrowsterr.com/api/v1/samples/visibility.alert \
+  -H "X-API-Key: aw_live_your_key" \
+  | jq '.[0]' \
+  | curl -X POST http://localhost:3000/arrowsterr-hook \
+      -H "Content-Type: application/json" \
+      -d @-
+```
 
 ## Errors
 

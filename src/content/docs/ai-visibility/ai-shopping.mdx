@@ -1,15 +1,26 @@
 ---
-title: "Track your products in ChatGPT and Google AI Mode"
-description: "Connect Shopify, Google Merchant Center or a CSV to see which of your products ChatGPT and Google AI Mode show in product cards, where and at what price."
+title: "AI Shopping: product cards, share and flags"
+description: "How Arrowsterr samples product cards in ChatGPT and Google AI Mode, matches them to your catalog, and calculates share, flags and shopping alerts."
 sidebar:
   label: "AI Shopping"
 ---
 
 import { CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 
-AI Shopping shows which products ChatGPT and Google AI Mode put in their product cards when shoppers ask, where yours appear, and at what price. Connect your catalog, pick the shopping questions to track, and Arrowsterr runs them twice a day.
+AI Shopping runs shopping prompts on ChatGPT and Google AI Mode twice a day, reads the product cards in each answer, and matches them to your catalog. The report shows how often your products appear, in which position, from which store and at what price.
 
-Open it from the sidebar, under **Visibility**, then **AI Shopping**. Everyone in the workspace can read the report. Editors, admins and owners can connect a catalog, change prompts and change settings.
+Open it from the sidebar: **Visibility**, then **AI Shopping**. The item is visible when AI Shopping is [on for the brand](#turn-product-cards-on-or-off).
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Toolset | AI Visibility |
+| Read the report and catalog | Every role |
+| Connect a catalog, change prompts and settings | Editor, admin or owner |
+| Connect a Shopify store under **Publishing sites** | Admin or owner |
+| Alerts | Pro, Agency or Enterprise |
+| Task cost | None |
 
 ## Get started
 
@@ -17,48 +28,74 @@ Open it from the sidebar, under **Visibility**, then **AI Shopping**. Everyone i
 
 1. **Open the catalog**
 
-   On a brand with no products yet, the page shows **Track your products in AI answers**. Click **Connect a store**, or **Open catalog** if a source is already there.
+   Click **Connect a store**, or **Open catalog** when a source already exists.
 
 1. **Add a source**
 
-   In the **Catalog** panel, connect Shopify, Google Merchant Center or a CSV. You can use more than one. The page shows **Reading your products** while Arrowsterr reads them.
+   Under **Where are your products?**, connect Shopify, Google Merchant Center or a CSV. The page shows **Product sync** while products load.
 
-1. **Pick your shopping prompts**
+1. **Select shopping prompts**
 
-   Once products are in, the **Prompts** tab opens on **Pick your shopping prompts**. Click **Suggest prompts**, tick the ones you want, and click **Track N**.
+   Under **Shopping prompts**, click **Suggest prompts**, tick the ones to track, and click **Track N**.
 
 1. **Wait for the first runs**
 
-   The other tabs show **First answers on the way** until the first runs come back.
+   The other tabs show **No answers yet** until answers arrive.
 
 </Steps>
 
+## How it works
+
+1. **Run.** Every active prompt runs twice a day on each AI. The two runs are 12 hours apart, at a UTC time that is fixed per brand. An answer that doesn't arrive within 3 hours is marked as failed and excluded.
+2. **Read.** Arrowsterr stores each product card in the answer: title, store, price, image, link and position. It also stores the pages the AI cited.
+3. **Match.** Each card is compared with your catalog.
+4. **Check.** Matched cards are compared with the catalog price and stock of the same day, which produces the flags.
+5. **Alert.** New issues go to the connected channels.
+
+### How cards are matched to products
+
+| Order | Signal | Result |
+| - | - | - |
+| 1 | The card links to a product page on your own store, or you confirmed the same card before | Certain match |
+| 2 | Title | The distinctive words are compared after removing brand, size, color and filler words. Model generation and bundle or multi-pack wording must agree. |
+| 3 | Price | A price below half or above twice the catalog price lowers the confidence |
+| 4 | Image | The card's picture is compared with the product's picture |
+
+| Confidence | Outcome |
+| - | - |
+| 90% and up | Matched automatically |
+| 60% to 89% | Listed under **Is this yours?** for confirmation |
+| Below 60% | Not matched to a product. A card that names your brand still counts for the brand. |
+
+Products that differ only in color, shade, size or gender are treated as one model. When the catalog, the **Other names** or a decision changes, the cards of the last 30 days are matched again.
+
 ## Connect your catalog
 
-| Source | How to connect |
+A brand can have one source of each type, and their products are combined.
+
+| Source | Connection | Sync |
+| - | - | - |
+| **Shopify** | Connect the store under **Content plan**, **Publishing sites**. Then click **Use** with the store's name, or select a store and click **Use this store**. **Connect Shopify** opens Publishing sites when no store is connected. Up to 5,000 products. | Daily |
+| **Google Merchant Center** | Click **Connect Merchant Center** and sign in with Google. With several accounts, select one and click **Use this account**. | Daily |
+| **CSV** | Click **Upload CSV**. **Replace file** uploads a new version. | On upload |
+
+| State | Meaning |
 | - | - |
-| **Shopify** | Connect the store on the **Integrations** page first. Then click **Use** with the store's name, or pick a store and click **Use this store**. If no store is connected yet, **Connect Shopify** takes you to Integrations. |
-| **Google Merchant Center** | Click **Connect Merchant Center** and sign in with Google. If the sign-in has more than one account, pick one and click **Use this account**. |
-| **CSV** | Click **Upload CSV**. Click **Replace file** to send a new one. |
+| **Reading products** | A sync is in progress |
+| **Pick an account** | Merchant Center is signed in and needs an account selection |
+| **N products** | The last sync succeeded |
+| **Needs attention** | The last sync failed. The error is shown below, and the existing products are kept. |
 
-Each source shows its state:
-
-| State | What it means |
-| - | - |
-| **Reading products** | Arrowsterr is reading the source |
-| **Pick an account** | Merchant Center is signed in. Pick the account to use. |
-| **N products** | The source is ready |
-| **Needs attention** | The last read failed. The error shows under it. |
-
-**Sync now** reads Shopify or Merchant Center again. **Remove** takes the source and its products out of the catalog after you confirm.
+**Sync now** starts a sync immediately. A successful sync updates existing products, adds new ones and deletes products that the source no longer contains, together with their price history. **Remove** deletes the source and its products after you confirm.
 
 ### CSV files
 
-The file needs a column named `title` or `name`. Arrowsterr also reads these columns when they are there:
+The only required column is `title` (or `name`). The maximum file size is 5 MB.
 
 | Column | Also accepted as |
 | - | - |
 | `id` | `product id`, `offer id` |
+| `item_group_id` | `parent id`, `parent sku`, `handle` |
 | `brand` | `vendor`, `manufacturer` |
 | `url` | `link`, `product url`, `page` |
 | `image` | `image url`, `image link`, `picture` |
@@ -70,176 +107,231 @@ The file needs a column named `title` or `name`. Arrowsterr also reads these col
 | `currency` | `currency code` |
 | `availability` | `in stock`, `stock`, `available` |
 
-Rows for the same product, by group ID, URL or title, become one product with variants.
+These `availability` values mean in stock: `1`, `y`, `yes`, `true`, `in stock`, `available`, `preorder` and `backorder`. Rows with the same group ID, URL or title are combined into one product with variants.
 
-| Message | What to do |
+| Message | Fix |
 | - | - |
-| "The file needs a title column." | Add a `title` column. |
-| "The file is over 5 MB. Split it or use Merchant Center." | Upload a smaller file. |
-| "No products found in the file." | Check that rows have a title. |
+| "The file is empty." | Upload a file with rows |
+| "The file needs a title column." | Add a `title` column |
+| "The file is over 5 MB. Split it or use Merchant Center." | Reduce the file, or connect Merchant Center. A second CSV replaces the first. |
+| "No products found in the file." | Check that rows have a title |
 
 ## Is this yours?
 
-When a product card might be one of your products, the **Catalog** panel asks **Is this yours?** Each card shows its picture, how sure Arrowsterr is as a percent, and the product it thinks it matches.
+**Catalog** lists uncertain cards under **Is this yours?** with the picture, the confidence as a percentage and the suggested product.
 
-* Click **Yes, ours** to confirm the match. If there is no suggested match, pick the product first.
-* Click the cross for **Not ours**.
+* **Yes, ours** confirms the match. Select a product first when there is no suggestion.
+* The cross, **Not ours**, rejects it.
+
+Decisions are remembered and apply to the same card in past and future answers.
 
 ## Your retailers and price floor
 
-Once the catalog has products, the panel also shows:
+| Setting | Values | Effect |
+| - | - | - |
+| **Retailers** | Up to 30 store names of 2 to 60 characters | Stores allowed to sell your products. Once the list has an entry, other stores are flagged as **Reseller**. |
+| **Price floor** | **Off**, or 5% to 100% in steps of 5 | Cards priced below this share of your catalog price are flagged |
 
-| Setting | What it does |
-| - | - |
-| **Your retailers** | Stores allowed to sell your products. Type a name in **Add a store** and press Enter. Once you list any, stores missing from the list show as resellers. |
-| **Price floor** | A slider from 0 to 100% of your price, in steps of 5. Cards from other sellers priced below it get flagged. **Off** means no floor. |
-
-Click **Save** after a change.
+Click **Save** to apply. Saving evaluates the last 30 days again.
 
 ## Turn product cards on or off
 
-Go to **Settings**, then under **Brand** open **AI Shopping**.
+Go to **Settings**, **Brand**, **AI Shopping**.
 
-| Mode | What it does |
+| Mode | Behavior |
 | - | - |
-| **Auto** | Arrowsterr turns AI Shopping on when it finds a reason. The reason shows under the switch: **Store connected**, **Products on the site**, **Products in AI answers** or **Cards name the brand**. It may also say **Checking** or **No products found**. |
+| **Auto** | Checked about once a week. Turns on when one of the signals below is found, and off after 3 consecutive weekly checks without one. |
 | **On** | Always on |
 | **Off** | Always off |
 
-Under **Other names**, list the names your brand goes by on product cards, separated by commas. For example, "Fenty, Fenty by Rihanna". Click **Save**.
+| Signal in Auto | Found when |
+| - | - |
+| **Store connected** | The brand has a catalog source |
+| **Products on the site** | The site publishes a Shopify product list or pages with priced `Product` JSON-LD |
+| **Products in AI answers**, **Cards name the brand** | Product cards for the brand appeared in recent daily answers |
+
+The status can also read **Checking** or **No products found**.
+
+**Other names** lists names your brand uses on product cards, separated by commas, such as "Fenty, Fenty by Rihanna". Up to 10 names of 2 to 60 characters. They are used for matching and for recognizing your own store.
 
 ## Shopping prompts
 
-On the **Prompts** tab, type a shopper's question and click **Add**, or click **Suggest prompts**. Suggestions come from your catalog's products and categories, and never name your brand. Each prompt runs twice a day on ChatGPT and AI Mode, about 12 hours apart.
+Type a shopper's question on the **Prompts** tab and click **Add**, or click **Suggest prompts**. Suggestions are generated from catalog products and categories and never name your brand.
 
-You can track up to 40 active prompts per brand. Past that, Arrowsterr says "Up to 40 prompts. N left."
-
-| Column | What it shows |
+| Rule | Value |
 | - | - |
-| **Prompt** | The question and its category |
-| **Product share** | Your share of the product cards in its answers |
-| **Card rate** | How often its answers show product cards |
-| **Avg position** | Where your products sit among the cards |
-| **Deep check** | Buttons to run a deep check, and the result, such as "3 of 18" |
+| Active prompts per brand | 40. Past that, Arrowsterr shows "Up to 40 prompts. N left." Paused prompts don't count. |
+| Prompt length | 3 to 200 characters. Longer text is cut. |
+| Duplicates | Skipped. Word order, plural endings and articles are ignored in the comparison. |
 
-For any prompt, editors can:
+| Action | Effect |
+| - | - |
+| **ChatGPT** or **AI Mode** under **Deep check** | Runs the prompt 20 times on that AI. The result, such as "3 of 18", is the number of answers with your products out of the answers with cards. Deep checks don't change the daily numbers. |
+| **Pause**, **Resume** | Stops or restarts the daily runs |
+| Delete | Deletes the prompt with its runs and numbers |
 
-* Click **ChatGPT** or **AI Mode** under **Deep check** to run it 20 times on that AI, for a fuller picture
-* Click **Pause** to stop its runs, and **Resume** to start them again
-* Delete it, with its runs and numbers
+## Metrics
+
+A run is one answer to one prompt on one AI. Filters for AI (**Both AIs**, **ChatGPT**, **AI Mode**) and range (**Last 7 days**, **Last 30 days**, **Last 90 days**) apply to every metric. Changes compare with the period of equal length before.
+
+| Metric | Definition |
+| - | - |
+| **Product share** | Runs with at least one of your cards / runs with any product card |
+| **Card rate** | Runs with any product card / all runs |
+| **Avg card position** | Mean position of your best card in the runs that show one. 1 is the first card. |
+| **Products seen** | Catalog products matched to at least one card, out of the catalog |
+| **Prompt coverage** | Prompts that showed at least one of your cards / prompts with runs |
+
+```text
+product share = runs with your card / runs with product cards × 100
+
+200 runs, 120 with product cards, 42 with one of yours
+card rate     = 120 / 200 = 60%
+product share =  42 / 120 = 35%, likely range 27% to 44%
+```
+
+Several of your cards in one answer count once. A run without cards is excluded from **Product share** and lowers **Card rate**.
+
+### Ranges and significance
+
+AI answers vary between runs, so the report shows how certain each share is.
+
+| Element | Rule |
+| - | - |
+| Likely range | 95% Wilson score interval |
+| **Too few runs** | Fewer than 10 runs in the denominator |
+| Colored change | Statistically significant: a two-proportion z-test with p below 0.05 and at least 30 runs on each side. Other changes are gray. |
+| **Product share by week** | UTC weeks starting on Monday. A week with fewer than 10 runs with cards is left blank. |
 
 ## Read the report
-
-The report has five tabs: **Overview**, **Products**, **Prompts**, **Stores** and **Sources**. Pick **Both**, **ChatGPT** or **AI Mode**, and a range of **7 days**, **30 days** or **90 days**. Click **Catalog** to open the catalog panel.
 
 <Tabs>
   <TabItem label="Overview">
 
-| Stat | What it shows |
-| - | - |
-| **Product share** | Your share of the product cards AI shows, with a likely range under it |
-| **Avg card position** | Where your products sit among the cards, and where they were before |
-| **Products seen** | How many of your products appeared, out of your catalog |
-| **Prompts you're in** | How many tracked prompts show your products |
-| **Card rate** | How often answers show product cards, with the number of runs |
-
-**Product share by week** charts you against other brands. It starts after two weeks of runs. **Brands** lists the top brands by share. **Your products in AI answers** lists your top 5 products.
-
-A change shows in color only when it is a real change. A small change that could be chance shows in gray. **Too few runs** means there is not enough data for a range yet.
+The five metrics above, **Product share by week** for you and the 3 strongest other brands, **Brands** with you and the 8 strongest others, and **Products** with your top 5. The weekly chart needs two weeks of runs.
 
   </TabItem>
   <TabItem label="Products">
 
-| Column | What it shows |
+| Column | Content |
 | - | - |
-| **Product** | The product, why AI picked it, and any flags |
-| **Product share** | Its share of cards, or **Not seen** |
-| **Avg position** | Its average spot among the cards |
-| **Prompts** | How many prompts showed it |
-| **Store shown most** | The store its cards point to most |
-| **Price shown** | The price AI shows. When it differs from yours, your price shows next to it. |
+| **Product** | The product, the reasons the AI gave for choosing it, and its flags |
+| **Product share** | Runs that show the product / runs with product cards, or **Not seen** |
+| **Avg position** | Its mean position among the cards |
+| **Prompts** | Number of prompts that showed it |
+| **Top store** | The store on most of its cards |
+| **Price shown** | The median price on its cards. Your price appears next to it when they differ. |
+
+  </TabItem>
+  <TabItem label="Prompts">
+
+| Column | Content |
+| - | - |
+| **Prompt** | The question and its category |
+| **Product share**, **Card rate**, **Avg position** | The metrics above, limited to this prompt |
+| **Deep check** | Buttons and the results of the last 14 days |
 
   </TabItem>
   <TabItem label="Stores">
 
-| Column | What it shows |
+| Column | Content |
 | - | - |
-| **Store** | Each store that shows on cards. Yours carries a **Your store** tag. |
+| **Store** | Up to 50 stores, sorted by your cards and then all cards. Yours has a **Your store** tag. |
 | **Your cards** | Cards for your products from this store |
 | **All cards** | All cards from this store |
-| **Price gaps** | Cards where its price differs from your catalog price |
+| **Price gaps** | Cards whose price differs from your catalog price |
 
   </TabItem>
   <TabItem label="Sources">
 
-Each page AI cited behind your cards, with **Runs it backed your cards** as a count and a share.
+The 50 most cited pages behind your cards. **Runs backed** is the number of runs with your card that cite the page, and its share of all runs with your card.
 
   </TabItem>
 </Tabs>
 
 ### Flags to watch
 
-| Flag | What it means |
+Flags are evaluated on matched cards, against the catalog of the same day. Price flags require the same currency on both sides and are skipped when a card has no price.
+
+| Flag | Condition |
 | - | - |
-| **Your price differs** | Your own store shows a price more than $1 or 2% away from your catalog price |
-| **Under your floor** | Another seller is below your price floor |
-| **Out of stock** | Your catalog lists the product as out of stock, but AI still shows it |
-| **Reseller** | A store missing from your retailer list sells your product. Shows only once you list retailers. |
-| **Not seen** | The product has not appeared in any answer yet |
+| **Your price differs** | The card is from your own store, and its price is outside your catalog price range by more than $1 or 2%, whichever is larger |
+| **Under your floor** | The price is below the lowest catalog price × the price floor |
+| **Out of stock** | The catalog lists the product as out of stock |
+| **Reseller** | The store isn't yours and isn't on your **Retailers** list |
+| **Not seen** | No card matched the product in the period |
+
+```text
+tolerance = max($1, 2% × lowest catalog price)
+
+Catalog $80.00  → tolerance $1.60  → a card at $78.90 isn't flagged, one at $77.99 is
+Floor 90%       → flagged below $72.00
+```
+
+A store is recognized as yours when its name matches the brand or one of the **Other names**, or when the card links to your domain or a subdomain.
+
+## Product feed health
+
+This card summarizes the diagnostics of your Merchant Center feed. It requires Google Merchant Center as a source and updates with each catalog sync.
+
+| Part | Content |
+| - | - |
+| **Approved** | Items approved in at least one country with nothing disapproved or limited, and their share of the feed |
+| **Limited** | Items approved somewhere but held back elsewhere |
+| **Disapproved** | Items that are only disapproved |
+| **Pending** | Items still in review |
+| **Top item issues** | The 12 most frequent issues with the number of items and the effect: **Blocks the item**, **Shown less** or **Tip** |
+| **Product details** | Items missing a **GTIN**, **Brand**, **Price**, **Availability**, **Image** or **Description**. An item that declares it has no identifier isn't counted as missing a GTIN. |
+
+After a fix in Merchant Center or in the store, click **Sync now**.
 
 ## Shopping alerts
 
-On Pro and up, AI Shopping sends alerts to Slack and to the `shopping.alert` webhook. It sends one when it finds a wrong price on your store, a price under your floor, an out of stock product, a new reseller, or a real drop in product share this week. Each alert is sent once. Set up Slack in [Alerts](/ai-visibility/alerts/).
+Alerts go to Slack, Microsoft Teams, Discord and the [`shopping.alert`](/api-reference/webhooks/#shoppingalert) webhook. AI Shopping doesn't send email alerts. Each alert contains up to 8 reasons.
+
+| Trigger | Frequency |
+| - | - |
+| Wrong price on your store, price under your floor, or out of stock product | Once a day per product and issue |
+| New reseller | Once per calendar month per store and product |
+| Significant drop in product share, last 7 days against the 7 before | When the drop is significant and each week has at least 30 runs with cards |
+
+Configure the channels in [Alerts](/ai-visibility/alerts/).
 
 ## Common questions
 
 <details>
-<summary>Why does Connect Shopify send me to Integrations?</summary>
+<summary>Why does Connect Shopify open Publishing sites?</summary>
 
-AI Shopping reads your products through the same Shopify connection used for publishing. Connect the store once on the **Integrations** page, then come back and click **Use** with its name.
-
-</details>
-
-<details>
-<summary>Why are some products marked Not seen?</summary>
-
-They have not appeared in a product card for your tracked prompts yet. Add prompts that match those products, or run a **Deep check** on a prompt to get more runs.
+The catalog uses the same Shopify connection as publishing. Connect the store there, return to **Catalog** and click **Use** with its name.
 
 </details>
 
 <details>
-<summary>Why don't I see any Reseller flags?</summary>
+<summary>Why are products marked Not seen?</summary>
 
-Reseller flags only show once you list your retailers. Open **Catalog**, add your stores under **Your retailers**, and click **Save**.
-
-</details>
-
-<details>
-<summary>How many prompts can I track?</summary>
-
-Up to 40 active prompts per brand. Paused prompts do not count. Pause one to make room.
+No card matched them in the period. Add prompts for those products, check **Is this yours?** for unconfirmed cards, and check **Product feed health** for missing details.
 
 </details>
 
 <details>
-<summary>What does Is this yours? do?</summary>
+<summary>Why are there no Reseller flags?</summary>
 
-It asks you to confirm cards Arrowsterr is not sure about. Your answer teaches it which cards are your products, so your share and prices are right.
+The flag requires at least one entry under **Retailers**.
 
 </details>
 
 <details>
-<summary>Who can change AI Shopping?</summary>
+<summary>Is there an API for this report?</summary>
 
-Editors, admins and owners. Viewers can read the report and the catalog but cannot change them. See [Team and roles](/workspace/team-and-roles/).
+No. The `shopping.alert` webhook is the only programmatic output.
 
 </details>
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Track brand questions across all six AIs." />
-  <LinkCard title="Sources" href="/ai-visibility/sources/" description="See which sites AI reads before it answers." />
-  <LinkCard title="Publishing" href="/content/publishing/" description="Connect Shopify on the Integrations page." />
-  <LinkCard title="Alerts" href="/ai-visibility/alerts/" description="Get shopping alerts in Slack." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Brand mentions across all six AIs." />
+  <LinkCard title="Analytics" href="/ai-visibility/analytics/" description="Sessions from AI and Google." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="Connect Shopify under Publishing sites." />
+  <LinkCard title="Alerts" href="/ai-visibility/alerts/" description="Channels and thresholds." />
 </CardGrid>

@@ -1,200 +1,346 @@
 ---
-title: "Plan 12 weeks of content"
-description: "Build a Content Plan of up to 120 keywords picked for buyers, set posts per week, auto-schedule the dates, and track each piece from idea to published."
+title: "Content Plan: keyword selection, clustering and scheduling"
+description: "How Arrowsterr builds a Content Plan: sources, keyword filters, stage split, clusters, page updates, scheduling, statuses, limits and API access."
 sidebar:
-  label: "Content Plan and Calendar"
+  label: "Content Plan"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr picks the keywords that bring buyers and gives each one a date. The list of picks is your **Content Plan**, on the **Opportunities** page. The **Calendar** page shows the same pieces by date, so you can see what ships each week. Both pages are in the sidebar under **Plan & Create**.
+The Content Plan is a per-brand set of pieces. A piece is one target keyword with a stage, a cluster, a status, an owner and an optional due date. A build run generates up to 120 pieces from your sitemap, your current rankings, competitor keywords, Google results and tracked AI answers. The page is in the sidebar under **Content**, as **Content plan**.
 
-## Plans
-
-| Plan | Content Plan |
+| Tab | Contents |
 | - | - |
-| Trial | One plan of 10 keywords, with no refresh |
-| Starter, Pro, Agency, Enterprise, with SEO Research | A plan of up to 120 keywords, then a refresh once every 30 days |
-| AI Visibility only | Not included |
+| **Calendar** | Pieces by due date, by month or week |
+| **List** | Every piece, grouped by cluster |
+| **Drafts** | Pieces that are started and not published |
 
-Editors, admins and owners build and change the plan. Viewers can read it. Before the first plan, viewers see "Ask an editor to build the Content Plan."
+The page stores the last tab you used for each brand.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Toolset | SEO Research |
+| Plan | Starter, Pro, Agency, Enterprise or trial. A plan with AI Visibility only doesn't include the Content Plan. |
+| Role to edit | Editor, admin or owner |
+| Role to read | Any, viewers included |
+| Prerequisite | A website on the brand |
+| Task cost | 0 for a build or a refresh |
+
+| Plan | Build size | Page updates | Refresh |
+| - | - | - | - |
+| Trial | 10 pieces | No | No |
+| Starter, Pro, Agency, Enterprise | Up to 120 pieces | Yes | Once every 30 days |
 
 ## Build your plan
 
 <Steps>
 
-1. **Open Opportunities**
+1. **Start the build**
 
-   In the sidebar, under **Plan & Create**, open **Opportunities**.
+   On an empty plan, click **Build my plan**. If the plan already has pieces, the same option is under **Add piece**.
 
-1. **Click Build my plan**
+1. **Track the run**
 
-   Under **Plan 12 weeks of content**, click **Build my plan**. An agent studies your site, its rankings, your competitors and AI answers, then fills the plan.
+   The **Building your plan** card lists each step as it completes. The run continues server-side after you leave the page.
 
-1. **Follow along**
+1. **Schedule the pieces**
 
-   A progress list shows each step: **Reading the sitemap**, **Checking what the site already ranks for**, **Finding competitors and their keywords**, then writing keywords for each stage, **Checking existing articles**, **Reading Google results**, **Reading AI answers**, **Grouping keywords into pages** and **Finding clusters**. You can click **Stop** and start again later.
-
-1. **Check the dates**
-
-   The first plan comes with dates. It starts on the Monday after today, at 3 pieces a week for 12 weeks. Page updates go first. Then it mixes the stages, with most slots for **Pipeline generation**. Pieces past 12 weeks wait as ideas.
+   Generated pieces arrive without a due date, in **No date**. Assign dates with [**Auto-schedule**](#auto-schedule) or by dragging.
 
 </Steps>
 
-You get an email when the plan is ready or didn't finish, unless you turned off **Content Plan and drafts** under **Settings**, **Account**, **Notifications**.
+One run at a time is allowed for each site. If two people start a build at the same moment, the earlier run continues and the later one is rejected. A run that fails is retried once. A run that hasn't finished after 20 minutes counts as stopped. **Stop** ends the run, and nothing from a stopped run is saved.
 
-### Refresh the plan
+An email reports completion or failure unless **Content plan and drafts** is off in **Settings > Account > Notifications**.
 
-After the trial, **Refresh plan** runs the agent again once every 30 days. New picks land as ideas without dates. Until the next refresh opens, the button reads **Next refresh** with the date. On the trial, the button reads **Monthly refresh** and opens the plans page.
+## How the build works
 
-| Message | What it means |
+The run executes these steps in order. The labels match the progress card.
+
+| Step | Input | Output |
+| - | - | - |
+| **Sitemap** | robots.txt, sitemaps, feeds, on-site links | Page inventory, split into articles and other pages |
+| **Current rankings** | The site's Google rankings | Up to 1,000 keywords, highest volume first |
+| **Competitor keywords** | Up to 4 competing domains | Up to 200 candidate keywords |
+| **Pipeline generation keywords** | Brand profile, competitor keywords | 60% of the plan |
+| **Solution awareness keywords** | Brand profile, competitor keywords | 20% of the plan |
+| **Brand awareness keywords** | Brand profile, competitor keywords | 20% of the plan |
+| **Existing articles** | Page inventory, rankings | Up to 60 page updates |
+| **Google results** | Every selected keyword | Top 10 organic URLs per keyword |
+| **AI answers** | Tracked answers from the last 30 days | Up to 12 gap topics (2 on the trial) |
+| **Page groups** | Shared URLs in the Google results | One piece per group of equivalent keywords |
+| **Clusters** | Shared URLs and wording | Named clusters, each with a pillar page |
+
+### Sitemap discovery
+
+Page discovery stops at 3,000 pages and tries these sources in order:
+
+1. `Sitemap:` lines in robots.txt
+2. Common sitemap addresses, gzipped files included. Sitemap indexes are followed one level down, up to 40 child sitemaps. Image, video, author, tag and category sitemaps are skipped.
+3. RSS and Atom feeds
+4. Links on the homepage and on common blog index pages
+
+Both the bare domain and the `www` host are checked. A page is classed as an article when at least one of these is true:
+
+* It sits under a content folder such as `/blog/`, `/articles/`, `/guides/`, `/resources/` or `/learn/`.
+* It comes from a posts sitemap or a feed.
+* It's a top-level URL with 4 or more hyphenated words in the slug.
+
+### Competitor selection
+
+Competitors are domains that share Google keywords with yours. Large general-purpose sites are excluded. Each competitor contributes up to 300 keywords that it ranks for in the top 20. A keyword is kept when it meets every condition:
+
+* It has a known monthly search volume.
+* It has 2 to 5 words.
+* It doesn't contain the competitor's name.
+* Your site doesn't already rank in positions 1 to 5 for it.
+
+### Keyword selection
+
+Each stage gets a fixed share of the plan:
+
+```text
+pipeline_generation = round(size × 3/5)
+solution_awareness  = round(size × 1/5)
+brand_awareness     = size − pipeline_generation − solution_awareness
+
+size 120 → 72 / 24 / 24
+size 10  → 6 / 2 / 2
+```
+
+Candidates come from the brand profile (products, customers, features, business type and market) and from competitor keywords. They are filtered, then ranked.
+
+| Filter | Rule |
 | - | - |
-| "Research is already running for this website." | Wait for the current run to finish. |
-| "Your next refresh opens on..." | Your last plan is less than 30 days old. |
-| "Refreshing the Content Plan every month is on paid plans." | Pick a plan to refresh. The trial does not include refreshes. |
-| "The last content plan stopped before it finished." | Click **Build my plan** or **Refresh plan** again. |
+| Length | 6 words or fewer |
+| Volume | Greater than 0 searches a month |
+| Existing rank | Outside positions 1 to 5 |
 
-## Set your pace
+Within a stage, keywords belong to 5 to 8 themes. Selection rotates across the themes, so one theme can't fill the stage, and takes the highest priority in each:
 
-The top of the page has three controls for pieces without a date.
+```text
+priority = volume / (KD + 10)        KD unknown → 30
 
-| Control | What it does |
+keyword A: 900 / (35 + 10) = 20
+keyword B: 480 / (6 + 10)  = 30      B is selected first
+```
+
+If a stage has too few keywords after filtering, a second round of candidates is drafted. Any remaining gap is filled with relevant keywords that have no recorded volume. Those pieces show no number under **Volume**.
+
+### Page updates
+
+The build matches existing articles to keywords and creates pieces that update a page you already have. The page address is in **Page to update**.
+
+* Articles in positions 11 to 50 come first, closest to page one first, up to 40.
+* Articles that don't rank follow, up to 60 updates in total.
+* Articles in positions 1 to 10 are left alone.
+* If a new-page candidate has the same keyword as an update, the update wins and the new page is dropped.
+
+### AI answer gaps
+
+A gap is a tracked prompt where at least 2 answers from the last 30 days name a competitor and none names your brand. Each gap becomes a search keyword. If the keyword matches a planned piece (3 or more shared top 10 URLs, or at least 60% of the words in common), the existing piece is flagged as an AI gap. Otherwise a new piece is added.
+
+### Page groups
+
+Two keywords belong on the same page when their Google results share at least 3 of the top 10 URLs. Each group becomes one piece:
+
+```text
+keyword        = the group's highest-volume keyword
+other_keywords = the rest of the group
+volume         = sum of the group's volumes
+
+"crm for startups"       1,300
+"best crm for startups"    900   → one piece, volume 2,320
+"startup crm software"     120
+```
+
+### Clusters
+
+A cluster holds up to 12 pages on one subject. Two pages are linked when any of these is true:
+
+| Evidence | Threshold |
 | - | - |
-| **Posts per week** | From **1 per week** to **5 per week** |
-| **Start on** | The first day to schedule |
-| **Auto-schedule** | Gives every piece without a date a day, at your pace. Pipeline generation pieces go first, then the rest by search volume. Published pieces are skipped. |
+| Shared top 10 URLs | 2 or more |
+| Shared URL and wording | 1 URL and at least 10% word overlap |
+| Same theme and shared sites | 2 sites and at least 20% word overlap |
+| Same theme and wording | At least 40% word overlap |
 
-Auto-schedule spreads the pieces across weekdays. You can undo it in one step with Ctrl + Z.
+Word overlap is the Jaccard index of the two keywords' words. Home pages, section pages, Google's own pages, your own pages and URLs that appear in more than 40% of the result lists are ignored, because they say nothing about topic similarity. The strongest links are merged first.
 
-## What each piece shows
+The **pillar page** is the highest-volume page among those with the strongest links to the rest of the cluster. A page update that matches no cluster goes into **Pages to update**.
 
-The plan is a sheet you edit like a spreadsheet. It is sorted by stage: Pipeline generation first, then Solution awareness, then Brand awareness.
+## Refresh the plan
 
-| Column | What it shows |
+On a paid plan, **Add piece > Refresh my plan** runs the build again. The next refresh opens 30 days after the previous completed run started, and **Next refresh** shows the date.
+
+Pieces are deduplicated by exact keyword within a site:
+
+| Piece | Effect of a refresh |
 | - | - |
-| **Keyword** | The search the piece targets. Click to edit. |
-| **Write** | The next step for the writer. See below. |
-| **Cluster** | Its group, with a **Pillar** badge on the main page |
-| **Impact** | **Pipeline generation**, **Solution awareness** or **Brand awareness**, from the bottom to the top of the funnel |
-| **Volume** | Monthly searches |
-| **Difficulty** | How hard it is to rank |
-| **Chance** | **High**, **Medium** or **Low** chance to rank |
-| **Score** | The agent's score for the pick |
-| **Suggested slug** | The page address it should get. Click to edit. |
-| **Status** | **Idea**, **Planned**, **Writing**, **In review** or **Published** |
-| **Due** | The publish date, or **No date** |
-| **Owner** | A workspace member, or **Unassigned** |
-| **Job** | **New page** or **Update page** |
-| **Theme** | Its theme. Click to edit. |
-| **Page URL** | The live page. Adding a URL to a new page marks it **Published**. |
-| **Notes** | Your notes |
-| **Now ranks** | Where you rank for it today |
-| **Why** | Why the agent picked it, with the AI that named it when there is one |
-| **Also covers** | Related keywords the same page covers |
-| **Source** | Where it came from, such as keyword research or bulk analysis |
+| Already on the plan | Volume, difficulty, intent, CPC, rank, stage and cluster are updated. Status, due date, owner and draft are kept. |
+| New keyword | Added with no due date |
+| Not selected this time | Kept |
 
-**Idea** means planned with no date. If you set an idea to **Planned**, it gets next Monday until you move it. If you set a piece to **Idea**, its date is cleared.
+A cluster keeps its identity, owner and brief when at least half of its keywords match an earlier cluster. A cluster with no pieces left is archived.
 
-### The Write column
+**Restore my plan** appears when the plan is empty and an earlier run exists. It recreates that run's pieces and dates them at 3 a week for 12 weeks (36 pieces), starting on the next Monday. Page updates are placed first. The rest follow a repeating order of two Pipeline generation pieces, one Solution awareness, one Pipeline generation and one Brand awareness. Pieces beyond the 36 slots have no date.
 
-| Button | What happens |
+## Add your own pieces
+
+Click **Add piece** and type one keyword per line. Enter submits, and Shift + Enter adds a line. Keywords already on the plan are skipped, ignoring case and extra spaces.
+
+* **Find ideas** opens [Research](/organic-research/research/), where **Add to Content plan** adds the selected keywords.
+* **Upload a draft** opens [Import drafts](/content/import-drafts/).
+
+## Status reference
+
+The stored status changes with the work. The displayed status also reflects the state of the AI Writer.
+
+| Status | Condition | REST value |
+| - | - | - |
+| **Planned** | No draft exists | `planned` |
+| **Writing** | The AI Writer is running, or someone set the status by hand | `writing` |
+| **Ready** | A finished draft exists and no teammate owns the piece, or someone clicked **Mark ready** | `review` |
+| **Published** | The page is live, or a live link was added | `published` |
+| **Needs attention** | The AI Writer stopped with an error, or the piece is blocked | Not returned. The MCP tool `get_content_plan` returns `needs_attention` for a blocked piece. |
+
+### Transitions
+
+```text
+Planned ──Write──▶ Writing ──draft finished──▶ Ready ──Publish──▶ Published
+                      │
+                      └──error──▶ Needs attention ──Try again──▶ Writing
+```
+
+| Event | Set by | Result |
+| - | - | - |
+| **Write** | Editor, Zippie or Autopilot | **Writing** |
+| Draft finished | AI Writer | **Ready** |
+| Draft imported through a file, the API or MCP | Import | **Ready** |
+| **Mark ready** | Editor | **Ready** |
+| Post goes live through a connected site | Publishing | **Published** |
+| **Add live link** | Editor | **Published** |
+| Writer error | AI Writer | **Needs attention** |
+
+Each piece exposes one next action:
+
+| State | Action |
 | - | - |
-| **Write outline** | The writer researches and outlines the piece |
-| **Write draft** | The outline is done and the draft has not started yet |
-| A busy tag, such as **Researching** or **Writing** | The writer is working |
-| **Review outline** | The outline is ready for your review |
-| **Publish content** | The draft is ready to publish |
-| **View post** | The piece is live. Opens the post. |
-| **Try again** | The last step failed. Hover for the reason. |
+| **Planned** | **Write** |
+| Outline waiting | **Review outline** |
+| **Writing**, owned by a teammate | **Mark ready** |
+| **Ready**, with a draft | **Publish** |
+| **Ready**, without a draft | **Add live link** |
+| Draft stopped | **Try again** |
+| Blocked | **Mark fixed** |
+| Writer running, or **Published** | None |
 
-See [AI Writer](/content/agentic-writer/) for each step.
+While the AI Writer runs, the tag shows the current stage and the owner can't be changed. Assigning a piece to a teammate removes it from the AI Writer's responsibility, and an earlier writer error on it no longer counts.
 
-## Work in bulk
+## Calendar
 
-Tick pieces to show the bulk bar.
+**Month** and **Week** views start on Monday. A day in the month view shows up to 3 pieces, and a "more" link opens the week. Drag a piece to change its due date, or drop it on **No date** to clear the date. Published pieces can't be moved.
 
-* **Write drafts** starts drafts for every ticked piece that is not written yet. It skips the outline review.
-* **Set status** changes the status of every ticked piece.
-* **Delete** removes them.
-* **Clear** unticks them.
+A due date is a calendar date with no time or time zone. Moving a piece doesn't move a post that's already scheduled on your site.
 
-Paste keywords below the last row to add them as new ideas. **Export CSV** downloads the whole plan.
+### Auto-schedule
 
-:::tip
-Add keywords from anywhere in Research with **Add to calendar** or **Add to Content Plan**. They land in the same plan. Keywords already in it are skipped.
-:::
+In **No date**, pick **1 a week**, **2 a week** or **3 a week** and click **Auto-schedule**.
 
-## The keyword deep dive
+1. Undated pieces are sorted by stage (Pipeline generation, Solution awareness, Brand awareness, no stage), then by volume, highest first.
+2. Slots start tomorrow. Any day that already holds a dated piece is skipped, including pieces hidden by the current search.
+3. Pieces are assigned to the slots in order.
 
-Click a keyword to open its deep dive. The top shows its stage, its status and its **Write** button. **In Drafts** opens it on the Drafts page once it is there.
+| Rate | Weekdays |
+| - | - |
+| **1 a week** | Monday |
+| **2 a week** | Monday, Wednesday |
+| **3 a week** | Monday, Tuesday, Thursday |
 
-* **Workflow** shows its step: **Planned**, **Brief**, **Draft**, **Review**, **Published**.
-* Stats show **Search volume**, **Keyword difficulty**, **CPC**, **Search intent**, **Current ranking** (or **Not ranking**) and **SERP features**.
-* Fields you can edit: **Keyword**, **Suggested slug**, **Impact**, **Content status**, **Publish date**, **Owner**, **Job**, **Theme**, **Live URL** or **Page to update**, **Related keywords** and **Notes**.
+An active search limits the action to matching pieces. The undo bar stays for 10 seconds, and Ctrl + Z (Cmd + Z on a Mac) also reverts the change.
 
-To delete it, open the piece's menu and pick **Delete piece**. Click **Content plan** at the top to go back.
+## List
 
-## Calendar views
+| Column | Definition |
+| - | - |
+| **Title** | Draft title, or the keyword before a draft exists |
+| **Status** | See [Status reference](#status-reference) |
+| **Volume** | Average monthly searches, summed over the piece's keyword group |
+| **Owner** | Nobody, Zippie or a teammate |
+| **Due** | Due date, red when overdue |
 
-The **Calendar** page shows the plan as a **List**, a **Month** or a **Week**. Arrowsterr remembers your last view in this browser.
+Search matches the keyword, the cluster name and the other keywords.
 
-* In **Month** and **Week**, drag a piece to another day to move it.
-* **Unscheduled** on the right lists pieces without a date. Search them, filter by **Impact**, **Volume**, **Difficulty** or **Theme**, and drag one onto a day.
-* Drag a piece back to **Unscheduled** to clear its date.
-* Click a day to see **Content for this day**. Type in **Add a keyword** to plan a new piece on that day.
+### Bulk actions
 
-:::note
-If you clear the whole plan, the page shows "Your Content Plan is empty". Click **Restore the AI's plan** to bring back the agent's last picks with fresh dates.
-:::
+**Write** starts a draft for each selected piece. It leaves out pieces that already have a draft, are being written, belong to a teammate, have an outline to review or need attention, and lists the count before you confirm. **Delete** removes the pieces, with a 10-second **Undo**. Deleting more than 10 asks for confirmation.
 
-## Common questions
+### Cluster pages
 
-<details>
-<summary>Which plans include the Content Plan?</summary>
+A cluster page shows the pillar page and the share of pieces that are live. Editable fields are **Owner**, **Launch** and **Brief**. Brief edits use optimistic locking: if a teammate saved first, the page returns "Someone else changed the brief."
 
-Every plan with SEO Research, Starter included. A plan with AI Visibility only does not include it. See [Plans and billing](/workspace/plans-and-billing/).
+## Drafts
 
-</details>
+The **Drafts** tab lists pieces that are started and not published, with **Cluster** and **Words**. The **Show** menu filters by **All drafts**, **Needs attention**, **Outlines to review**, **Ready to publish** or **Being written**.
 
-<details>
-<summary>Why does Refresh plan show a date?</summary>
+## Piece fields
 
-Paid plans can refresh once every 30 days. The date is when the next refresh opens.
+| Field | Type | Notes |
+| - | - | - |
+| **Status** | Enum | Links to the post once it's live |
+| **Owner** | User, Zippie or empty | A teammate gets an inbox notification when assigned |
+| **Due date** | Date | Autopilot's **Publish live** option uses it |
+| **Searches** | Number and band | Volume and difficulty: Easy below 30, Medium 30 to 49, Hard 50 to 69, Very hard 70 and up |
+| **Page to update** | URL | Set only on page updates |
+| **Cluster** | Reference | Empty for pieces you add yourself |
+| **Slug** | Text | Used when the piece is published |
+| **Live link** | URL | Set by publishing when the CMS returns an address, or by hand |
+| **Stage** | Enum | **Pipeline generation**, **Solution awareness** or **Brand awareness** |
+| **Other keywords** | List | The remaining keywords of the piece's group |
 
-</details>
+**Notes** are passed to the AI Writer with the brief. **Comments** support mentions with `@name`, and `@zippie` sends the comment to Zippie. **History** records each change and its author.
 
-<details>
-<summary>Does a refresh replace my plan?</summary>
+### Results after publishing
 
-No. A refresh adds new picks as ideas without dates. Your current pieces stay as they are.
+A published piece shows Google clicks, sessions and the AI answers that cite it. The before and after comparison uses equal windows: the days since publication against the same number of days before it. Click and session data requires a Google connection on [Analytics](/ai-visibility/analytics/).
 
-</details>
+## Export
 
-<details>
-<summary>What does Pipeline generation mean?</summary>
+The three-dot menu has **Export CSV**. Columns, in order:
 
-It is the bottom of the funnel: searches from people ready to buy. **Solution awareness** is the middle, where people compare options. **Brand awareness** is the top, where people are learning.
+```text
+keyword, cluster, job, stage, theme, volume, difficulty, status, due date,
+owner, page url, now ranks, also covers
+```
 
-</details>
+Values in `also covers` are separated by `; `.
 
-<details>
-<summary>How do I add my own keyword?</summary>
+## Programmatic access
 
-Paste it below the last row of the plan, add it from Research, or open a day on the Calendar and type it in **Add a keyword**.
+| Interface | Operation |
+| - | - |
+| REST | [`GET /calendar`](/api-reference/calendar/) returns every piece for a brand |
+| MCP | [`get_content_plan`](/api-reference/mcp-tools/#get_content_plan), [`add_to_content_plan`](/api-reference/mcp-tools/#add_to_content_plan), [`update_content_plan`](/api-reference/mcp-tools/#update_content_plan), [`remove_from_content_plan`](/api-reference/mcp-tools/#remove_from_content_plan) |
+| Webhooks | [`brief.ready`](/api-reference/webhooks/#briefready), [`post.published`](/api-reference/webhooks/#postpublished) |
 
-</details>
+## Errors
 
-<details>
-<summary>Can I export the plan?</summary>
+| Message | Cause | Resolution |
+| - | - | - |
+| "Research is already running for this website." | A build is in progress for the site | Wait for it, or click **Stop** |
+| "Your next refresh opens on..." | The last run started less than 30 days ago | Refresh on or after the date shown |
+| "Refreshing the Content plan every month is on paid plans." | The trial includes one build | Move to a paid plan |
+| "Your plan couldn't be finished." | The run failed, or passed 20 minutes | Start the build again |
+| "Your plan is ready, but its pieces couldn't be added." | The save step failed after the build | Click the retry button in the message |
+| "This cluster was deleted, or you can't edit it anymore." | The cluster was removed, or your role changed | Reload the page |
 
-Yes. Click **Export CSV** on the page. You can also export every website's plan under **Settings**, **Jobs**, **Imports and exports**.
-
-</details>
-
-## Next steps
+## Related
 
 <CardGrid>
-  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Turn a planned keyword into an outline and a draft." />
-  <LinkCard title="Research" href="/organic-research/research/" description="Find more keywords to plan." />
-  <LinkCard title="Publishing" href="/content/publishing/" description="Send finished drafts to your site." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Pipeline, content score and fact check." />
+  <LinkCard title="Research" href="/organic-research/research/" description="Keyword, domain and backlink metrics." />
+  <LinkCard title="Import drafts" href="/content/import-drafts/" description="Files, Google Docs, Drive sync and pages." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="CMS connections, field mapping and schedules." />
 </CardGrid>

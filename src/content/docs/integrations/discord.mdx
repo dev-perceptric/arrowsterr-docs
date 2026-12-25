@@ -1,0 +1,156 @@
+---
+title: "Discord alerts: channel webhook, embed payload and routing"
+description: "Send visibility alerts to a Discord channel through a channel webhook. Trigger logic, embed payload and limits, mention handling, delivery and errors."
+sidebar:
+  label: "Discord"
+  order: 11.2
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Arrowsterr posts visibility alerts to one Discord channel as an embed, through a channel webhook.
+
+## Requirements
+
+| Requirement | Value |
+| - | - |
+| Plan | Pro, Agency or Enterprise |
+| Toolset | AI Visibility |
+| Role | Admin to connect, change or disconnect |
+| Tasks | None |
+| Auth | Discord channel webhook URL. It can post and can't read messages or files |
+
+## Trigger
+
+Arrowsterr evaluates alerts for a brand each time its daily check finishes. It compares the brand's visibility with the previous check, using only the AIs that answered on both days. A message is sent when at least one condition is true:
+
+| Condition | Line in the message |
+| - | - |
+| The absolute change is equal to or greater than the alert size | "AI visibility fell 7 points, to 34%" |
+| A competitor is above the brand now, and was at or below it on the previous check | "Competitor A overtook you: 38% vs your 34%" |
+
+```text title="Change, in percentage points"
+change = round((visibility now − visibility at the previous check) × 10) / 10
+```
+
+For example, 41% before and 34% now is a change of −7 points. At the default alert size of 5, that sends an alert. The previous check must fall within the last 14 days, so a brand's first check never sends one. [Alerts](/ai-visibility/alerts/#how-the-change-is-calculated) covers the calculation in full.
+
+A message contains every reason that applied, one per line. Its title follows the direction of the change:
+
+| Title | Change |
+| - | - |
+| "Acme: AI visibility dropped" | Below 0 |
+| "Acme: AI visibility changed" | Above 0 |
+| "Acme: AI visibility alert" | 0, with a competitor overtake |
+
+## Create a Discord webhook
+
+<Steps>
+
+1. **Open the channel settings**
+
+   In Discord, open the channel settings, then **Integrations**, then **Webhooks**.
+
+1. **Create a webhook**
+
+   Create a new webhook for the channel.
+
+1. **Copy its URL**
+
+   The URL has the form `https://discord.com/api/webhooks/{id}/{token}`. The older `discordapp.com` host is also accepted.
+
+</Steps>
+
+## Connect Discord
+
+<Steps>
+
+1. **Open Integrations**
+
+   In Arrowsterr, go to **Settings**, then **Integrations**.
+
+1. **Open the Discord card**
+
+   Click **Connect**.
+
+1. **Paste the webhook**
+
+   Paste the URL into **Webhook URL** and click **Connect and send a test**.
+
+1. **Confirm the test message**
+
+   Discord receives **Arrowsterr is connected**. The URL is saved only when Discord accepts the test. Click **Done**.
+
+</Steps>
+
+## Channel routing
+
+Discord has one channel for the workspace. It receives alerts for every brand, including brands with their own Slack channel. Only [Slack](/integrations/slack/#channel-routing) supports a channel per brand.
+
+[AI Shopping](/ai-visibility/ai-shopping/) alerts, titled "Acme: AI Shopping", and [Automations](/zippie/automations/) post to the same channel. An automation's post longer than 2,800 characters is cut and links to the full chat.
+
+## Alert size
+
+| Setting | Where | Values | Default |
+| - | - | - | - |
+| **Default alert size** | **Settings**, then **Integrations**, in the **Slack** card | 3, 5, 10 or 15 points | 5 points |
+| **Alert size** | **Settings**, then **Brand**, then **Slack and alerts** | **Workspace default**, 3, 5, 10 or 15 points | **Workspace default** |
+
+The brand's value takes precedence, and it applies to every alert channel. Competitor overtakes ignore the alert size.
+
+## Payload
+
+```json title="POST to the webhook URL"
+{
+  "username": "Arrowsterr",
+  "allowed_mentions": { "parse": [] },
+  "embeds": [
+    {
+      "title": "Acme: AI visibility dropped",
+      "description": "• AI visibility fell 7 points, to 34%\n• Competitor A overtook you: 38% vs your 34%",
+      "url": "https://app.arrowsterr.com",
+      "color": 607152
+    }
+  ]
+}
+```
+
+The title is cut at 256 characters and the description at 4,000. The empty `allowed_mentions.parse` list disables `@everyone`, role and user mentions, so a brand name can't ping the channel.
+
+## Delivery
+
+| Property | Value |
+| - | - |
+| Method | `POST` with a JSON body |
+| Timeout | 10 seconds |
+| Retries | None. A failed alert isn't sent again |
+| Isolation | A failure in Discord doesn't affect email, webhooks or other chat channels |
+| Plan check | Made at send time. Below Pro, nothing is sent and the connection is kept |
+
+## Programmatic access
+
+The same alert is available as the [`visibility.alert`](/api-reference/webhooks/#visibilityalert) event, with the numbers as JSON fields. Subscribe with [`POST /webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) or [Zapier](/integrations/zapier/).
+
+## Disconnect
+
+In **Settings**, then **Integrations**, click **Disconnect** in the **Discord** card and confirm. This deletes the URL from Arrowsterr. Remove the webhook in Discord as well to invalidate it.
+
+## Errors
+
+| Message | Cause | Fix |
+| - | - | - |
+| "Something went wrong. Try again." right after you paste a URL | The URL isn't a Discord webhook URL | Paste the URL from **Webhooks** in the channel settings |
+| "We couldn't find that. It may have been moved or deleted." | Discord answered `404`: the webhook was removed | Create a new webhook |
+| "Discord didn't accept that webhook. Check the URL. Try again. (Ref ...)" | Discord rejected the test message | Copy the full URL again, or create a new webhook |
+| "Slack, Zapier and the API are on Pro and up." | The workspace is on Starter or the free trial | Upgrade in [Plans and billing](/workspace/plans-and-billing/) |
+
+On Starter and the free trial, the Discord card is replaced by a note called **Slack, Teams and Discord alerts**.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Alerts" description="Trigger logic and every channel." href="/ai-visibility/alerts/" />
+  <LinkCard title="Slack" description="Alerts with a channel per brand." href="/integrations/slack/" />
+  <LinkCard title="Microsoft Teams" description="The same alerts in a Teams channel." href="/integrations/microsoft-teams/" />
+  <LinkCard title="Webhook events" description="Alert data as JSON." href="/api-reference/webhooks/" />
+</CardGrid>

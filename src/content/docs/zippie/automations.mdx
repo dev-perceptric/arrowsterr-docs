@@ -1,0 +1,178 @@
+---
+title: "Automations: triggers, steps and execution model"
+description: "Run Zippie on a schedule or on an event. Reference for triggers, step types, limits, time zones, run states, failure handling and permissions."
+sidebar:
+  label: "Automations"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+An automation is a trigger followed by an ordered list of steps. At least one step asks Zippie to do a job, and later steps can wait, email the answer or post it to a team chat. The page is in the sidebar under **Zippie Training**, as **Automations**.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Plan | Any. **Post to team chat** needs Pro or higher. |
+| Role to create and run | Any |
+| Role to change an automation | Its creator, or an editor, admin or owner |
+| Task cost | 3 per **Ask Zippie** step in each run, plus any job the step starts |
+| Other steps | 0 tasks |
+
+## Create an automation
+
+<Steps>
+
+1. **Start from blank or a template**
+
+   Click **New automation**, or select **Competitor teardown**, **Weekly AI check**, **When visibility drops** or **Check new pages**.
+
+1. **Set the trigger**
+
+   Select a schedule, an event or manual runs. See [Triggers](#triggers).
+
+1. **Add the steps**
+
+   Include at least one **Ask Zippie** step before any email or chat step.
+
+1. **Test it**
+
+   Click **Run** and check the result in the **Runs** tab. A test run sends real emails and posts.
+
+1. **Enable it**
+
+   Click **Turn on**. **Turn off** stops future runs.
+
+</Steps>
+
+Edits autosave.
+
+## Triggers
+
+| Trigger | Starts |
+| - | - |
+| **When I press Run** | Only by hand |
+| **On a schedule** | At the selected hour |
+| **When something happens** | After an Arrowsterr event |
+
+### Schedule fields
+
+| Field | Values | Default |
+| - | - | - |
+| Frequency | Every day, weekdays, every week, every month | |
+| Day of the week | Monday to Sunday, for weekly | Monday |
+| Day of the month | 1 to 28 | |
+| Hour | 0 to 23, on the hour | 9 |
+| Time zone | Any time zone | UTC |
+
+Schedules are checked about every 10 minutes, so a run can start a few minutes after the hour. The hour follows the selected time zone through daylight saving changes. The next run time is set before a run starts, so one slot can't start two runs.
+
+### Events
+
+| Event | Matching webhook |
+| - | - |
+| After the daily AI check | `daily.result` |
+| When AI visibility moves or a competitor passes you | `visibility.alert` |
+| When a content brief is ready | `brief.ready` |
+| When a page goes live on your site | `post.published` |
+| When a draft comes in from outside | `draft.created` |
+| When an outside draft changes | `draft.updated` |
+| When AI Shopping spots a problem | `shopping.alert` |
+
+An event trigger can cover every brand or a single one. The event's details, such as the page's URL, are passed to the first **Ask Zippie** step. The events match the [webhook events](/api-reference/webhooks/). Automations receive them on every plan, while webhook deliveries need Pro or higher.
+
+## Steps
+
+| Step | Fields | Limits |
+| - | - | - |
+| **Ask Zippie** | **Instructions**, optional **Skill** | 4,000 characters |
+| **Wait** | Hours or days | 1 to 720 hours, or 1 to 30 days |
+| **Send email** | Recipients and subject | You, admins or everyone. Subject up to 150 characters. |
+| **Post to team chat** | None. Posts to every connected chat: Slack, Microsoft Teams and Discord. | 2,800 characters, then a link to the full answer |
+
+**Send email** and **Post to team chat** send the latest Zippie answer in the run. Zippie can't ask questions during a run, so instructions must name the brand, the period and the output format:
+
+```text
+Compare our AI visibility for Acme with Northwind over the last 7 days.
+List every prompt where Northwind was named and Acme wasn't.
+End with one page to improve. Use a table and keep it under 200 words.
+```
+
+## Execution
+
+1. The run copies the automation's steps when it starts. Later edits apply to the next run.
+2. Steps run one at a time, in order.
+3. All **Ask Zippie** steps of a run share one chat, titled with the automation's name and the date. Later steps can refer to earlier answers.
+4. **Wait** pauses the run and resumes it at the set time.
+
+### Failure handling
+
+| Failure | Effect |
+| - | - |
+| An **Ask Zippie** step fails | The run ends as failed. Later steps don't run. |
+| An email can't be sent | The step logs that no email went out, and the run continues |
+| A chat post is rejected by Slack, Teams or Discord | The run continues. The step doesn't report the rejection, so check the channel. |
+| No team chat is connected | The step is skipped and logged |
+| A send step runs before any answer exists | The step is skipped and logged |
+
+Steps aren't retried. Click **Run** to start a new run.
+
+### Run states
+
+| State | Meaning |
+| - | - |
+| Queued | Waiting to start |
+| Running | A step is in progress |
+| Waiting | Paused by a **Wait** step |
+| Done | Every step was processed |
+| Failed | An **Ask Zippie** step failed, or the run's owner lost access |
+
+The **Runs** tab lists the last 30 runs. **Show steps** shows the log of each step, and **Open chat** opens the answers, which are also in the sidebar under **Automation runs**.
+
+## Permission model
+
+A run uses the access of one person: whoever turned the automation on, or whoever clicked **Run** for a manual run.
+
+| Role of that person | Zippie can |
+| - | - |
+| Viewer | Read data and answer |
+| Editor, admin or owner | Also edit the Content Plan and start drafts |
+
+If the person leaves the workspace, the automation turns off. A teammate can click **Turn on** to take it over. Changes that need approval in a chat still need it, so a run prepares them and leaves the card in its chat.
+
+## Limits
+
+| Limit | Value |
+| - | - |
+| Automations per workspace | 25 |
+| Steps per automation | 12 |
+| Name | 80 characters |
+
+```text
+monthly tasks = runs per month × Ask Zippie steps × 3
+
+daily, 1 step        30 × 1 × 3 = 90
+weekdays, 2 steps    22 × 2 × 3 = 132
+```
+
+## Errors
+
+| Message | Cause | Resolution |
+| - | - | - |
+| "Pick what starts this automation." | No trigger | Select a trigger |
+| "Add a step, so the automation has something to do." | No steps | Add an **Ask Zippie** step |
+| "Step N needs words: tell Zippie what to do." | Empty **Instructions** | Add instructions |
+| "Add an Ask Zippie step, so there's something to send." | Only wait, email or chat steps | Add an **Ask Zippie** step |
+| "An automation can have 12 steps." | The step limit is reached | Remove a step, or use a second automation |
+| "Zippie couldn't finish this step. The chat shows how far it got." | The answer failed | Open the chat, then run it again |
+| "Post to team chat: no team chat is connected..." | No connection | An admin connects one in **Settings > Integrations** |
+| "The person who made this automation left the workspace, so it's turned off. Turn it on again to take it over." | The run's owner left | Click **Turn on** |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Skills" href="/zippie/skills/" description="Built-in skills and the SKILL.md format." />
+  <LinkCard title="Webhooks" href="/api-reference/webhooks/" description="Send the same events to your own code." />
+  <LinkCard title="Slack" href="/integrations/slack/" description="Connect Slack for team chat steps." />
+  <LinkCard title="Reports" href="/reports/reports/" description="Scheduled reports with fixed metrics." />
+</CardGrid>

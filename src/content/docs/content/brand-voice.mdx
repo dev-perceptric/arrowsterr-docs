@@ -1,191 +1,187 @@
 ---
-title: "Set your brand voice, Brand Kit and guidelines"
-description: "Edit the writer persona, tone of voice, Brand Kit and guidelines Arrowsterr learns from your site, so every article and report sounds and looks like you."
+title: "Brand voice: persona, voice, Brand Kit and guidelines"
+description: "Field reference for the writer persona, tone of voice, Brand Kit and guidelines: how each is measured from your site, limits, task costs and errors."
 sidebar:
   label: "Brand voice"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr learns how your brand writes and looks, and the AI Writer writes from what it learned. You can edit all of it under **Settings**, then **Brand**. If you have more than one brand, pick it in the **Brand** menu at the top first.
+Brand voice is the per-brand configuration that controls how articles read and how branded output looks. It's stored in **Settings > Brand**. Select the brand in the **Brand** menu first when the workspace has more than one.
 
-The **Brand** settings have three tabs for this:
+| Tab | Contents | Used by |
+| - | - | - |
+| **Tone of voice** | Writer persona and voice | AI Writer, MCP |
+| **Brand Kit** | Colors, fonts, logo and buttons | AI Writer, branded output |
+| **Guidelines** | Full guidelines, links and reference files | AI Writer, MCP |
+| **Writing** | Rules, skills, knowledge and Autopilot | AI Writer. See [Set how the writer works](/content/agentic-writer/#set-how-the-writer-works). |
 
-| Tab | What it holds |
+## Requirements
+
+| Item | Value |
 | - | - |
-| **Tone of voice** | The writer persona, and the voice distilled from your best writing |
-| **Brand Kit** | The brand's colors, fonts, logo and buttons |
-| **Guidelines** | Your full brand guidelines, links and reference files |
+| Role to edit | Editor, admin or owner |
+| Role to read | Any |
+| Prerequisite | A website on the brand, for the persona |
+| Manual edits | 0 tasks |
 
-Everyone can read these tabs. Editors, admins and owners can change them.
+| Operation | Tasks |
+| - | - |
+| **Build writer persona**, **Build again** | 10 |
+| **Learn from samples**, **Learn again** in **Voice** | 10 |
+| **Learn the brand**, **Learn again** in **Brand Kit** | 10 |
 
 ## Writer persona
 
-The persona is the writer behind every article, built from your own pages and posts. It sits at the top of **Tone of voice**.
+The persona describes the author, the reader and the point of view of every article. It's built from the brand's own pages. Click **Build writer persona** to start, **Edit** to change a row and **Save** to apply the result.
 
-<Steps>
-
-1. **Build it**
-
-   If there is no persona yet, click **Build the writer persona**. Arrowsterr reads your site and its posts. It needs the brand's website. Without one, it says "Add the brand's website."
-
-1. **Check it**
-
-   Read each row below. To change one, click **Edit**, make your changes, and click **Done**.
-
-1. **Save it**
-
-   Click **Save**. The button shows once you change something or build again.
-
-</Steps>
-
-| Row | What it sets |
+| Row | Definition |
 | - | - |
-| **Who writes** | The author. Shows "Not on the site yet" when Arrowsterr found none. |
-| **Who reads** | The reader |
-| **Point of view** | First person, second person and so on |
-| **Tone** | How it sounds |
-| **Sentences** | How long sentences run |
-| **Measured from N posts** | Numbers measured from your posts, when Arrowsterr found posts to read |
-| **Words to use**, **Words to avoid** | Your vocabulary |
-| **Naming** | How to name the brand and its products |
-| **Approved proof** | Facts and numbers the writer may use, with their quotes and links. In edit mode you can remove items. |
-| **Never claim** | Things the writer must not say, one per line |
-| **Call to action** | What to ask the reader to do |
-| **Open questions** | Questions for you to answer, when there are any |
-| **Sample paragraph** | A paragraph in your voice |
+| **Persona** | The author, only as the site states it. "Not on the site yet" when none was found. |
+| **Who reads** | The target reader |
+| **Point of view** | The position the brand argues from |
+| **Tone** | Tone descriptors |
+| **Sentences** | Sentence length and rhythm |
 
-When **Approved proof** is empty, the row says the writer uses no customer names, results or numbers about the brand.
+### Source selection
 
-Click **Build again** to rebuild the persona from your site. If your site has no blog to learn from, a box asks you to **Add 2 posts you like to make it sharper**. Paste links, or paste writing, and click **Build again**. It reads up to 3 links, or at least 80 words of pasted writing.
+A build reads these pages, in this order:
 
-Building the persona uses 10 tasks.
+| Source | Maximum | Selection |
+| - | - | - |
+| Homepage | 1 | Always |
+| About page | 1 | Found on the site |
+| Product or service pages | 5 | Found on the site |
+| Blog posts | 8 | Newest first, from the feed or the sitemap |
+| Links in **Sample posts** | 3 | Added by you |
+| Pasted text in **Sample posts** | 4,500 characters | Added by you |
 
-## Voice from your best writing
+Pages with fewer than 40 words are skipped. **Sample posts** appears when the site has fewer than 2 readable posts. It accepts up to 3 links, or pasted text of at least 80 words.
 
-Below the persona, give Arrowsterr samples of writing you like.
+### Measured statistics
+
+Style is calculated from the posts' text. A post counts when it has at least 150 words, and at least 2 posts are required.
+
+| Statistic | Unit |
+| - | - |
+| Sentence length | Words per sentence: average, 25th and 75th percentile |
+| Paragraph length | Sentences per paragraph, average |
+| Person | Uses of "we", "I" and "you" per 1,000 words |
+| Contractions | Uses per 1,000 words |
+| Reading level | Flesch-Kincaid grade |
+| Structure | Lists and headings per post |
+
+```text
+Flesch-Kincaid grade = 0.39 × (words / sentences) + 11.8 × (syllables / words) − 15.59
+
+1,000 words, 70 sentences, 1,500 syllables
+= 0.39 × 14.29 + 11.8 × 1.5 − 15.59 = 7.7
+```
+
+Numbers, customer results, awards and customer names are kept as proof only with a verbatim quote from a page that was read. A claim whose quote can't be found on the page is dropped.
+
+## Voice
+
+**Voice** controls word choice. Rows autosave.
+
+| Row | Type | Limit |
+| - | - | - |
+| **Tone** | List | 5 entries, 24 characters each |
+| **Sentence length** | Text | 200 characters |
+| **Words to use** | List | 20 entries, 60 characters each |
+| **Words to avoid** | List | 20 entries, 60 characters each |
+| **Brand names** | Text: the spelling of brand and product names | 300 characters |
+| **Target reader** | Text | 300 characters |
+
+Lists are separated by commas. Duplicates are removed, ignoring case.
+
+### Learn the voice from samples
 
 <Steps>
 
 1. **Add samples**
 
-   Paste up to 5 **Links to your best writing**, one per line. Or paste the text itself under **Or paste text**. Arrowsterr keeps up to 30,000 characters.
+   Under **Writing samples**, add up to 5 links with **Add link**, or paste text into **Pasted text** (30,000 characters).
 
-1. **Distill**
+1. **Run Learn from samples**
 
-   Click **Distill**. Arrowsterr reads the pages and fills in the fields below. If a link could not be read, it lists it as skipped, with the reason.
+   The run fills every row. Links that couldn't be read are listed with the reason.
 
-1. **Edit and save**
+1. **Review the rows**
 
-   Check each field and click **Save**. Until you save, it says **Not saved**.
+   Edit any value. Later runs of **Learn again** replace the rows.
 
 </Steps>
 
-| Field | What it sets |
+| Input | Requirement |
 | - | - |
-| **Tone** | How it sounds, as words separated by commas |
-| **Sentence length** | How long sentences run |
-| **Words to use** | Words the writer should use |
-| **Words to avoid** | Words the writer should not use |
-| **How the brand names itself and its product** | The names to use |
-| **Target reader** | Who the writing is for |
+| Links | 3 to 5, each with at least 80 words of article text |
+| Pasted text | At least 150 words. The first 12,000 characters are analyzed. |
 
-You need 3 to 5 links, or at least 150 words of pasted text. With less, Arrowsterr says "Add 3 to 5 links, or paste at least 150 words." Distilling uses 10 tasks. Click **Distill again** to start over from new samples.
+One of the two inputs is enough.
 
 ## Brand Kit
 
-The Brand Kit holds the brand's look. The AI Writer reads it.
+The Brand Kit holds the visual identity as structured values and as CSS.
 
 ### Learn the brand
 
-If the brand has no kit yet, the tab shows **Give reports your brand's look**. Type the website and click **Learn the brand**. Arrowsterr reads the site for its colors, fonts and logo. You see each step, such as "Nice color palette.", "Reading your fonts." and "Found your logo." If it finds no logo, it uses your brand's name.
+Under **Give reports your brand's look**, enter the website and click **Learn the brand**. Colors, fonts, logo and tone are extracted from the site in about a minute. **Findings** lists the result, and **Looks right** accepts it. When no logo is found, the brand name is used in its place.
 
-Or click **Start from the Workspace Brand Kit** to copy the workspace's kit, when one has been learned.
+**Start from the Workspace Brand Kit** copies the workspace's kit when one exists.
 
-Learning a kit uses 10 tasks.
+### Field reference
 
-### Edit the kit
+| Group | Fields | Constraints |
+| - | - | - |
+| **Identity** | **Name**, **Logo address**, **Light logo on a dark background** | Name up to 60 characters |
+| **Colors** | **Main color**, **Second color**, **Headings**, **Text**, **Small notes**, **Page**, **Cards**, **Borders** | Contrast is checked on save |
+| **Typography** | Site fonts, **Heading font in reports**, **Text font in reports** | |
+| **Typography** scale | **Size (px)**, **Weight**, **Line height**, **Tracking (em)**, **Caps** | Per **Heading 1**, **Heading 2**, **Heading 3** and **Body** |
+| **Buttons and links** | **Fill**, **Label**, **Border**, **Corners**, **Weight**, **Padding**, **Links** | Per **Main button** and **Second button** |
+| **Shape** | **Corners (px)**, **Card shadow** | Corners 0 to 28 |
+| **Voice** | **Tone of voice**, **Footer line** | 3 words, 140 characters |
+| **Stylesheet** | The kit as `brand.css`, with **Copy CSS** | Read-only |
 
-| Part | What you can set |
-| - | - |
-| **Identity** | **Name** (up to 60 characters), **Logo address**, and **Light logo on a dark background** |
-| **Colors** | **Main color**, **Second color**, **Headings**, **Text**, **Small notes**, **Page**, **Cards** and **Borders** |
-| **Typography** | The heading and text fonts on the site, the **Heading font in reports** and **Text font in reports**, and a table for **Heading 1**, **Heading 2**, **Heading 3** and **Body** with **Size (px)**, **Weight**, **Line height**, **Tracking (em)** and **Caps** |
-| **Buttons and links** | For the **Main button** and **Second button**: **Fill**, **Label**, **Border**, **Corners**, **Weight** and **Padding**. Plus the **Links** color. |
-| **Shape** | **Corners (px)** from 0 to 28, and **Card shadow** |
-| **Voice** | **Tone of voice** (up to 3 words) and a **Footer line** (up to 140 characters) |
-| **Stylesheet** | The kit as `brand.css`. Click **Copy CSS** to copy it. |
+Changes show in the preview and apply after **Save**. **Discard changes** restores the saved kit.
 
-A preview on the right shows your changes as you make them. If a color is hard to read on cards, the kit warns you. Saving picks a darker color.
+### Contrast correction
 
-Click **Save**, or **Discard changes** to go back. Click **Learn again** to read the site again.
+Text colors must reach a contrast ratio of 4.5:1 against both **Page** and **Cards**. Button labels and links must reach 3:1. A color below its threshold shows a warning, and saving replaces it with one that passes.
 
-### The Workspace Brand Kit
+### Workspace Brand Kit
 
-The workspace has its own kit under **Settings**, then under **Workspace** open **Workspace Brand Kit**. PDF reports in your Brand Kit design use it. On Agency and Enterprise, the same page lists **Client brands**, each with its colors or **Not learned**, and a **Learn** or **Learn again** button.
+The workspace has a separate kit in **Settings > Workspace > Workspace Brand Kit**. PDF reports in the Brand Kit design use this kit. On Agency and Enterprise, **Client brands** lists the kit of each brand, or **Not learned**, with **Learn** and **Learn again**. See [Reports](/reports/reports/).
 
 ## Guidelines
 
-The **Guidelines** tab holds your full brand guidelines.
+| Field | Type | Limit |
+| - | - | - |
+| **Guidelines** | Markdown | 50,000 characters |
+| **Links** | URLs | 20 |
+| **Reference files** | Files | 10 files, 10 MB each |
 
-| Field | Limit |
-| - | - |
-| **Guidelines** | Markdown, up to 50,000 characters |
-| **Links** | Up to 20 links |
-| **Reference files** | Up to 10 files of up to 10 MB each, such as a style guide or brand book |
+Text and links are saved with **Save**. Files are saved on upload. The AI Writer reads the first 6,000 characters of **Guidelines**, so put writing rules at the top.
 
-Click **Save** after you change the text or links. Click **Upload** to add files. To remove a file, delete it and confirm.
+## Programmatic access
 
-| Message | What to do |
-| - | - |
-| "Up to 10 files." | Delete a file to make room. |
-| "... is over 10 MB." | Upload a smaller file. |
+The MCP tool [`get_brand_voice`](/api-reference/mcp-tools/#get_brand_voice) returns the brand's voice to an AI app, so drafts written outside Arrowsterr can follow the same settings.
 
-:::note
-**Generate content** on the Drafts page needs Brand Voice, Brand Guidelines and the Brand Kit. If one is missing, it tells you which and links to these settings.
-:::
+## Errors
 
-## Common questions
-
-<details>
-<summary>What is the difference between the writer persona and the distilled voice?</summary>
-
-The persona comes from reading your whole site and its posts. It covers who writes, who reads, proof and claims. The distilled voice comes from the samples you pick. It covers tone, sentence length, words and naming. The writer uses both.
-
-</details>
-
-<details>
-<summary>Why does Distill say I need more?</summary>
-
-It needs 3 to 5 links, or at least 150 words of pasted text, to learn your voice. Add more samples and click **Distill** again.
-
-</details>
-
-<details>
-<summary>Why can't I edit these settings?</summary>
-
-Viewers can read brand settings but cannot change them. Ask an editor or admin. See [Team and roles](/workspace/team-and-roles/).
-
-</details>
-
-<details>
-<summary>Do these settings use tasks?</summary>
-
-Building the persona, distilling the voice and learning a Brand Kit each use 10 tasks. Editing and saving use none.
-
-</details>
-
-<details>
-<summary>Can I use my Brand Kit on PDF reports?</summary>
-
-On Agency and Enterprise, PDFs and scheduled reports can use the Brand Kit design. It uses the Workspace Brand Kit. See [Reports](/reports/reports/).
-
-</details>
+| Message | Cause | Resolution |
+| - | - | - |
+| "Add the brand's website." | The brand has no website | Add one in the brand's settings |
+| "Add 3 to 5 links, or paste at least 150 words." | Too few samples | Add links or text |
+| "Too little writing on the page." | A sample link has under 80 words of article text | Use a different page |
+| "Up to 10 files." | The file limit is reached | Delete a file |
+| "... is over 10 MB." | The file is too large | Upload a smaller file |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="See the writer use your voice." />
-  <LinkCard title="Reports" href="/reports/reports/" description="Put your Brand Kit on reports." />
-  <LinkCard title="Add your brand" href="/get-started/add-your-brand/" description="Set up a brand from the start." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Rules, pipeline and content score." />
+  <LinkCard title="Knowledge" href="/zippie/knowledge/" description="Business facts for Zippie and the writer." />
+  <LinkCard title="Reports" href="/reports/reports/" description="Report designs and Brand Kit PDFs." />
+  <LinkCard title="Add your brand" href="/get-started/add-your-brand/" description="Brand setup and first run." />
 </CardGrid>

@@ -1,36 +1,27 @@
 ---
-title: "Use Zapier with Arrowsterr triggers and searches"
-description: "Connect Arrowsterr to Zapier with an API key, start Zaps on daily results, visibility alerts, ready briefs and published posts. Invite only, on Pro and up."
+title: "Zapier: triggers, searches, payloads and webhook behavior"
+description: "Connect Arrowsterr to Zapier with an API key. Trigger events and JSON payloads, searches, subscription lifecycle, delivery rules, limits and errors."
 sidebar:
   label: "Zapier"
   order: 12
 ---
 
-import { Steps, CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect Arrowsterr to Zapier, which triggers and searches the Zapier app has, what data each trigger sends, and how to stop a Zap. Zapier is on Pro and up. Only admins can create the API key it needs.
+The Arrowsterr app for Zapier starts Zaps from four Arrowsterr events and has two searches. It uses the public [REST API](/developers/api/) with an API key.
 
-:::caution[Invite only for now]
-The Arrowsterr app on Zapier is not public yet. Until it is, Arrowsterr shares an invite link with customers. Ask the Arrowsterr team for the link, then open it while signed in to Zapier.
+:::caution[Invite only]
+The app isn't public on Zapier yet. Ask the Arrowsterr team for an invite link, then open it while signed in to Zapier.
 :::
 
-## Triggers
+## Requirements
 
-Each trigger is an instant trigger. Zapier subscribes when you turn a Zap on and unsubscribes when you turn it off.
-
-| Trigger | When it fires |
+| Requirement | Value |
 | - | - |
-| **Daily result** | Every day, after a brand's AI answers are checked: its visibility and the change since the last check |
-| **Visibility alert** | When a brand's AI visibility moves by your alert size, or a competitor overtakes it |
-| **Brief ready** | When a content brief is ready |
-| **Post published** | When a draft is published live to a CMS |
-
-## Searches
-
-| Search | What it finds |
-| - | - |
-| **Find brand** | A brand in your workspace, with its `id`, `name` and `domain` |
-| **Get visibility** | A brand's AI visibility by day |
+| Plan | Pro, Agency or Enterprise |
+| Role | Admin, to create or revoke the API key |
+| Tasks | None |
+| Auth | API key, sent in the `X-API-Key` header. It covers every brand in the workspace |
 
 ## Connect Zapier
 
@@ -38,7 +29,7 @@ Each trigger is an instant trigger. Zapier subscribes when you turn a Zap on and
 
 1. **Create an API key**
 
-   In Arrowsterr, go to **Settings**. Under **Workspace**, open **Slack, API and MCP**. In the **API keys and Zapier** card, type a name like `Zapier` and click **Create key**.
+   In Arrowsterr, go to **Settings**, then **Integrations**. In the **API keys and Zapier** card, type a name such as `Zapier`, up to 60 characters, and click **Create key**.
 
 1. **Copy the key**
 
@@ -46,28 +37,51 @@ Each trigger is an instant trigger. Zapier subscribes when you turn a Zap on and
 
 1. **Open the invite link**
 
-   Open the Arrowsterr invite link for Zapier and accept it.
+   Accept the Arrowsterr invite in Zapier.
 
 1. **Connect your account**
 
-   In a Zap, pick Arrowsterr and choose a trigger. When Zapier asks for your account, paste the key. Zapier checks it and names the connection after your workspace.
+   In a Zap, pick Arrowsterr and choose a trigger. When Zapier asks for your account, paste the key. Zapier verifies it and names the connection after the workspace.
 
 1. **Test the trigger**
 
-   Zapier loads a sample for the trigger so you can map its fields. Turn the Zap on when you are done.
+   Zapier loads a sample payload for field mapping. Turn the Zap on.
 
 </Steps>
 
+## Triggers
+
+All triggers are instant. Turning a Zap on creates a webhook subscription in Arrowsterr, and turning it off deletes the subscription.
+
+| Trigger | Event | Fires |
+| - | - | - |
+| **Daily result** | `daily.result` | After a brand's daily check is saved |
+| **Visibility alert** | `visibility.alert` | When visibility moves by the alert size, or a competitor overtakes the brand |
+| **Brief ready** | `brief.ready` | When a content brief is ready |
+| **Post published** | `post.published` | When an article goes live in a CMS, and on each later live update |
+
+Events cover the whole workspace. To limit a Zap to one brand, add a Zapier filter on `brand.id`. The `brief.ready` and `post.published` payloads carry no brand.
+
+### Three more events
+
+These events have no trigger in the Zapier app. Subscribe your own URL with [`POST /webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) to receive them.
+
+| Event | Fires |
+| - | - |
+| `draft.created` | A draft is added from outside the app: through MCP, the API, a file, a Google Doc, a Drive folder or a live page |
+| `draft.updated` | A draft is updated from outside the app, including a Drive folder sync |
+| `shopping.alert` | AI Shopping finds your store at the wrong price, a price under your floor, an out-of-stock product, a new reseller, or a real drop in product share |
+
 ## Trigger data
 
-Every trigger sends JSON with an `event` field and the fields below. These are the samples Zapier shows.
+Each delivery is a JSON object with an `event` field. [Webhook events](/api-reference/webhooks/) documents every field and type.
 
 ### Daily result
 
 ```json
 {
   "event": "daily.result",
-  "brand": { "id": "b_123", "name": "Acme", "domain": "acme.com" },
+  "brand": { "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14", "name": "Acme", "domain": "acme.com" },
   "day": "2026-10-10",
   "visibility": 46,
   "previous": 41,
@@ -79,17 +93,30 @@ Every trigger sends JSON with an `event` field and the fields below. These are t
 }
 ```
 
+| Field | Notes |
+| - | - |
+| `visibility`, `previous` | Percentages over the AIs that answered on both days |
+| `change` | `visibility` minus `previous`, in percentage points, rounded to one decimal |
+| `previous`, `change` | `null` when there is no earlier check within 14 days |
+| `competitors` | The 5 competitors with the highest visibility |
+
 ### Visibility alert
+
+The payload holds the same fields as `daily.result`, plus `reasons`.
 
 ```json
 {
   "event": "visibility.alert",
-  "brand": { "id": "b_123", "name": "Acme", "domain": "acme.com" },
+  "brand": { "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14", "name": "Acme", "domain": "acme.com" },
   "day": "2026-10-10",
   "visibility": 34,
   "previous": 41,
   "change": -7,
-  "reasons": ["AI visibility fell 7 points", "Competitor A overtook you"]
+  "competitors": [{ "name": "Competitor A", "visibility": 38 }],
+  "reasons": [
+    "AI visibility fell 7 points, to 34%",
+    "Competitor A overtook you: 38% vs your 34%"
+  ]
 }
 ```
 
@@ -98,12 +125,15 @@ Every trigger sends JSON with an `event` field and the fields below. These are t
 ```json
 {
   "event": "brief.ready",
-  "brand": { "id": "b_123", "name": "Acme", "domain": "acme.com" },
   "keyword": "best crm for startups",
-  "item_id": "c_123",
-  "url": "https://app.arrowsterr.com/content-plan?item=c_123"
+  "item_id": "8d1f0c52-6b3a-4c77-9e21-5a0b7c4d2f36",
+  "url": "https://app.arrowsterr.com/content-plan?item=8d1f0c52-6b3a-4c77-9e21-5a0b7c4d2f36"
 }
 ```
+
+:::note
+The sample that Zapier loads for this trigger also shows a `brand` object. Live deliveries don't include it, so don't map fields from it.
+:::
 
 ### Post published
 
@@ -116,56 +146,46 @@ Every trigger sends JSON with an `event` field and the fields below. These are t
 }
 ```
 
-Visibility compares only the AIs checked on both days, since some AIs are checked weekly.
+`url` can be `null` for a CMS that doesn't report the live address. See the [CMS publishing reference](/integrations/#create-update-and-matching).
 
-## See and remove Zapier's webhooks
+## Searches
 
-Each Zap that is on makes one webhook in Arrowsterr. You can see them in **Settings**, then **Slack, API and MCP**, in the **Webhooks** card. Each one shows its event, the start of its address, **Zapier** and the date. An admin can click **Remove** to stop one.
+| Search | Endpoint | Returns |
+| - | - | - |
+| **Find brand** | [`GET /brands`](/api-reference/brands/) | `id`, `name` and `domain` of a brand |
+| **Get visibility** | [`GET /visibility`](/api-reference/visibility/) | A brand's AI visibility by day |
 
-A workspace can have up to 50 webhooks.
+## Delivery
 
-## Stop using Zapier
-
-- Turn the Zap off in Zapier. Zapier removes its webhook.
-- To cut off Zapier fully, click **Revoke** next to the key in the **API keys and Zapier** card. The box warns "Anything using it stops working." Click **Revoke**.
-
-## Troubleshooting
-
-| Message | What to do |
+| Property | Value |
 | - | - |
-| "Add your API key in the X-API-Key header." | Paste the key into Zapier's account field |
-| "This API key is not valid." | The key is wrong or was revoked. Create a new one |
-| "The API is on Pro and up." | Upgrade the workspace on [Plans and billing](/workspace/plans-and-billing/) |
-| "This workspace is read-only." | Sort out billing for the workspace |
-| "A workspace can have up to 50 webhooks." | Turn off Zaps you don't use, or remove old webhooks |
+| Timeout | 10 seconds |
+| Retries | None. Each event is sent once per subscription |
+| Subscriptions | Up to 50 webhooks per workspace, including those from the API |
+| `410 Gone` from the receiver | Deletes the subscription |
+| Plan below Pro | Nothing is sent. Subscriptions are kept |
 
-## FAQ
+## Manage webhooks
 
-<details>
-<summary>Can I use Zapier on Starter?</summary>
+The **Webhooks** card in **Settings**, then **Integrations**, appears once a subscription exists. Each row shows the event, the host of the URL, **Zapier** as the source, and the date. An admin can click **Remove** to delete one.
 
-No. Zapier needs an API key, and API keys are on Pro and up. <Badge text="Pro and up" variant="caution" />
+To disconnect Zapier completely, click **Revoke** next to the key in the **API keys and Zapier** card and confirm. API calls with that key fail immediately. Turn the Zaps off in Zapier first, so it can delete their subscriptions with a valid key. Otherwise, remove them in the **Webhooks** card.
 
-</details>
+## Errors
 
-<details>
-<summary>Can I get these events without Zapier?</summary>
-
-Yes. Subscribe your own address with the API. See [API and webhooks](/developers/api/).
-
-</details>
-
-<details>
-<summary>Does the key show again later?</summary>
-
-No. Arrowsterr only saves a fingerprint of it. The list shows its name, its first characters and when it was last used.
-
-</details>
+| Message | Status | Cause | Fix |
+| - | - | - | - |
+| "Add your API key in the X-API-Key header." | `401` | No key, or a value that isn't an Arrowsterr key | Paste the key into Zapier's account field |
+| "This API key is not valid." | `401` | The key is wrong or was revoked | Create a new key |
+| "This workspace is read-only." | `402` | The trial ended, or the plan was canceled or is unpaid | See [Plans and billing](/workspace/plans-and-billing/#workspace-states) |
+| "The API is on Pro and up." | `403` | The workspace is on Starter or the free trial | Upgrade |
+| "A workspace can have up to 50 webhooks." | `400` | The subscription limit is reached | Turn off unused Zaps, or remove webhooks |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="API and webhooks" description="The endpoints Zapier uses." href="/developers/api/" />
-  <LinkCard title="Slack" description="Alerts straight to a Slack channel." href="/integrations/slack/" />
-  <LinkCard title="Plans and billing" description="Zapier is on Pro and up." href="/workspace/plans-and-billing/" />
+  <LinkCard title="Webhook events" description="Every event, field and delivery rule." href="/api-reference/webhooks/" />
+  <LinkCard title="Webhook subscriptions" description="Subscribe your own URL over REST." href="/api-reference/webhook-subscriptions/" />
+  <LinkCard title="Slack" description="Alerts in a channel, without a Zap." href="/integrations/slack/" />
+  <LinkCard title="Plans and billing" description="Plan access and states." href="/workspace/plans-and-billing/" />
 </CardGrid>

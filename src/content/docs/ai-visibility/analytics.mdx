@@ -1,0 +1,282 @@
+---
+title: "Analytics: Search Console, GA4 and AI referrals"
+description: "Metric definitions, filters, comparison periods, caching and sync behavior for the Search Console, Google Analytics 4 and AI referral reports."
+sidebar:
+  label: "Analytics"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+The **Analytics** page reads Search Console and Google Analytics 4 (GA4) for the selected brand. It adds three things to Google's own reports: AI assistants as a separate traffic channel, a join between both sources by page, and a join between landing pages and the tracked prompts that cite them.
+
+Open it from the sidebar: **Visibility**, then **Analytics**. The switch by the page title selects **Search Console** or **Google Analytics**.
+
+## Requirements
+
+| Item | Value |
+| - | - |
+| Toolset | AI Visibility |
+| Read, filter, export | Every role |
+| Connect Google, research a query, refresh a page | Editor, admin or owner |
+| Google access | An account that can read the Search Console site, the GA4 property, or both |
+
+| Action | Tasks |
+| - | - |
+| Reading reports | 0 |
+| **Research →** on a query | 10 |
+| **Refresh** on a page | 100 |
+
+## Connect Google
+
+<Steps>
+
+1. **Sign in**
+
+   Click **Continue with Google** and use the account that can read the site and the property.
+
+1. **Select the site and property**
+
+   Choose them under **Google properties**. Set an unused one to **Skip for now**.
+
+1. **Start syncing**
+
+   Click **Start syncing**.
+
+</Steps>
+
+[Connect Google Analytics and Search Console](/integrations/google-analytics/) covers permissions, syncing and error messages.
+
+## How it works
+
+Reports are queried live from Google with read-only access, then cached per brand and combination of settings.
+
+| Report | Cache TTL |
+| - | - |
+| Daily ranges | 3 hours |
+| **Today** and **24 hours** | 20 minutes |
+| Active users in the last 30 minutes | 1 minute |
+
+A separate daily sync stores Search Console and GA4 totals. It has two uses: the before and after figures in **Published content**, and a fallback when Google doesn't respond. In fallback mode the report shows "From the daily sync. Google didn't answer just now." The fallback covers unfiltered daily ranges for the **Web** search type. It contains totals, days, queries and pages for Search Console, and sessions, key events and landing pages for GA4.
+
+### Date ranges
+
+| Range | Days | Ends |
+| - | - | - |
+| **24 hours** (Search Console), **Today** (GA4) | Hourly data | Now |
+| **7 days** | 7 | Yesterday |
+| **28 days** | 28 | Yesterday |
+| **3 months** | 90 | Yesterday |
+| **6 months** | 180 | Yesterday |
+| **12 months** | 365 | Yesterday |
+| **16 months** (Search Console) | 486 | Yesterday |
+| Custom | Up to 500 | The selected date |
+
+Search Console opens on **3 months** and Google Analytics on **28 days**. **24 hours** is available only when Google returns hourly data for the site.
+
+### Comparison periods
+
+| Option | Compared with |
+| - | - |
+| Previous period | The same number of days immediately before the range |
+| Same period last year | The same dates one year earlier. February 29 maps to February 28. |
+| None | No comparison. **Declining pages** requires one. |
+
+### Limits
+
+| Limit | Value |
+| - | - |
+| Filters per report | 10, combined with AND |
+| Rows per table | 1,000 |
+| Rows per page | 10, 25, 50 or 100 |
+
+## Search Console
+
+| Control | Options |
+| - | - |
+| Dates | The ranges above |
+| **Search type** | Web, Image, Video, News, Discover or Google News. The same dialog sets the comparison period. **Apply** saves both. |
+| **+ Add filter** | Query, page, country, device or search appearance |
+
+### Metrics
+
+| Tile | Definition |
+| - | - |
+| **Total clicks** | Clicks from Google results to the site |
+| **Total impressions** | Times a page of the site appeared in Google's results |
+| **Average CTR** | Clicks / impressions |
+| **Average position** | Mean position in the results, weighted by impressions. 1 is the top. |
+
+When Arrowsterr combines rows, such as days into weeks, it recalculates the ratios from the sums:
+
+```text
+CTR      = sum of clicks / sum of impressions
+position = sum of (position × impressions) / sum of impressions
+
+Day 1: 100 impressions at 4.0     Day 2: 300 impressions at 8.0
+position = (400 + 2,400) / 400 = 7.0
+```
+
+The totals can exceed the sum of the **Queries** table, because Google withholds rare queries for privacy. Search Console data arrives with a delay of about 2 to 3 days. The report includes Google's fresh data, so the most recent days can still change.
+
+Tick a tile to draw it on the chart, by day or by week. A week is 7 days counted from the first day of the range. Pins mark the dates when Arrowsterr published or refreshed an article.
+
+### Tables
+
+| Tab | Content |
+| - | - |
+| **Queries** | Search queries. **Research →** on a row opens **Keyword research**. |
+| **Pages** | Pages by path. **GA4 columns** adds **Sessions**, **Sign-ups** (key events) and **Conv. rate**. |
+| **Countries**, **Devices** | Searches by country and by device type |
+| **Search appearance** | Result features that contained your pages |
+| **Days** | One row per day |
+
+Discover and Google News have no queries, position or search appearance, because Google doesn't report them.
+
+### Research a query
+
+**Research →** opens a panel with the page that ranks for the query, its position, and the keyword's volume, difficulty, CPC, trend and close variations. Editors have two actions:
+
+* **Add** or **Add to Calendar** plans an article for the keyword in the [Content Plan](/content/content-plan/).
+* **Refresh page** updates the page that already ranks.
+
+## Google Analytics
+
+Reports accept filters on channel, source and medium, landing page, country, device and event. The counter by the title shows users active in the last 30 minutes. Click it for their pages and countries.
+
+### Metrics
+
+| Tile | Definition |
+| - | - |
+| **Users** | GA4 total users |
+| **Sessions** | GA4 sessions |
+| **Engagement rate** | Engaged sessions / sessions |
+| **Avg. engagement time** | Engagement duration in seconds / active users |
+| **Returning users** | Total users − new users, with a minimum of 0 |
+| **Key events** | Events marked as key events in GA4 |
+
+```text
+conversion rate = key events / sessions
+
+1,200 sessions, 18 key events → 1.5%
+```
+
+One session can trigger several key events, so the rate isn't limited to one conversion per session. In the **Key events** table, the denominator is all sessions in the period.
+
+### Tables
+
+| Tab | Content |
+| - | - |
+| **Traffic sources** | Sessions grouped by channel, source / medium, campaign, or new / returning |
+| **AI referrals** | Sessions from AI assistants by landing page |
+| **Landing pages** | The first page of each session. **Search Console columns** adds **Google clicks** and **Position**. |
+| **Declining pages** | Pages that lost sessions against the comparison period |
+| **Published content** | Results of articles published with Arrowsterr |
+| **Pages** | Views, users, engagement time and key events by path |
+| **Key events** | Count, change and conversion rate by event |
+| **Countries**, **Devices** | Sessions, users, engagement rate and key events |
+
+### How pages are matched between sources
+
+Search Console reports full URLs and GA4 reports paths. Arrowsterr joins them on a normalized path: lowercase, without protocol, host, query string, fragment, trailing slash or `index.html`. `https://acme.com/Pricing/?ref=x` and `/pricing` are the same page.
+
+### The AI assistants channel
+
+GA4 usually assigns visits from AI assistants to **Referral**. Arrowsterr checks the source of each session against a [fixed list of AI sites](/integrations/google-analytics/#what-you-see-after-you-connect) and moves matches into an **AI assistants** channel, which expands to one row per assistant. The sessions are removed from their original channel, so the total doesn't change.
+
+### See which pages AI sends people to
+
+**AI referrals** shows sessions from AI, their share of all sessions, and average engagement time. The chart has one line per assistant.
+
+```text
+AI share = sessions from AI assistants / all sessions × 100
+```
+
+Each landing page shows "Cited in N tracked prompts" or "Not cited". N is the number of distinct tracked prompts with at least one answer in the period that cites the page on the brand's domain. The match ignores `www.` and excludes other subdomains. **Prompts** lists those prompts with the AIs that cite the page.
+
+:::note
+A visitor who reads an AI answer and later types your address is recorded by GA4 as direct traffic. AI apps that send no referrer are also counted as direct. The channel is therefore a lower bound.
+:::
+
+### Refresh a declining page
+
+A page is listed when it meets both conditions:
+
+```text
+previous sessions ≥ 10
+current sessions  ≤ previous sessions × 0.9
+
+change = (current − previous) / previous
+
+/pricing: 420 → 310 sessions, change = −26%
+```
+
+Rows are sorted by sessions lost. **Organic clicks** is the change in Search Console clicks. **Top declining query** is the query that lost the most clicks on that page, with its position before and after.
+
+**Refresh** sends the page to Zippie with these figures as context. The rewrite is saved for review, and nothing is published until you approve it.
+
+### Published content
+
+The table contains the 20 most recently published or refreshed articles that have a live URL. It compares the days since the change, up to 28, with the 28 days before it, scaled to the same length.
+
+| Status | Condition |
+| - | - |
+| **New** | Live for less than 14 days |
+| **Growing** | Clicks are equal to or above the scaled earlier figure |
+| **Declining** | Clicks are below it |
+
+When neither period has clicks, sessions are compared instead.
+
+## Search, sort and export
+
+Each table has a search box over its first column and **+ Filter table** for conditions on any column. Text columns support contains, doesn't contain, is and isn't. Number columns support is greater than, is less than and is.
+
+**Export**, then **This table as CSV**, downloads every loaded row in the current sort order, including rows on other pages.
+
+## Programmatic access
+
+These MCP tools require Starter or higher and use 1 task per call. The REST API has no analytics endpoint.
+
+| MCP tool | Returns |
+| - | - |
+| [`get_search_console`](/api-reference/mcp-tools/#get_search_console) | Clicks, impressions, CTR and position for any dates, live from Google |
+| [`get_google_analytics`](/api-reference/mcp-tools/#get_google_analytics) | Users, sessions, engagement, key events and AI referrals, live from Google |
+| [`get_site_analytics`](/api-reference/mcp-tools/#get_site_analytics) | A summary from the daily sync: top searches, pages that gained or lost clicks, and recent articles |
+
+## Common questions
+
+<details>
+<summary>Why do the numbers differ from Google's interface?</summary>
+
+Check the date range, the search type and the filters first. Reports are cached for up to 3 hours, and **Last update** shows the age of the current one. Channel totals in GA4 also differ, because Arrowsterr moves AI sessions out of **Referral**.
+
+</details>
+
+<details>
+<summary>Why are Key events empty?</summary>
+
+The GA4 property has no key events in the period. **Set up** in the note opens the setting in Google Analytics where an event is marked as a key event.
+
+</details>
+
+<details>
+<summary>Where did rank tracking go?</summary>
+
+Positions are in the **Search Console** report. Open **Queries** and set a comparison period to see how they changed.
+
+</details>
+
+<details>
+<summary>Why is there no AI assistants row?</summary>
+
+No session in the period had a source on the list of AI sites. Select a longer range to confirm.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Google Analytics" href="/integrations/google-analytics/" description="Connection, sync schedule and errors." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="The answers that cite your pages." />
+  <LinkCard title="Visitor Identification" href="/ai-visibility/visitor-identification/" description="Companies behind individual visits." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="Plan and refresh pages." />
+</CardGrid>
