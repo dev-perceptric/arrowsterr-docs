@@ -8,7 +8,7 @@ sidebar:
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Returns a sample of a webhook event, as a list with one item. Zapier calls it to show fields while you build a Zap. You can call it to test your own handler. The sample is fixed and has made-up values.
+Returns a static sample payload for a webhook event, as an array with one item. Zapier calls it for field mapping, and you can use it as a fixture for your own handler. The values are fictional and never change with your data.
 
 ```http
 GET https://app.arrowsterr.com/api/v1/samples/{event}
@@ -185,6 +185,19 @@ These are the exact samples the endpoint returns. Each one comes back inside a l
 :::caution
 Samples can differ from real deliveries. Real `visibility.alert` payloads also carry `competitors`, and real `brief.ready` payloads have no `brand`. See [Webhook events](/api-reference/webhooks/) for what each delivery holds.
 :::
+
+### Replay a sample against your handler
+
+The endpoint returns the payload and doesn't deliver it. To exercise a handler end to end, post the sample to it yourself:
+
+```bash
+curl -s https://app.arrowsterr.com/api/v1/samples/visibility.alert \
+  -H "X-API-Key: aw_live_your_key" \
+  | jq '.[0]' \
+  | curl -X POST http://localhost:3000/arrowsterr-hook \
+      -H "Content-Type: application/json" \
+      -d @-
+```
 
 ## Errors
 

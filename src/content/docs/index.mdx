@@ -6,7 +6,7 @@ sidebar:
   label: "Home"
 hero:
   title: "Be the brand AI recommends"
-  tagline: "Learn how to track what ChatGPT, Claude, Gemini, Perplexity and Google AI say about your brand, find what to publish, and ship it from one place."
+  tagline: "Technical documentation for Arrowsterr: how AI visibility is measured, how content is planned and published, and how to integrate through the REST API, webhooks and MCP."
   image:
     file: ../../assets/hero-visibility.png
     alt: "Arrowsterr Prompts page showing a brand's share of AI answers next to its competitors"
@@ -27,37 +27,59 @@ hero:
 
 import { Card, CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 
-Arrowsterr asks AI the questions your buyers ask, every day, and shows you how often each AI names your brand, in what spot, and who it names instead. It then helps you find the keywords and topics worth winning, writes the articles in your brand voice, and publishes them to your site.
+Arrowsterr measures how AI assistants answer the questions your buyers ask, and gives you the tools to change those answers. It sends your tracked prompts to 6 AI models on a schedule, extracts the brands and sources in each answer, and stores the results as a daily time series. On top of that data sit keyword research, a Content Plan, an AI writer and CMS publishing.
+
+## How the system fits together
+
+| Stage | Input | Output | Documentation |
+| - | - | - | - |
+| Measure | Prompts, grouped into topics | Visibility, position, sentiment and cited sources per AI model and day | [Prompts](/ai-visibility/prompts/) |
+| Compare | Brands named in the same answers | Competitor visibility and the prompts they win | [Competitors](/ai-visibility/competitors/) |
+| Research | Keywords, domains, URLs | Volume, difficulty, rankings and backlinks | [Research](/organic-research/research/) |
+| Plan | Keywords and content gaps | Content Plan pieces with briefs and due dates | [Content Plan](/content/content-plan/) |
+| Write | A brief and your brand voice | A scored draft with a version history | [AI Writer](/content/agentic-writer/) |
+| Publish | A finished draft | A live post on your CMS | [Publishing](/content/publishing/) |
+| Integrate | An API key or OAuth | JSON, webhook events and MCP tools | [API and webhooks](/developers/api/) |
+
+### Core metrics
+
+| Metric | Definition |
+| - | - |
+| Visibility | Answers that name the brand divided by all answers, as a percentage |
+| Position | The brand's average rank in the answers that name it. 1 is best |
+| Sentiment | How favorably those answers describe the brand, from 0 to 100 |
+
+ChatGPT, Gemini, Google AI Overviews and AI Mode are checked daily. Claude and Perplexity are checked weekly.
 
 ## Explore the docs
 
 <CardGrid>
   <Card title="Get started" icon="rocket">
-    Add your brand, pick your first prompts and read your results. [Start here](/get-started/add-your-brand/)
+    Set up a brand, select prompts and interpret the first results. [Start here](/get-started/add-your-brand/)
   </Card>
   <Card title="AI Visibility" icon="magnifier">
-    Prompts, competitors, Google reports, alerts and AI Shopping. [Track AI answers](/ai-visibility/prompts/)
+    Prompt tracking, competitor analysis, Google reports, alerts and AI Shopping. [Track AI answers](/ai-visibility/prompts/)
   </Card>
   <Card title="SEO Research" icon="seti:graphql">
     Keyword, domain, backlink and competitor research. [Research keywords](/organic-research/research/)
   </Card>
   <Card title="Content" icon="pencil">
-    Build a Content Plan, write with the AI Writer or bring your own drafts, and publish to your CMS. [Plan content](/content/content-plan/)
+    Content Plan, AI Writer, draft import, scoring and CMS publishing. [Plan content](/content/content-plan/)
   </Card>
   <Card title="Zippie" icon="comment">
-    Ask the assistant in plain words, teach it your business and put it on a schedule. [Meet Zippie](/zippie/zippie/)
+    The in-app assistant: knowledge, skills and scheduled automations. [Meet Zippie](/zippie/zippie/)
   </Card>
   <Card title="Integrations" icon="puzzle">
     WordPress, Webflow, Shopify, HubSpot, GA4, Slack, Teams, Zapier, Claude, ChatGPT, Cursor and more. [See all](/integrations/)
   </Card>
   <Card title="API reference" icon="seti:json">
-    Every endpoint, webhook event and MCP tool, with examples. [Read the reference](/api-reference/)
+    Endpoints, webhook events and MCP tools, with schemas and examples. [Read the reference](/api-reference/)
   </Card>
   <Card title="Recipes" icon="list-format">
-    Step-by-step playbooks, like winning back a prompt a rival took. [Browse recipes](/recipes/)
+    Step-by-step procedures, such as winning back a prompt from a competitor. [Browse recipes](/recipes/)
   </Card>
   <Card title="Reference" icon="information">
-    Glossary, every plan limit, FAQ and troubleshooting. [Look something up](/reference/glossary/)
+    Glossary, plan limits, FAQ and troubleshooting. [Look something up](/reference/glossary/)
   </Card>
 </CardGrid>
 
@@ -68,46 +90,47 @@ Arrowsterr asks AI the questions your buyers ask, every day, and shows you how o
   <LinkCard title="SEO Research" href="/organic-research/research/" description="Keyword and domain research, competitive analysis, a Content Plan built by an agent, and the AI Writer." />
 </CardGrid>
 
-Every plan opens both toolsets. Untick one for a lower price. Every plan starts with a 7-day free trial, no card.
+Every plan can include both toolsets or one of them at a lower price. Plans start with a 7-day free trial, with no card required.
 
-## Three ways to use Arrowsterr
+## Interfaces
 
 <Tabs>
   <TabItem label="In the app">
 
-Sign in at [app.arrowsterr.com](https://app.arrowsterr.com). Add your brand and your first check starts the same day.
+Sign in at [app.arrowsterr.com](https://app.arrowsterr.com). The app has every feature, and the first check starts on the day you add a brand.
 
   </TabItem>
   <TabItem label="From your AI app">
 
-Connect Claude, ChatGPT or Cursor through the Arrowsterr MCP server and ask about your numbers in plain words. It is on every plan, and each call uses your plan's tasks.
+The [MCP server](/developers/mcp/) exposes 29 tools to Claude, ChatGPT, Claude Code, Cursor and other MCP clients, with OAuth 2.1 sign-in. It's on every plan, and each call uses tasks.
 
   </TabItem>
   <TabItem label="With the API">
 
-Pull visibility, competitors, prompts and your Content Plan into your own tools, push drafts in and publish them, and get webhooks when results change. The API is on Pro and up.
+The [REST API](/api-reference/) returns visibility, competitors, prompts and the Content Plan as JSON, accepts and publishes drafts, and sends webhooks when results change. It's on Pro and up.
 
   </TabItem>
 </Tabs>
-## Your first hour
+
+## Set up a workspace
 
 <Steps>
 
 1. **Add your brand**
 
-   Type your website. Arrowsterr researches your business and suggests topics and prompts. [Add your brand](/get-started/add-your-brand/)
+   Enter your domain. Arrowsterr analyzes the site and proposes topics and prompts. [Add your brand](/get-started/add-your-brand/)
 
 1. **Pick your prompts**
 
-   Keep the prompts that match how your buyers ask, and edit the rest. [Your first prompts](/get-started/first-prompts/)
+   Keep the prompts that match real buyer questions, and edit or remove the rest. [Your first prompts](/get-started/first-prompts/)
 
 1. **Read your first results**
 
-   See your visibility, position and sentiment on each AI. [Read your results](/get-started/read-your-results/)
+   Check visibility, position and sentiment per AI model. [Read your results](/get-started/read-your-results/)
 
 1. **Connect your site**
 
-   Count visits from AI and connect your CMS so articles publish in one click. [Connect your site](/get-started/connect-your-site/)
+   Connect analytics to measure visits from AI, and a CMS to publish articles. [Connect your site](/get-started/connect-your-site/)
 
 </Steps>
 
@@ -130,8 +153,8 @@ Paying yearly saves 15%. Enterprise starts at $1,500 a month. Add 25 prompts for
 <CardGrid>
   <Card title="Ask Zippie">
 
-Zippie, the assistant inside the app, reads your data and answers in plain words. Type / to use a skill.
+Zippie, the assistant in the app, answers questions from your workspace's data. Type / to run a skill.
 
   </Card>
-  <LinkCard title="Book a call" href="https://arrowsterr.com/contact/" description="We will walk you through Arrowsterr on your own brand." />
+  <LinkCard title="Book a call" href="https://arrowsterr.com/contact/" description="A walkthrough of Arrowsterr with your own brand's data." />
 </CardGrid>

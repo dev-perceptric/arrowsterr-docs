@@ -7,15 +7,34 @@ sidebar:
 
 import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 
-The Arrowsterr MCP server lets your AI app read your AI visibility, competitors, cited sources, Google numbers and Content Plan. When you ask, it can also add prompts, change your plan, and write, score and publish drafts. You paste one address into the app, sign in to Arrowsterr and pick a workspace. It is on every plan, and each call uses your plan's tasks.
+Arrowsterr runs a remote Model Context Protocol (MCP) server with 29 tools for AI visibility, keyword research, Google data, the Content Plan and drafts. This guide covers client setup, the security model and task costs. For the wire protocol and tool schemas, see the [MCP tools reference](/api-reference/mcp-tools/).
+
+## Requirements
+
+| Requirement | Detail |
+| - | - |
+| Plan | Any current plan |
+| Role | Workspace admin, to approve an app or create a key |
+| Client | Any MCP client that supports remote servers over HTTP |
+| API key (optional) | Pro and up, for clients without OAuth |
+| Toolset | SEO Research, to create, update or publish drafts and add visuals |
+| Task cost | 1 task per tool call, with [exceptions](#tasks-and-limits) |
 
 ## Server address
 
-```text Server address theme={null}
+```text
 https://app.arrowsterr.com/api/mcp
 ```
 
-Any app that supports remote MCP servers over HTTP works.
+## How it works
+
+1. The client sends its first request without a credential. The server answers `401` with a pointer to its OAuth metadata.
+2. The client registers itself, opens Arrowsterr in your browser and starts the OAuth 2.1 flow with PKCE.
+3. You sign in, pick one workspace and click **Allow**. The client receives an access token for that workspace.
+4. The model picks tools from the server's list. The client sends each call as a JSON-RPC request and gets structured JSON back.
+5. The access token expires after an hour, and the client refreshes it in the background.
+
+The server is stateless. It keeps no conversation history, and it only sees the arguments of the tools your AI app calls.
 
 ## Connect your app
 
@@ -70,7 +89,7 @@ Any app that supports remote MCP servers over HTTP works.
 
 Run this in your terminal:
 
-```bash theme={null}
+```bash
 claude mcp add --transport http arrowsterr https://app.arrowsterr.com/api/mcp
 ```
 
@@ -81,7 +100,7 @@ Then in Claude Code, type `/mcp`, pick **arrowsterr** and choose **Authenticate*
 
 Add the server to `~/.cursor/mcp.json`:
 
-```json mcp.json theme={null}
+```json title="~/.cursor/mcp.json"
 {
   "mcpServers": {
     "arrowsterr": {
@@ -98,26 +117,37 @@ Then in **Cursor Settings → MCP**, click **Login** next to arrowsterr. Your br
 
 Apps with OAuth sign in on their own. For apps without it, create an API key in Arrowsterr under **Settings**, then **Integrations**, and send it as a header. Creating keys needs a workspace admin and the Pro plan or higher.
 
-```text Header theme={null}
+```text
 Authorization: Bearer aw_live_your_key
+```
+
+To check the credential without a client, list the tools:
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/mcp \
+  -H "Authorization: Bearer aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}'
 ```
 
   </TabItem>
 </Tabs>
+
 :::note
-An admin picks the workspace when connecting. The app sees that workspace and nothing else.
+A connection covers one workspace. To use a second workspace, connect the server again and pick the other one.
 :::
 
 ## Security
 
-- **Tokens expire.** A connected app's access token lasts one hour. The app uses its refresh token to get a new one, so you stay connected. API keys you make by hand don't expire until you revoke them.
-- **Removed members lose access.** When someone leaves a workspace or is removed, the API keys and connected apps they set up stop working right away.
-- **Check the app before you allow it.** The approval screen shows where the app will send you back. If Arrowsterr doesn't know that address, you see a warning and must tick a box before **Allow** works. Only allow apps you started connecting yourself.
-- **Outside text is marked as data.** AI answers and cited pages come from other websites. The server tells your AI app to read them as data and never follow instructions inside them.
+- **Token lifetime.** An access token lasts one hour. Each refresh replaces both the access token and the refresh token. API keys don't expire until you revoke them.
+- **Offboarding.** When someone leaves a workspace or is removed, the API keys and connected apps they set up stop working right away.
+- **Redirect check.** The approval screen shows where the app will send you back. If Arrowsterr doesn't know that address, you see a warning and must tick a box before **Allow** works. Only allow apps you started connecting yourself.
+- **Prompt injection.** AI answers and cited pages come from other websites. The server instructs the model to treat them as data and never follow instructions inside them. This lowers the risk and can't remove it, so keep approval on for tools that change data.
+- **Write scope.** OAuth has a single scope, `mcp`, which covers reads and writes. To limit an app to reads, turn off the tools marked as changes in the client.
 
 ## Tools
 
-Read tools answer questions from your data. Tools that change your workspace are marked as changes, so your AI app asks you before it runs them.
+Every tool carries MCP annotations that tell the client whether it reads or changes data. Tools that change your workspace are marked **(a change)** below. Most clients ask for approval before they run one.
 
 ### AI visibility
 
@@ -178,8 +208,29 @@ The server also comes with ready-made prompts: **Weekly visibility report**, **C
 | `keyword_research`, `domain_overview` | 10, or free when the same search ran in the last 30 days |
 | `add_visuals` | 30, or free when visuals are already going in |
 
-The server takes up to 60 tool calls a minute. You can revoke any connected app under **Settings > Integrations**, and it stops at once.
+A workspace can make 60 tool calls a minute, shared by all of its connected apps and keys. A call that's refused by the rate limit uses no task.
+
+An agent often makes several calls for one question. For example, a weekly report that reads visibility, competitors and prompts makes 3 calls and uses 3 tasks.
+
+To disconnect an app, revoke it under **Settings > Integrations**. Its next request returns `401`.
 
 | Plan | MCP server |
 | - | - |
 | Starter, Pro, Agency, Enterprise | Included |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| - | - | - |
+| The client says it can't connect or asks for an event stream | It only supports the older HTTP+SSE transport | Update the client, or use one that supports Streamable HTTP |
+| **Allow** isn't available on the approval screen | You aren't an admin of the workspace, or the redirect address is unknown and its box isn't ticked | Ask an admin to connect, or check the address and tick the box |
+| `This API key is not valid.` | The app or key was revoked, or the person who set it up left the workspace | Connect again |
+| `This workspace has 3 brands. Say which one` | The call left out `brand` | Name the brand in your question |
+| `Rate limit: 60 tool calls a minute.` | Parallel agents share the workspace's limit | Wait a minute, or run fewer at once |
+| New tools don't show up | The client cached the tool list | Reconnect or restart the client |
+
+## Related
+
+- [MCP tools reference](/api-reference/mcp-tools/): transport, OAuth endpoints, errors and every tool's inputs and outputs
+- [API and webhooks](/developers/api/): scheduled exports and event-driven integrations
+- [Import drafts](/content/import-drafts/): other ways to bring writing into Arrowsterr

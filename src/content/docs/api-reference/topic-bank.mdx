@@ -8,7 +8,7 @@ sidebar:
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Returns the keywords saved in a brand's Topic Bank, with search data and the funnel stage for each one.
+Returns the keywords saved in a brand's Topic Bank, with search metrics, intent, funnel stage and page mapping. The Topic Bank is the holding area between keyword research and the Content Plan.
 
 ```http
 GET https://app.arrowsterr.com/api/v1/topic-bank?brand_id={brand_id}
@@ -111,6 +111,13 @@ data = res.json()
 | `keywords[].job` | string | `new` for a page to write, `update` for an existing page to improve. Defaults to `new`. |
 | `keywords[].page` | string or null | The existing page to improve, when `job` is `update`. |
 | `keywords[].added` | string | When the keyword was saved. |
+
+## Usage notes
+
+- Search metrics are stored with the keyword when it's saved. They describe Google search and don't include AI visibility.
+- `null` means the value isn't known for that keyword. Treat it as missing data, since a real zero is sent as `0`.
+- `job` and `page` belong together. `update` means an existing page should be improved for the keyword, and `page` holds its URL.
+- An empty `keywords` array is the normal state for workspaces that use the Content Plan, because opening it moves the keywords there.
 
 ## Errors
 

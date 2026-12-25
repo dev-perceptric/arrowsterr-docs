@@ -8,13 +8,24 @@ sidebar:
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-These endpoints manage your webhook subscriptions. A subscription sends an event to your URL each time it happens. Zapier uses the same endpoints as REST hooks. For the events and their payloads, see [Webhook events](/api-reference/webhooks/).
+A subscription binds one HTTPS URL to one event type, or to all of them. These endpoints list, create and delete subscriptions, and follow the REST Hooks pattern that Zapier uses. For delivery semantics and payloads, see [Webhook events](/api-reference/webhooks/).
 
 | Method | Path | Does |
 | - | - | - |
 | GET | `/webhooks` | Lists your subscriptions and the events you can subscribe to |
 | POST | `/webhooks` | Subscribes a URL to an event |
 | DELETE | `/webhooks/{id}` | Stops a subscription |
+
+## Subscription model
+
+| Property | Behavior |
+| - | - |
+| Scope | The workspace. A subscription receives events for every brand, so filter on `brand.id` in your handler |
+| Limit | 50 subscriptions per workspace, including Zapier's |
+| Uniqueness | Not enforced. The same URL and event can be subscribed twice and is then delivered twice |
+| Verification | No handshake. The URL isn't called when you subscribe |
+| Updates | Not supported. Delete the subscription and create a new one |
+| Ownership | Belongs to the workspace, so it outlives the API key that created it |
 
 ## GET /webhooks
 
@@ -133,7 +144,23 @@ Content-Type: application/json
 | `url` | string | Yes | The URL to send events to. It must start with `https://` and contain no spaces. You can send `target_url` instead, which is the name Zapier uses. |
 | `event` | string | No | One of `daily.result`, `visibility.alert`, `brief.ready`, `post.published`, `draft.created`, `draft.updated` or `shopping.alert`. Send `*` for every event. Default `*`. |
 
-A workspace can have up to 50 webhooks. Arrowsterr does not check for duplicates, so if you subscribe the same URL to the same event twice, you get each event twice.
+### Subscribe idempotently
+
+`POST /webhooks` always creates a new subscription. When your deploy script registers a webhook on every run, look for an existing one first:
+
+```js
+const api = 'https://app.arrowsterr.com/api/v1/webhooks';
+const headers = { 'X-API-Key': process.env.ARROWSTERR_API_KEY, 'Content-Type': 'application/json' };
+
+async function ensureWebhook(url, event) {
+  const { webhooks } = await (await fetch(api, { headers })).json();
+  const found = webhooks.find((w) => w.url === url && w.event === event);
+  if (found) return found;
+  const res = await fetch(api, { method: 'POST', headers, body: JSON.stringify({ url, event }) });
+  if (!res.ok) throw new Error((await res.json()).error);
+  return res.json();
+}
+```
 
 ### Request
 

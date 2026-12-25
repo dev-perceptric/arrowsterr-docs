@@ -8,7 +8,7 @@ sidebar:
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Returns the prompts Arrowsterr tracks for a brand, and the topics that group them. Daily checks ask every AI model these prompts.
+Returns the prompts Arrowsterr tracks for a brand and the topics that group them. These prompts are the input of every check, and their number sets the size of the `answers` denominator in the visibility endpoints.
 
 ```http
 GET https://app.arrowsterr.com/api/v1/prompts?brand_id={brand_id}
@@ -103,6 +103,24 @@ data = res.json()
 | `rows` | array | The same prompts with one row each, which is handy for sheets and dashboards. |
 | `rows[].topic` | string | The prompt's topic, or `Other prompts` when it has none. |
 | `rows[].prompt` | string | The prompt. |
+
+## Data model
+
+A prompt belongs to a brand. A topic is a named group of prompts, and a prompt can exist without a topic. The response gives the same data in three shapes:
+
+| Shape | Contents | Use it for |
+| - | - | - |
+| `prompts` | A flat list of strings | Counting prompts, or comparing against your own list |
+| `topics` | Groups with their prompts | Rebuilding the app's topic tree |
+| `rows` | One object per prompt with its topic | Spreadsheets, databases and BI tools |
+
+Prompts have no id. The prompt text is the identifier, so an edited prompt appears as a new one.
+
+## Usage notes
+
+- The endpoint is read-only. Add prompts in the app or with the [`add_prompts`](/api-reference/mcp-tools/#add_prompts) MCP tool.
+- Expected answers for a day equal the number of prompts multiplied by the number of AI models checked that day. A lower `answers` value means some responses failed.
+- Results per prompt aren't in the REST API. Read them with the [`get_prompts`](/api-reference/mcp-tools/#get_prompts) and [`get_prompt_answers`](/api-reference/mcp-tools/#get_prompt_answers) MCP tools.
 
 ## Errors
 

@@ -8,7 +8,7 @@ sidebar:
 
 import { Tabs, TabItem, CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
 
-The Arrowsterr MCP server lets an AI app read your AI visibility, competitors, cited sources, Google numbers and Content Plan. It can also write, score and publish drafts, and make other changes when you ask. This page lists every tool and its inputs. To connect an app, see [Connect the MCP server](/developers/mcp/). The MCP server is on every plan.
+This page is the protocol and tool reference for Arrowsterr's remote Model Context Protocol (MCP) server: transport, OAuth 2.1, limits, errors, and the input and output of every tool. For client setup, see [Connect the MCP server](/developers/mcp/). The server is available on every current plan.
 
 ## Server
 
@@ -16,9 +16,18 @@ The Arrowsterr MCP server lets an AI app read your AI visibility, competitors, c
 https://app.arrowsterr.com/api/mcp
 ```
 
-The server speaks JSON-RPC 2.0 over HTTP `POST`. Each request gets one JSON reply on the same `POST`. There is no event stream, so `GET` and `DELETE` return `405`. You can send one message or a batch (a JSON array). When a request holds only notifications, the server answers `202` with no body.
+| Property | Value |
+| - | - |
+| Transport | Streamable HTTP, JSON responses only |
+| Message format | JSON-RPC 2.0 over `POST`. Single messages and batches (JSON arrays) are accepted |
+| State | Stateless. There is no session id, and `initialize` isn't a precondition for other methods |
+| Server-sent events | Not offered. `GET` and `DELETE` return `405` |
+| Notifications | A request with only notifications returns `202` and an empty body |
+| Protocol versions | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05`. A request for any other version is answered with `2025-11-25` |
+| Server info | `arrowsterr`, version `1.0.0` |
+| Capabilities | `tools` and `prompts`, both with `listChanged: false` |
 
-Supported protocol versions: `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. If you ask for another version in `initialize`, the server answers with `2025-11-25`.
+### Methods
 
 | Method | Does |
 | - | - |
@@ -32,7 +41,12 @@ Supported protocol versions: `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-
 
 ## Authentication
 
-Sign in with OAuth from apps that support it, like Claude and ChatGPT. Apps without sign-in can send an [API key](/api-reference/authentication/) as `Authorization: Bearer aw_live_...` or in `X-API-Key`.
+The server accepts two credentials. Both resolve to one workspace.
+
+| Credential | How to send it | Use it for |
+| - | - | - |
+| OAuth 2.1 access token | `Authorization: Bearer …` | Interactive clients such as Claude, ChatGPT and Cursor |
+| [API key](/api-reference/authentication/) | `Authorization: Bearer aw_live_…` or `X-API-Key` | Scripts, servers and clients without OAuth |
 
 | Status | `error` |
 | - | - |
@@ -42,12 +56,94 @@ Sign in with OAuth from apps that support it, like Claude and ChatGPT. Apps with
 | 402 | `This workspace is read-only.` |
 | 403 | `The MCP server is on Starter and up.` |
 
+### OAuth 2.1
+
+The server implements the authorization code flow for public clients, with PKCE and dynamic client registration. MCP clients that support OAuth run it on their own. Use this section when you build a client.
+
+| Item | Value |
+| - | - |
+| Protected resource metadata | `https://app.arrowsterr.com/.well-known/oauth-protected-resource` |
+| Authorization server metadata | `https://app.arrowsterr.com/.well-known/oauth-authorization-server` |
+| Authorization endpoint | `https://app.arrowsterr.com/oauth/authorize` |
+| Token endpoint | `https://app.arrowsterr.com/api/oauth/token` |
+| Registration endpoint | `https://app.arrowsterr.com/api/oauth/register` |
+| Grant types | `authorization_code`, `refresh_token` |
+| Client authentication | `none`. Clients are public and have no secret |
+| PKCE | Required, `S256` only |
+| Scope | `mcp` |
+| Authorization code | Single use, valid for 10 minutes |
+| Access token | `aw_live_…`, valid for 3,600 seconds |
+| Refresh token | `awr_…`. Every refresh returns a new access token and a new refresh token, and the old pair stops working |
+
+Read the endpoints from the metadata documents. The `WWW-Authenticate` header on a `401` points to the first one.
+
+**1. Register a client.** Redirect URIs must use `https`, `http` on localhost, or a custom app scheme. A client can register up to 10.
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/oauth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_name": "Acme Agent",
+    "redirect_uris": ["http://localhost:8765/callback"],
+    "token_endpoint_auth_method": "none"
+  }'
+```
+
+The response holds a `client_id` that starts with `awc_`.
+
+**2. Send the user to the authorization endpoint** with a PKCE challenge:
+
+```text
+https://app.arrowsterr.com/oauth/authorize
+  ?response_type=code
+  &client_id=awc_your_client_id
+  &redirect_uri=http://localhost:8765/callback
+  &code_challenge=BASE64URL_SHA256_OF_VERIFIER
+  &code_challenge_method=S256
+  &scope=mcp
+  &state=RANDOM_STATE
+```
+
+The user signs in, picks a workspace and approves. They must be an admin of that workspace. The redirect carries `code`, `state` and `iss`. Check `state` against the value you sent and `iss` against the issuer in the metadata.
+
+**3. Exchange the code** at the token endpoint, which accepts form-encoded or JSON bodies:
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/oauth/token \
+  -d grant_type=authorization_code \
+  -d client_id=awc_your_client_id \
+  -d code=THE_CODE \
+  -d redirect_uri=http://localhost:8765/callback \
+  -d code_verifier=THE_VERIFIER
+```
+
+**4. Refresh before the access token expires.** Save the new refresh token before you use the new access token, because the previous one no longer works:
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/oauth/token \
+  -d grant_type=refresh_token \
+  -d client_id=awc_your_client_id \
+  -d refresh_token=awr_your_refresh_token
+```
+
+| OAuth error | Cause |
+| - | - |
+| `invalid_redirect_uri` | Registration included a redirect URI with a scheme that isn't allowed |
+| `invalid_grant` | The code or refresh token is unknown, expired or already used, or the PKCE verifier doesn't match |
+| `unsupported_grant_type` | `grant_type` isn't one of the two supported values |
+| `access_denied` | The user declined. Returned in the redirect |
+| `server_error` | The request failed on the server. Retry it |
+
+On `invalid_grant` during a refresh, start the flow again from step 2.
+
 ## Tasks and limits
 
 - Each tool call uses 1 task from your plan.
 - `keyword_research` and `domain_overview` use 10 tasks instead, unless the same search ran in the last 30 days. Then they use none. If the search fails, the tasks are given back.
 - `add_visuals` uses 30 tasks when it starts a new run.
-- A workspace can make up to 60 tool calls a minute. Past that, the tool returns the error `Rate limit: 60 tool calls a minute. Wait a moment and try again.`
+- A workspace can make up to 60 tool calls a minute, measured over a sliding window and shared by every connected app and key. Past that, the tool returns `Rate limit: 60 tool calls a minute. Wait a moment and try again.` A call that's refused for this reason doesn't use a task.
+
+`initialize`, `ping`, `tools/list`, `prompts/list` and `prompts/get` use no tasks.
 
 ## Call a tool
 
@@ -149,7 +245,20 @@ A tool returns its data twice: as JSON text in `content`, for the model to read,
 }
 ```
 
+### Annotations
+
+`tools/list` returns the standard MCP annotations with each tool, so a client can decide when to ask for approval:
+
+| Annotation | Meaning | Set on |
+| - | - | - |
+| `readOnlyHint` | The tool doesn't change data | Every tool marked **Read only** below |
+| `destructiveHint` | The tool can delete data | `remove_from_content_plan` only |
+| `idempotentHint` | A repeat with the same input has no further effect | Every tool that changes data, except `add_visuals` |
+| `openWorldHint` | The tool reaches systems outside Arrowsterr | `keyword_research`, `domain_overview`, `add_visuals` and `publish_draft` |
+
 ### Errors
+
+Protocol errors use the JSON-RPC `error` object. Tool failures are successful JSON-RPC responses with `isError: true`, so a client has to check both.
 
 When a tool fails, the result has `isError: true` and the message in `content`. The model can read it and try again. Common messages:
 
@@ -185,6 +294,8 @@ The AI visibility tools take these inputs. They are listed again in each tool's 
 | `engine` | string | Only this AI model, like ChatGPT, Perplexity, Gemini, Claude or AI Overview. Leave out for all. |
 
 Names match without case. A part of a name works too, so `acme` finds `acme.com`.
+
+`days` is a rolling window that ends now. Fields that end in `Before`, and `before` in `byModel`, cover the window of the same length just before it.
 
 ## Tools
 
@@ -310,6 +421,15 @@ Every brand AI names next to this one, with visibility, average position, sentim
 | `limit` | number | No | How many brands. Default 15, max 50. |
 
 **Returns** the filters used, `answers`, `brands` (each with `name`, `domain`, `visibility`, `position`, `sentiment`, `mentions`, `quadrant`, and `you: true` on your brand), `mostFavorable` (`name` and `sentiment`) and `topicLeaders` (each with `topic`, `leader` and `youVisibility`).
+
+The quadrant comes from two thresholds:
+
+| | Position at or above the midpoint | Position below the midpoint |
+| - | - | - |
+| **Visibility 50% or more** | Leader | Challenger |
+| **Visibility under 50%** | Niche King | Rising Star |
+
+The midpoint is `(worst + 1) / 2`, where `worst` is the largest average position among the brands returned, rounded up, and at least 4. With a worst position of 5.2, the midpoint is `(6 + 1) / 2 = 3.5`, so a brand with position 3.5 or better counts as high in the list. Because the midpoint depends on the brands returned, a different `limit` can move a brand to another quadrant. A brand with no position has `quadrant: null`. `mostFavorable` needs at least 2 mentions.
 
 ### get_cited_sources
 

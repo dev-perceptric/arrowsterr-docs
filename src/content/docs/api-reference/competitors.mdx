@@ -22,7 +22,7 @@ GET https://app.arrowsterr.com/api/v1/competitors?brand_id={brand_id}&days=30&li
 | `days` | query | number | No | How many days back to look. Default `30`. Values under 1 become 1 and values over 365 become 365. |
 | `limit` | query | number | No | How many brands to return. Default `15`, max `50`. When your brand ranks below the limit, it's added at the end of the list. |
 
-The period starts `days` days before today (UTC) and runs to now.
+The window starts at the UTC date `days` days before today and includes today when today's check has finished.
 
 ## Request
 
@@ -98,6 +98,41 @@ data = res.json()
 | `competitors[].visibility` | number | The percent of answers that name the brand, to one decimal. |
 | `competitors[].position` | number or null | The brand's average spot in the list an answer names, to one decimal. 1 is best. `null` when it has no mentions. |
 | `competitors[].sentiment` | number or null | How warmly AI talks about the brand, 0 to 100. `null` when it has no mentions. |
+
+## How the metrics are calculated
+
+Every daily check sends each tracked prompt to each AI model once. An **answer** is one completed response. Failed and empty responses are excluded from every number.
+
+| Metric | Formula | Rounding |
+| - | - | - |
+| `visibility` | `mentions / answers × 100` | One decimal |
+| `position` | `sum of ranks / mentions` | One decimal |
+| `sentiment` | `sum of sentiment scores / mentions` | Integer |
+
+The three values are aggregated over the whole window and every AI model. `answers` at the top level is the denominator for every brand in the list.
+
+**Worked example.** In 30 days there are 3,600 answers. Northwind is named in 1,566 of them, so its `visibility` is `1566 / 3600 × 100 = 43.5`.
+
+## Selection and order
+
+- Brands are ranked by `visibility`, highest first, and cut at `limit`.
+- Your brand is always in the list. When it ranks below `limit`, it's appended as the last item, so the array can hold `limit + 1` items.
+- Names are merged without regard to case. Different spellings, such as `HubSpot` and `Hub Spot`, stay separate.
+- Every brand AI names is eligible. The list isn't limited to competitors you track in the app.
+
+## Derive share of voice
+
+Share of voice is one brand's mentions as a percentage of all brand mentions. The endpoint returns the inputs for it:
+
+```js
+const all = competitors.reduce((n, c) => n + c.mentions, 0);
+const shareOfVoice = competitors.map((c) => ({
+  name: c.name,
+  share: all ? Math.round((c.mentions / all) * 1000) / 10 : 0,
+}));
+```
+
+The result covers the brands returned, so use `limit=50` for the widest base.
 
 ## Errors
 

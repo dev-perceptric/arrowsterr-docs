@@ -8,7 +8,7 @@ sidebar:
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Returns a brand's AI visibility for each AI model, in total and by day. Use it to see which AIs already name you and which ones need work.
+Returns a brand's AI visibility broken down by AI model: one aggregate per model for the whole window, and one row per day and model. Use it to chart a single model or to find the models where the brand is weakest.
 
 ```http
 GET https://app.arrowsterr.com/api/v1/visibility/models?brand_id={brand_id}&days=30
@@ -21,7 +21,7 @@ GET https://app.arrowsterr.com/api/v1/visibility/models?brand_id={brand_id}&days
 | `brand_id` | query | string | Yes | The brand's id, from [`GET /brands`](/api-reference/brands/). |
 | `days` | query | number | No | How many days back to look. Default `30`. Values under 1 become 1 and values over 365 become 365. |
 
-The period starts `days` days before today (UTC) and runs to now.
+The window starts at the UTC date `days` days before today and includes today when today's check has finished.
 
 ## Request
 
@@ -104,9 +104,36 @@ Every entry in `models` and `days` has these fields:
 | `position` | number or null | The brand's average spot in the list an answer names, to one decimal. 1 is best. `null` when it has no mentions. |
 | `sentiment` | number or null | How warmly AI talks about the brand, 0 to 100. `null` when it has no mentions. |
 
-:::note
-Claude and Perplexity are checked weekly, so they have fewer days than the other AIs.
-:::
+## How the metrics are calculated
+
+Every daily check sends each tracked prompt to each AI model once. An **answer** is one completed response. Failed and empty responses are excluded from every number.
+
+| Metric | Formula | Rounding |
+| - | - | - |
+| `visibility` | `mentions / answers × 100` | One decimal |
+| `position` | `sum of ranks / mentions` | One decimal |
+| `sentiment` | `sum of sentiment scores / mentions` | Integer |
+
+Mentions, ranks and sentiment scores are summed first and divided once, so the values in `models` are weighted by volume. They can differ from the average of the daily values in `days`.
+
+**Worked example.** Over 7 days ChatGPT returned 280 answers and named the brand in 136, with ranks that sum to 286. `visibility` is `136 / 280 × 100 = 48.6` and `position` is `286 / 136 = 2.1`.
+
+## Check frequency by model
+
+| Model | Checked |
+| - | - |
+| ChatGPT, Gemini, AI Overview, AI Mode | Daily |
+| Claude, Perplexity | Weekly |
+
+A weekly model has about one row in `days` for every seven rows of a daily model. When you chart it, connect the points it has. A missing day means no check ran, and it isn't a zero.
+
+## Edge cases
+
+| Case | Result |
+| - | - |
+| No checks in the window | `"models": []` and `"days": []` with status `200` |
+| A model answered but never named the brand | `mentions` is `0`, `visibility` is `0`, and `position` and `sentiment` are `null` |
+| A model isn't checked for this brand | It has no entry |
 
 ## Errors
 
