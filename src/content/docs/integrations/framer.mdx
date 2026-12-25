@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a Framer project to a brand, how Arrowsterr picks the collection and fields, how to disconnect, and how to fix errors. Publishing to Framer works on every plan. Only admins can connect or disconnect a site.
+This page shows how to connect a Framer project to a brand, how Arrowsterr picks the collection and fields, how to disconnect, and how to fix errors. Publishing to Framer works on every plan with SEO Research. Only admins can connect or disconnect a site.
 
 ## Before you start
 
@@ -18,13 +18,13 @@ Your Framer project needs a CMS collection for your blog. That collection needs 
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
 
 1. **Pick Framer**
 
-   Under **Connect where you publish**, find **Framer** and click **Connect**.
+   Find **Framer** in the list and click **Connect**.
 
 1. **Copy the project link**
 
@@ -63,7 +63,7 @@ The key only works with this one project. You can delete it in Framer at any tim
 
 Arrowsterr matches each part of the article to a field in your collection by type and name.
 
-| Publish panel field | Framer field it fills |
+| **Publish** window field | Framer field it fills |
 | - | - |
 | Article body and **Schema (JSON-LD)** | The formatted text field, preferring one named content, body, post, article or text |
 | **Title** | A plain text field named title, name or headline |
@@ -80,26 +80,27 @@ If your collection has no title field, the test result says "(no title field: th
 
 **Draft** saves the item as a draft. **Publish now** saves the item, publishes your Framer site and deploys it to your custom domain if you have one. **Schedule** saves a draft now and publishes it at the time you pick.
 
-Framer does not give Arrowsterr the post's address, so the Publish panel shows no link.
+Framer does not give Arrowsterr the post's address, so the **Publish** window shows no link.
 
 ### Update an item
 
-Publish again, or click **Sync to CMS** on the draft, to update the same item. If someone deleted the item in Framer, Arrowsterr makes it again. Once an item is live, the panel only offers **Live**.
+Open the article and click **Update**, or **Publish** if it isn't live yet. Arrowsterr changes the same item, so you won't end up with two copies. If someone deleted the item in Framer, Arrowsterr makes it again. Once an item is live, **Publish as** only offers **Live**.
 
 ## Disconnect
 
-In **Integrations**, find the project under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Items already published stay in Framer. To fully remove access, delete the API key in Framer too.
+In **Publishing sites**, find the project under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Items already published stay in Framer. To fully remove access, delete the API key in Framer too.
 
 ## Troubleshooting
 
 | Message | What to do |
 | - | - |
-| "Framer said no: No collection named Blog in this project." | Check the spelling of **Blog collection**, or leave it empty |
-| "Framer said no: This project has no CMS collection. Add a blog collection in Framer first." | Add a CMS collection in Framer |
-| "Framer said no: The Blog collection needs a formatted text field for the article." | Add a formatted text field to the collection |
+| "No collection named Blog in this project." | Check the spelling of **Blog collection**, or leave it empty |
+| "This project has no CMS collection. Add a blog collection in Framer first." | Add a CMS collection in Framer |
+| "The Blog collection needs a formatted text field for the article." | Add a formatted text field to the collection |
 | "Framer didn't save the item. Try again." | Publish again |
 | "This post is live. Publish now updates it." | Use **Live** to update a live item |
-| "Could not publish: ..." | Framer returned an error. The text after it says why |
+| "Framer didn't accept these details. Check them. Try again. (Ref ...)" | Check the project link and the API key. If it keeps happening, send the code after "Ref" to support@arrowsterr.com |
+| "Couldn't publish. Try again. (Ref ...)" | Framer returned an error. Try once more, and if it fails again, send the code after "Ref" to support@arrowsterr.com |
 
 ## FAQ
 

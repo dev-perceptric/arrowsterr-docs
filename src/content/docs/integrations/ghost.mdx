@@ -8,19 +8,19 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a Ghost site to a brand, what Arrowsterr sends to each post, how to disconnect, and how to fix errors. Publishing to Ghost works on every plan. Only admins can connect or disconnect a site.
+This page shows how to connect a Ghost site to a brand, what Arrowsterr sends to each post, how to disconnect, and how to fix errors. Publishing to Ghost works on every plan with SEO Research. Only admins can connect or disconnect a site.
 
 ## Connect your site
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
 
 1. **Pick Ghost**
 
-   Under **Connect where you publish**, find **Ghost** and click **Connect**.
+   Find **Ghost** in the list and click **Connect**.
 
 1. **Open Ghost**
 
@@ -49,7 +49,7 @@ This page shows how to connect a Ghost site to a brand, what Arrowsterr sends to
 
 ## What Arrowsterr sends to Ghost
 
-| Publish panel field | Ghost post field |
+| **Publish** window field | Ghost post field |
 | - | - |
 | **Title** | Title and meta title |
 | Article body | Post content |
@@ -61,26 +61,29 @@ This page shows how to connect a Ghost site to a brand, what Arrowsterr sends to
 
 Interactive modules go into the body as self-contained frames.
 
-When a post goes live, the Publish panel shows its address from Ghost.
+When a post goes live, the **Publish** window shows its address from Ghost.
 
 **Schedule** saves a draft now and publishes it at the time you pick, with the article as it is then.
 
 ### Update a post
 
-Publish again, or click **Sync to CMS** on the draft, to update the same post. Arrowsterr reads the post first so your update lands on its latest version. Once a post is live, the panel only offers **Live**.
+Open the article and click **Update**, or **Publish** if it isn't live yet. Arrowsterr changes the same post, so you won't end up with two copies. Arrowsterr reads the post first so your update lands on its latest version. Once a post is live, **Publish as** only offers **Live**.
 
 ## Disconnect
 
-In **Integrations**, find the site under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your site. To fully remove access, delete the custom integration in Ghost.
+In **Publishing sites**, find the site under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your site. To fully remove access, delete the custom integration in Ghost.
 
 ## Troubleshooting
 
 | Message | What to do |
 | - | - |
-| "Ghost said no: The Admin API key looks like id:secret." | Copy the whole **Admin API key**, with the colon in the middle |
-| "Ghost said no: 401: ..." | The key is wrong or was deleted. Copy it again from the custom integration |
+| "The Admin API key looks like id:secret." | Copy the whole **Admin API key**, with the colon in the middle |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | Ghost turned down the key. You're still signed in to Arrowsterr, so there's no need to sign in again. Copy the **Admin API key** again from the custom integration. |
+| "You don't have access to this. Ask a workspace admin." | Ghost knows the key, but it's missing a permission. Check the permissions in the steps above |
+| "We couldn't find that. It may have been moved or deleted." | Check the **API URL**. It should be the one Ghost shows next to the key |
+| "Ghost didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what Ghost said |
 | "This post is live. Publish now updates it." | Use **Live** to update a live post |
-| "Could not publish: ..." | Ghost returned an error. The text after it says why |
+| "Couldn't publish. Try again. (Ref ...)" | Ghost returned an error. Try once more, and if it fails again, send the code after "Ref" to support@arrowsterr.com |
 
 ## FAQ
 

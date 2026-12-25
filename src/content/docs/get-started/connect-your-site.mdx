@@ -1,43 +1,45 @@
 ---
 title: "Connect your site to count visits from AI"
-description: "Connect Google Analytics 4 to see which of your pages AI sends visitors to, then connect your CMS to publish articles."
+description: "Connect Google to see which of your pages AI sends visitors to, then connect your CMS to publish articles."
 sidebar:
   label: "Connect your site"
 ---
 
 import { CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 
-Arrowsterr can show the visits AI assistants send to each of your pages, and publish finished articles straight to your CMS. This page covers both connections: Google Analytics first, then publishing.
+Arrowsterr can show the visits AI assistants send to each of your pages, and publish finished articles straight to your CMS. This page covers both connections: Google first, then publishing.
 
-## Connect Google Analytics 4
+## Connect Google Analytics and Search Console
+
+One Google sign-in connects both, so it only takes a couple of minutes.
 
 <Steps>
 
-1. **Open the brand's settings**
+1. **Open Analytics**
 
-   Go to **Settings**, then under **Brand** open **Google Analytics**.
+   In the sidebar, under **Visibility**, open **Analytics**.
 
-1. **Connect Google Analytics**
+1. **Sign in with Google**
 
-   Click **Connect Google Analytics** and sign in with the Google account that can see your GA4 property.
+   Click **Continue with Google** and use the Google account that can see your Search Console site and your GA4 property. Arrowsterr only asks for read access.
 
-1. **Pick your property**
+1. **Pick your site and property**
 
-   Choose the GA4 property for this brand and click **Use this property**. The tab shows **Connected**.
+   Under **Google properties**, choose this brand's **Search Console** site and **Google Analytics** property, then click **Start syncing**. If you only use one of them, set the other to **Skip for now**.
 
 </Steps>
 
 :::note
-Only editors can connect Google Analytics. Each brand connects its own property.
+Editors, admins and owners can connect Google. Each brand picks its own site and property.
 :::
 
 ### Where visits from AI show up
 
-Once Google Analytics is connected, the **Sources** page adds an **AI visits** column on the **Owned** tab, next to how often AI cites each of your pages. Open any of your links to see its **Visits from AI**, how many times it was cited, and the prompts that cite it.
+On the **Analytics** page, switch to **Google Analytics** and open the **AI referrals** tab. It lists the pages AI assistants send people to, with the visits from each assistant and how many of your tracked prompts cite the page. [Analytics](/ai-visibility/analytics/) explains the rest of the report.
 
 ## Connect your CMS
 
-Connect your site on the **Integrations** page so the AI Writer can publish articles live, as drafts or on a schedule. Arrowsterr works with WordPress, Webflow, Framer, Shopify, HubSpot, Ghost and Wix, or a webhook to your own code. Only admins can connect a site. Publishing works on every plan with SEO Research, which includes the AI Writer. See [Publishing](/content/publishing/) for every platform's fields.
+Connect your site so the AI Writer can publish articles live, as drafts or on a schedule. Open **Content plan**, click **Publishing sites** at the top, and click **Connect** next to the tool your site is built with. Arrowsterr works with WordPress, Webflow, Framer, Shopify, HubSpot, Ghost, Wix, Contentful, Sanity and Strapi, or a webhook to your own code. Only admins can connect a site. Publishing works on every plan with SEO Research, which includes the AI Writer. See [Publishing](/content/publishing/) for every platform's fields.
 
 <Tabs>
   <TabItem label="WordPress">
@@ -49,12 +51,12 @@ Then install the **Arrowsterr Connector** plugin: in WordPress, open **Plugins â
   </TabItem>
   <TabItem label="Webflow">
 
-Click **Sign in with Webflow** and pick your site. Arrowsterr finds your blog collection and its fields on its own.
+Click **Sign in with Webflow** and pick your site. Arrowsterr finds your blog collection and its fields on its own. You can also use a site token.
 
   </TabItem>
   <TabItem label="Shopify">
 
-Type your store address, such as `acme.myshopify.com`, then approve Arrowsterr in Shopify. Articles go to your store's blog. You can also use an Admin API token.
+Type your store address, such as `acme.myshopify.com`, click **Connect with Shopify**, then approve Arrowsterr in Shopify. Articles go to your store's blog. You can also use an Admin API token.
 
   </TabItem>
   <TabItem label="HubSpot">
@@ -64,7 +66,7 @@ Click **Sign in with HubSpot** and pick your account. Articles go to its blog. Y
   </TabItem>
   <TabItem label="Ghost">
 
-Enter your Ghost **API URL** and **Admin API key**.
+Enter your Ghost **API URL** and **Admin API key**, then click **Test and connect**.
 
   </TabItem>
 </Tabs>
@@ -75,6 +77,6 @@ If your browser blocks the WordPress window, allow pop-ups for app.arrowsterr.co
 ## Next steps
 
 <CardGrid>
-  <LinkCard title="The interface" href="/get-started/the-interface/" description="Where everything lives in the app." />
+  <LinkCard title="Analytics" href="/ai-visibility/analytics/" description="Read your Google and AI traffic reports." />
   <LinkCard title="Read your results" href="/get-started/read-your-results/" description="What each number means." />
 </CardGrid>

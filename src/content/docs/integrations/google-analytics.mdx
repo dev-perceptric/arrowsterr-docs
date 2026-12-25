@@ -1,6 +1,6 @@
 ---
-title: "Connect Google Analytics 4 to count visits from AI"
-description: "Connect a GA4 property to a brand in Arrowsterr, see visits from ChatGPT, Perplexity, Gemini, Claude and Copilot on your pages, and fix Google sign-in errors."
+title: "Connect Google Analytics 4 and Search Console"
+description: "Connect Google Analytics 4 and Search Console to a brand in Arrowsterr with one sign-in, see visits from ChatGPT, Claude and other AIs, and fix sign-in errors."
 sidebar:
   label: "Google Analytics"
   order: 10
@@ -8,41 +8,49 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect Google Analytics 4 to a brand, who can do it, what you see in Arrowsterr afterward, and how to fix sign-in errors. Each brand connects its own GA4 property.
+One Google sign-in brings your Google Analytics 4 and Search Console reports into Arrowsterr, so you can see the visits AI sends you next to your Google searches. This page shows how to connect them, who can do it, what you see afterward, and how to fix sign-in errors. Each brand picks its own site and property.
 
 ## Who can connect
 
-Editors and admins can connect Google Analytics. Viewers see "Ask an editor to connect Google Analytics." See [Team and roles](/workspace/team-and-roles/).
+Editors, admins and owners can connect Google. Viewers can read the reports once it's connected. Until then they see "Ask an editor to connect Google." See [Team and roles](/workspace/team-and-roles/).
 
-## Connect Google Analytics
+## Connect Google
 
 <Steps>
 
-1. **Open the brand's settings**
+1. **Open Analytics**
 
-   Go to **Settings**. Under **Brand**, open **Google Analytics**. If your workspace has more than one brand, pick it in the **Brand** menu at the top.
+   In the sidebar, under **Visibility**, open **Analytics**. If your workspace has more than one brand, pick the right one first.
 
 1. **Sign in with Google**
 
-   Click **Connect Google Analytics**. The button reads **Opening Google...** while it loads. Sign in with the Google account that can read your GA4 property.
+   Click **Continue with Google**. The button reads **Opening Google...** while it loads. Sign in with the Google account that can read your Search Console site and your GA4 property.
 
 1. **Allow access**
 
-   Google asks you to let Arrowsterr see your email address and read your Google Analytics data. Arrowsterr only asks for read access.
+   Google asks you to let Arrowsterr see your email address and read your Google Analytics and Search Console data. Leave every request ticked, since each report needs its own. Arrowsterr only asks for read access.
 
-1. **Pick the property**
+1. **Pick the site and the property**
 
-   Back in Arrowsterr, open the **GA4 property** menu. Each property shows as its name and account, like "acme.com · Acme Inc". Pick the one for this brand's site.
+   Back in Arrowsterr, **Google properties** shows two menus: **Search Console** and **Google Analytics**. Pick the ones for this brand. If you only use one, set the other to **Skip for now**.
 
-1. **Use it**
+1. **Start syncing**
 
-   Click **Use this property**. The page now shows the property name, the Google account's email and **Connected**.
+   Click **Start syncing**. Your reports open on the same page.
 
 </Steps>
 
+If you connected Google Analytics before Search Console was added, click **Sign in again to add Search Console**.
+
+To pick another site or property later, click **Change** at the top of either report. To use another Google account, click **Switch** next to the account. Signing in with a different account clears both picks, so you'll choose them again.
+
+You can check the connection any time in **Settings**, then **Brand**, then **Google Analytics**. It shows the property's name, the Google account's email and **Connected**, or an **Open Analytics** button if nothing is connected yet.
+
 ## What you see after you connect
 
-Arrowsterr reads your GA4 data and counts a visit as "from AI" when its source is one of these sites:
+Both reports live on the [Analytics](/ai-visibility/analytics/) page. Switch between **Search Console** and **Google Analytics** at the top.
+
+For visits from AI, open **Google Analytics** and then the **AI referrals** tab. Arrowsterr counts a visit as "from AI" when its source is one of these sites:
 
 | AI assistant | Sites counted |
 | - | - |
@@ -53,50 +61,56 @@ Arrowsterr reads your GA4 data and counts a visit as "from AI" when its source i
 | Copilot | copilot.microsoft.com, copilot.cloud.microsoft |
 | Other AI | chat.deepseek.com, grok.com, meta.ai, you.com, phind.com, poe.com, chat.mistral.ai |
 
-On the [Sources](/ai-visibility/sources/) page, open **By link** and the **Owned** group. A new **AI visits** column shows how many visits from AI each of your own pages got in the period you picked. Click a link to open its panel, which also shows **Visits from AI**.
-
-Arrowsterr keeps the GA4 numbers for 10 minutes before it asks Google again.
+Arrowsterr keeps a report's numbers for up to 3 hours before it asks Google again. Reports for today or the last 24 hours refresh every 20 minutes. Reading them never uses tasks.
 
 ## Troubleshooting
 
 | Message | What to do |
 | - | - |
-| "Google access was not allowed." | You clicked cancel on Google's screen. Click **Connect Google Analytics** and allow access |
-| "The sign-in link expired. Try again." | Start again from **Connect Google Analytics** |
+| "Google access was not allowed." | Google's screen was cancelled. Click **Continue with Google** again and allow access |
+| "The sign-in link expired. Try again." | Start again from **Continue with Google** |
 | "You need editor access to connect this." | Ask an admin to make you an editor, or ask an editor to connect it |
 | "Google did not return access. Try again." | Sign in again and allow every request on Google's screen |
-| "No GA4 properties on this Google account." | Sign in with a Google account that has access to your GA4 property |
+| "No Search Console sites on this account." | Click **Switch** and use a Google account that has access to your Search Console site |
+| "No GA4 properties on this account." | Click **Switch** and use a Google account that has access to your GA4 property |
+| "Pick a Search Console site or a GA4 property." | Choose at least one of the two before you start syncing |
 | "That property is not on this Google account." | Pick a property from the menu again |
-| "Connect Google Analytics first." | The Google sign-in is missing. Click **Connect Google Analytics** |
-| "Reconnect Google Analytics." | Arrowsterr lost the Google sign-in. Connect again |
+| "Reconnect Google to add Search Console." | Your sign-in only covers Google Analytics. Sign in again and allow Search Console |
 
 ## FAQ
 
 <details>
 <summary>Does each brand need its own GA4 property?</summary>
 
-Yes. Google Analytics connects per brand. Open **Settings**, then **Google Analytics**, and pick each brand in turn.
+Each brand picks its own property and Search Console site. Choose the brand in the app, open **Analytics**, and connect each one in turn.
 
 </details>
 
 <details>
-<summary>Can Arrowsterr change anything in my Google Analytics?</summary>
+<summary>Can Arrowsterr change anything in my Google account?</summary>
 
-No. Arrowsterr asks Google for read-only access to your Analytics data.
+No. Arrowsterr asks Google for read-only access to your Analytics and Search Console data.
+
+</details>
+
+<details>
+<summary>Can I connect only Search Console, or only Google Analytics?</summary>
+
+Yes. Set the other menu to **Skip for now**. You can add it later with **Change**.
 
 </details>
 
 <details>
 <summary>What plan do I need?</summary>
 
-Google Analytics has no plan limit in Arrowsterr. You can connect it on any plan.
+Any plan with AI Visibility, since the reports are part of that toolset. See [Plans and billing](/workspace/plans-and-billing/).
 
 </details>
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Sources" description="The pages AI cites, with your AI visits." href="/ai-visibility/sources/" />
+  <LinkCard title="Analytics" description="Read every report and tab." href="/ai-visibility/analytics/" />
   <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
   <LinkCard title="Team and roles" description="Who can connect what." href="/workspace/team-and-roles/" />
 </CardGrid>

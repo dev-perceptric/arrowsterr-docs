@@ -3,7 +3,7 @@ title: "Webhook events"
 description: "Every webhook event Arrowsterr sends: when it fires, a full example payload and each field, plus delivery timeouts, retries and unsubscribing with a 410."
 sidebar:
   label: "Webhook events"
-  order: 11
+  order: 14
 ---
 
 import { CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
@@ -18,6 +18,8 @@ Arrowsterr sends a webhook to your URL when something happens in your workspace,
 | [`visibility.alert`](#visibilityalert) | A brand's visibility moves by your alert size, or a competitor overtakes it |
 | [`brief.ready`](#briefready) | A content brief is ready |
 | [`post.published`](#postpublished) | A draft is published live to a CMS |
+| [`draft.created`](#draftcreated) | A draft comes in from outside the app |
+| [`draft.updated`](#draftupdated) | A draft is updated from outside the app |
 | [`shopping.alert`](#shoppingalert) | AI Shopping finds a price, stock, reseller or product share problem |
 
 Subscribe to `*` to get every event.
@@ -182,8 +184,45 @@ Fires when a draft is published live to a connected CMS. Scheduled posts send it
 | - | - | - |
 | `event` | string | `post.published` |
 | `title` | string | The post's title. |
-| `url` | string | The live URL of the post. |
-| `cms` | string | The CMS: `wordpress`, `webflow`, `framer`, `shopify`, `hubspot`, `ghost`, `wix` or `webhook`. |
+| `url` | string or null | The live URL of the post. `null` when the CMS didn't give one back. |
+| `cms` | string | The CMS: `wordpress`, `webflow`, `framer`, `shopify`, `hubspot`, `ghost`, `wix`, `contentful`, `sanity`, `strapi` or `webhook`. |
+
+## draft.created
+
+Fires when a draft comes in from outside the app. That covers your own AI through the MCP server, the API, an uploaded file, a Google Doc, a Google Drive folder and a live page. Drafts the AI Writer makes don't send it.
+
+```json
+{
+  "event": "draft.created",
+  "draft": {
+    "id": "b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 1840,
+    "brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "source": "api",
+    "external_id": "posts/best-crm.md",
+    "source_url": null,
+    "published_url": null,
+    "updated_at": "2026-12-15T09:30:12.204Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a&brand=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"
+  }
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `event` | string | `draft.created` |
+| `draft` | object | The draft, in the same shape the API returns. See [the draft object](/api-reference/drafts/#the-draft-object). |
+
+The payload leaves out the text. To read it, call [`GET /drafts/{id}`](/api-reference/drafts/#get-draftsid) with `draft.id`.
+
+## draft.updated
+
+Fires when a draft is updated from outside the app, including when a Google Drive folder syncs. Edits people make in the Arrowsterr editor don't send it.
+
+The payload is the same as [`draft.created`](#draftcreated), with `draft.updated` as the `event`.
 
 ## shopping.alert
 

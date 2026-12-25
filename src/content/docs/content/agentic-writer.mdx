@@ -1,13 +1,13 @@
 ---
 title: "Write articles with the AI Writer"
-description: "Turn a planned keyword into an outline and a full draft in your brand voice, with claims checked against sources and interactive modules, then edit and export it."
+description: "Turn a planned keyword into a researched outline and a full draft in your brand voice, with facts checked against sources, then edit, score and export it."
 sidebar:
   label: "AI Writer"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-The AI Writer turns a keyword from your Content Plan into an outline, then a full draft in your brand voice. It checks each claim against its sources and can add interactive modules. Your drafts live on the **Drafts** page, in the sidebar under **Publish**.
+The AI Writer takes a keyword from your [Content Plan](/content/content-plan/) and gives you back a researched draft in your brand voice. It checks facts against its sources and can add blocks such as a calculator or an FAQ, so you can spend your time on the parts only you know.
 
 Editors, admins and owners can write, edit and publish. Viewers can read drafts.
 
@@ -15,183 +15,151 @@ Editors, admins and owners can write, edit and publish. Viewers can read drafts.
 
 <Steps>
 
-1. **Start the outline**
+1. **Pick a piece**
 
-   On **Opportunities**, **Calendar** or a keyword's deep dive, click **Write outline** in the **Write** column. The writer researches the topic and plans every section. The button shows **Researching**, then **Outlining**.
+   In the sidebar, under **Content**, open **Content plan**. Don't see your keyword? Click **Add piece** and type it in.
 
-1. **Review the outline**
+1. **Click Write**
 
-   When the outline is ready, the button reads **Review outline**. Click it to open the outline in Drafts. You get an email when it is ready, unless you turned that email off.
+   Zippie researches the topic, plans an outline and writes the draft from it, all in one go. On a piece's own page, the button reads **Write draft**.
 
-1. **Write the draft**
+1. **Follow along**
 
-   Click **Write** at the top of the outline. You can follow along: **Writing sections**, **Checking claims against the sources**, **Building interactive modules**, then **Saving the draft**.
+   A tag shows the step: **Researching**, **Outlining**, **Writing**, **Editing**, **Checking facts**, **Adding images**, **Adding blocks**, then **Saving**. This usually takes 10 to 20 minutes, and you can leave the page while it works.
 
 1. **Edit and publish**
 
-   When the draft is done, the button reads **Publish content**. Open the draft to edit it, then publish it to your site. See [Publish to your CMS](/content/publishing/).
+   When the piece is **Ready**, open it to read and edit the draft. Then click **Publish** to send it to your site. See [Publish to your CMS](/content/publishing/).
 
 </Steps>
 
-To write several at once, tick keywords in your plan and click **Write drafts**. Bulk writing skips the outline review.
+To write several at once, tick pieces in the **List** tab and click **Write**. You can also ask [Zippie](/zippie/zippie/) in a chat, for example "write the article for best crm for startups".
 
 :::tip
-An admin can skip the outline review for every draft. Go to **Settings**, then under **Workspace** open **AI**, and tick **Write without review** under **Drafts**. The draft then starts as soon as its outline is written.
+Add notes to the piece before you start, such as who it's for and what to leave out. The writer reads them, so your first draft usually needs fewer changes.
 :::
 
-## Review the outline
+## Check the outline first
 
-The outline screen shows the plan for the article. Editors can change it before the draft starts.
+If you'd like a say before the draft is written, open the piece and click **Write outline** instead. The writer stops when the outline is done, and the piece shows **Review outline**.
 
-| Part | What it shows |
+| Part | What you can do |
 | - | - |
-| **Job**, **Point of view**, **Reader**, **Leading word**, **Shape** | What the article must do, who it speaks to, and the shape the writer picked, with why |
-| **H1** | The page title. Click to edit. |
-| **Slug** | The page address. Click to edit. |
-| **Meta** | The meta description. Click to edit. |
-| Sections | Each section's heading, which you can edit, with chips for its planned images and modules. Remove a chip to drop it. |
+| **Plan** | See the searcher's intent, the format, the length and the reader |
+| **Titles** | Pick a title with **Use** |
+| Google preview | Click **Edit** to change the title, the URL and the meta description |
+| **Outline** | Open a section to change its heading, subheadings and **Key points** (up to 8), or to remove it. **Add H2** adds a section. |
+| **Coverage** | See topics the outline could still cover, and add one with **Add as H2** |
 
-Click the card button on a section to see its **Job**, **Points**, **Facts** and **Detail needed**. You can remove a fact. Facts link to their sources.
-
-## The Drafts page
-
-The **Show** filter switches between **All**, **In progress**, **Drafts** and **Published**. Each row is one keyword.
-
-| Column | What it shows |
-| - | - |
-| Keyword | The keyword, with **Full view**, **Generate** and **Sync** links |
-| **Write** | The same Write button as in your plan |
-| **Status** | The piece's status: **Idea**, **Planned**, **Writing**, **In review** or **Published**. Click to change it. A **Failed** tag shows when the writer stopped. Hover it for the reason. |
-| **Meta title**, **Meta description**, **Slug** | The draft's SEO fields. Click to edit. |
-| **H1**, **Section 1**, **H2**, **Section 2** and on | Each heading and the start of its section, with tags such as **Image**, **Table**, **List**, **Interactive** and **Quote**, and its word count |
-
-While the writer works, a row carries a tag such as **Researching**, **Outlining**, **Writing**, **Checking**, **Building modules** or **Saving**.
-
-* Click a heading or section to open it in a side panel. You can edit it there, move to the previous or next section, and see its outline points, images and sources.
-* An empty section shows **Write**. Click it to open the section in the side panel. Type it yourself, or click **Generate** in the panel.
-* Click the plus at the end of the header row to add a heading and section.
-
-If the page shows **Add this brand's website**, add the site first. Drafts need it to write in the brand's voice. If there are no drafts yet, the page tells you to open a piece in the **List** and pick **Write draft**.
-
-## Generate content
-
-**Generate** on a row opens **Generate content**. Use it to write or rewrite sections with your own points.
-
-<Steps>
-
-1. **Pick the sections**
-
-   Tick each section to write. A **Replaces text** tag means the section already has text.
-
-1. **Add your points**
-
-   Type points for each section, one per line. For any section after the intro, you can pick a module, or **No module**.
-
-1. **Add a note**
-
-   Type an optional **Note**, such as "Short paragraphs, name real prices".
-
-1. **Generate**
-
-   Click **Generate N sections**. Each section shows **Waiting**, **Writing**, **Done** or **Failed**.
-
-</Steps>
-
-Generate content needs the brand's settings first. If something is missing, it says "Fill these in under Settings first:" with **Brand Voice**, **Brand Guidelines** or **Brand Kit** marked **Missing**. Click **Open brand settings** to fill them in. See [Brand voice](/content/brand-voice/).
-
-Each section uses 15 tasks, plus 25 more when you add a module.
+Happy with it? Click **Write draft**, then **Write**. You can also click **Export brief** to save the outline as a Markdown file, which helps when a person will write the piece.
 
 ## Edit a draft
 
-Click **Full view** on a row, or open a draft from your plan. The editor saves as you type. The top shows the word count and **Saved**, **Saving** or **Not saved**.
+The editor saves as you type, and the top shows **Saved**, **Saving** or **Not saved**. You'll also see the word count, the reading time and a **Score**, next to the average score of the pages that rank on top.
 
-* Type **/** to add **Heading 1**, **Heading 2**, **Heading 3**, **Text**, **Bullet list**, **Numbered list**, **Quote**, **Table** (3 by 3, with a header row), **Divider** or **Image**.
-* Switch the view between **Edit**, **HTML**, **Markdown** and **Text**. In any view but Edit, click **Copy** to copy it.
-* Click **Export** to download it as **HTML**, **Markdown** or **Google Doc (.doc)**.
-* Click **Sync to CMS** to send your edits to the same post on your site. Click **Publish** to open the publish panel.
+* Type **/** to add headings, text, lists, a quote, a table, a divider or an image.
+* The same menu has ready-made blocks: **Calculator**, **Sample-size checker**, **FAQ accordion**, **Trend chart**, **Rating scale** and **Checklist**.
+* Paste or drop in an image of up to 10 MB. Click it to add **Alt text**, which describes the image for people who can't see it, and a **Caption**.
+* Click **Export** to save the article as **HTML**, **Markdown** or a **Google Doc (.doc)**, or to copy it.
+* Press Ctrl + K (Cmd + K on a Mac) for a menu of commands, or **?** to see the keyboard shortcuts.
 
-### Regenerate
+### Go back to an older version
 
-**Regenerate** writes a fresh draft from the same outline. Add an optional **Note** of up to 300 characters, such as "Shorter intro". If you edited the draft by hand, Arrowsterr asks **Replace your edits?** first. Regenerating is free and uses no tasks.
+Click **Versions** to see earlier copies. Arrowsterr saves one before your first edit of each visit, then every ten minutes as you work. You can also name one and click **Save version** before a big change. **Read** shows a version, and **Restore** brings it back.
 
-If a draft failed, its page shows the reason and a **Regenerate** button.
+### Write it again
 
-## Interactive modules
+Writing the same piece again is free. If you've edited the draft by hand, Arrowsterr asks **Replace your edits?** first, so your work isn't lost by accident.
 
-The writer can add these to a section: **Data table**, **Step flow**, **Layered pyramid**, **Calculator**, **Picker**, **Comparison with filters**, **Checklist**, **Quiz**, **Tabbed explainer**, **Before and after**, **Stat cards**, **Interactive funnel**, **2 by 2 matrix** and **Self-assessment**.
+## Set how the writer works
 
-In the section side panel, you can also add your own **HTML block**, such as an embed or a chart.
+Open **Settings > Brand > Writing** to shape every article for the brand. Your changes there save themselves.
+
+### Rules
+
+The **Rules** tab has house rules you can turn on or off, such as **Short paragraphs**, **Talk to the reader** and **9th grade words**. **Facts from sources** is always on, because it keeps made-up claims out of your articles. Under **Your rules**, you can add up to 30 of your own.
+
+### Skills
+
+The **Skills** tab lists the editing passes each draft goes through. They cover style, polish and claims. All of them are on to start with except **Copy edit**. The fact check runs even if you turn off every claim skill.
+
+### Knowledge
+
+The **Knowledge** tab picks which pages about your business the writer reads. Add one with **New page**, **Upload** or **Add a link**. The writer reads up to 12,000 characters in all, so it helps to keep these pages short and current. Personal pages are never read. See [Knowledge](/zippie/knowledge/).
+
+## Let Autopilot write for you
+
+Autopilot picks the best pieces from your Content Plan and writes them on a schedule, so your plan keeps moving on busy weeks. In **Settings > Brand > Writing**, click **Set up Autopilot**.
+
+| Question | Your choices |
+| - | - |
+| When should Zippie write? | Every day or weekdays, at a time you pick, with 1 to 3 articles per run |
+| How far should it go? | **The outline**, so you can review it, or **The full draft** |
+| Where do finished drafts go? | **Keep on the Content plan**, **Send as a draft** to your site, or **Publish live** |
+
+Then click **Turn on Autopilot**. A good rule is to start with **Keep on the Content plan** and read the first few drafts, so you know how they sound before anything reaches your site. You can come back and click **Turn off** at any time.
 
 ## Articles and tasks
 
-The AI Writer is on every plan with SEO Research, Starter included. Each article uses 200 tasks. There is no monthly article cap: buy a task pack when tasks run out. Regenerating, editing and publishing do not use more.
+The AI Writer is on every plan with SEO Research, Starter included. On Starter, Pro and Agency, each new article uses 200 tasks. That covers the research, the outline and the writing. Editing, publishing and writing the same piece again don't use more.
 
 | Plan | Tasks a month | About this many articles |
 | - | - | - |
+| Trial | 500 | 3 drafts for each brand |
 | Starter | 1,200 | 6 |
 | Pro | 4,000 | 20 |
 | Agency | 12,000 | 60 |
-| Enterprise | 50,000+ | 150+ |
+| Enterprise | 50,000 | 150 articles a month |
 
-Tasks count for the whole workspace and reset each billing month.
+When you start from a chat or from a piece's own page, Zippie does the work in a chat, so the usual 3 tasks for a message are added.
+
+The trial and Enterprise count articles in place of tasks. Everywhere else, tasks are shared by the whole workspace, so other work like research draws from the same number.
 
 | Message | What to do |
 | - | - |
-| "You've used this month's N tasks on *plan*. Buy a task pack to keep going, or ..." | Buy a task pack under **Settings**, then **Plans & billing**, or wait for the reset. |
-| "This piece already has an outline. Write the draft instead." | Open the outline and click **Write**. |
-| "This outline is still being written." | Wait for the outline to finish. |
+| "You've used this month's N tasks on..." | Buy a task pack in **Settings > Plans & billing**, or wait for your tasks to reset. |
+| "This brand used this month's N drafts." | On the trial, each brand has 3 drafts. Pick a plan to write more. |
+| "Your plan doesn't include drafts. They start on Starter." | Your plan has AI Visibility only. Add SEO Research to write. |
 
-When tasks run out, the outline stays saved. The Write button offers **Try again**, with the reason.
+If a draft can't start, its outline stays saved. The piece shows **Try again** with the reason, so you can pick up where it stopped.
 
 ## Common questions
 
 <details>
-<summary>What do the Write button labels mean?</summary>
-
-A new piece shows **Write outline**. The writer researches and outlines first, then stops at **Review outline** so you can check the plan. **Write draft** shows when an outline is done but its draft has not started, for example because the month's tasks ran out.
-
-</details>
-
-<details>
-<summary>Can I skip the outline review?</summary>
-
-Yes. Tick keywords and click **Write drafts** to skip it for those pieces. An admin can also turn on **Write without review** under **Settings**, **Workspace**, **AI** for every draft.
-
-</details>
-
-<details>
-<summary>Does Regenerate use up an article?</summary>
-
-No. Writing an article again is free. Only a topic's first draft uses 200 tasks. Regenerate as often as you like.
-
-</details>
-
-<details>
-<summary>Why does Generate content say something is missing?</summary>
-
-It writes in your brand's voice and look, so it needs Brand Voice, Brand Guidelines and the Brand Kit. Fill in the ones marked **Missing** under **Settings**, then **Brand**.
-
-</details>
-
-<details>
-<summary>Will Regenerate wipe my edits?</summary>
-
-Only if you agree. When the draft was edited by hand, Arrowsterr asks **Replace your edits?** before it writes over them.
-
-</details>
-
-<details>
 <summary>Can I write a draft without the Content Plan?</summary>
 
-Drafts start from keywords in your Content Plan. Add a keyword from Research or paste it into the plan, then click **Write outline**.
+Every draft belongs to a piece on the plan, but adding one is quick. Click **Add piece**, type the keyword, then click **Write**.
+
+</details>
+
+<details>
+<summary>Can I bring in an article I wrote somewhere else?</summary>
+
+Yes. You can upload a file, link a Google Doc or read in a live page. See [Import drafts](/content/import-drafts/).
+
+</details>
+
+<details>
+<summary>Will the writer publish on its own?</summary>
+
+Only if you set Autopilot to **Publish live**. In every other case, a person clicks **Publish**.
+
+</details>
+
+<details>
+<summary>Where did the Writer page go?</summary>
+
+Writing now happens on **Content plan**. Open a piece to see its outline or draft, or use the **Drafts** tab to see everything in progress.
 
 </details>
 
 ## Related
 
+To get drafts that sound like you, try setting your brand voice next, since every article is written from it. Enjoy your first draft!
+
 <CardGrid>
-  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Pick and schedule the keywords to write." />
-  <LinkCard title="Publishing" href="/content/publishing/" description="Send drafts to your site." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="Pick and schedule the keywords to write." />
   <LinkCard title="Brand voice" href="/content/brand-voice/" description="Set how the writer sounds." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="Send drafts to your site." />
   <LinkCard title="Plans and billing" href="/workspace/plans-and-billing/" description="Tasks on each plan, and task packs." />
 </CardGrid>

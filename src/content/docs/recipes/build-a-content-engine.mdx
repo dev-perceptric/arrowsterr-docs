@@ -1,6 +1,6 @@
 ---
 title: "Build a content engine from plan to published post"
-description: "Build a Content Plan, auto-schedule its dates, write outlines and drafts with the AI Writer, and publish each article to your CMS on its due date."
+description: "Build a Content Plan, give every piece a date, write outlines and drafts with the AI Writer, and publish each article to your CMS on its due date."
 sidebar:
   label: "Build a content engine"
   order: 7
@@ -8,7 +8,7 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-A content engine is a steady pace of pages that target the searches your buyers make. In Arrowsterr, the Content Plan picks the keywords, the Calendar gives each one a date, and the AI Writer turns each one into an article you publish to your site. This recipe sets up the whole chain once, so each week only needs a review.
+A content engine is a steady pace of pages that target the searches your buyers make. In Arrowsterr, the Content Plan picks the keywords and gives each one a date, and the AI Writer turns each one into an article you publish to your site. This recipe sets up the whole chain once, so each week only needs a review.
 
 **Goal:** a 12-week plan where every piece goes from keyword to published post on its due date.
 
@@ -16,50 +16,54 @@ A content engine is a steady pace of pages that target the searches your buyers 
 
 ## Before you start
 
-* Connect your CMS on the **Integrations** page. Only admins can connect a site. See [Publishing](/content/publishing/).
-* Check the brand's **Tone of voice** under **Settings**, then **Brand**. The writer needs the brand's website and its tone of voice before it writes.
+* Connect your CMS. Open **Content plan** in the sidebar and click **Publishing sites**. Only admins can connect a site. See [Publishing](/content/publishing/).
+* Check the brand's **Tone of voice** under **Settings**, then **Brand**. The writer uses it for every article.
 
 <Steps>
 
 1. **Build the plan**
 
-   Under **Plan & Create**, open **Opportunities**. Click **Build my plan**. An agent studies your business and fills the plan with up to 120 keywords. You can follow its steps while it works, such as **Reading the sitemap** and **Grouping keywords into pages**.
+   In the sidebar, under **Content**, open **Content plan** and click **Build my plan**. An agent studies your business and fills the plan with up to 120 keywords. You can follow its steps while it works, or leave the page. It goes on without you.
 
-1. **Set your pace**
+   The plan starts next Monday, with 3 pieces a week for 12 weeks. Pages that already rank and need an update come first. The rest wait without a date.
 
-   Pick **Posts per week**, from 1 to 5, and a **Start on** date. Match the pace to your plan's tasks. Each article uses 200 tasks; buy a task pack when tasks run out:
+1. **Check your pace against your tasks**
+
+   Each article uses 200 tasks. Buy a task pack when tasks run out:
 
    | Plan | Tasks a month (about this many articles) | A pace that fits |
    | - | - | - |
-   | Starter | 1,200 (6) | Up to 1 a week |
-   | Pro | 4,000 (20) | Up to 4 a week |
-   | Agency | 12,000 (60) | 5 a week, across several brands |
+   | Starter | 1,200 (6) | 1 a week |
+   | Pro | 4,000 (20) | 3 a week, with room for research |
+   | Agency | 12,000 (60) | 3 a week for each of 4 brands |
 
-1. **Auto-schedule**
+   If 3 a week is too many, open the **Calendar** tab and drag pieces to later days.
 
-   Click **Auto-schedule**. Every undated piece gets a **Due** date. Purchase-stage keywords go first, then the rest by search volume. You can undo it. Open **Calendar** and switch to **Month** or **Week** to see what ships when.
+1. **Schedule the rest**
+
+   On the **Calendar** tab, the **No date** column holds the pieces that have no day yet. Pick **Pieces a week**, from 1 to 3, and click **Auto-schedule**. Pieces closest to a sale go first, then the rest by search volume. Switch between **Month** and **Week** to see what ships when.
 
 1. **Prune the plan**
 
-   Look down the **Impact** and **Chance** columns. Delete pieces that do not fit your business: tick them and click **Delete**. Change the **Owner** on pieces a teammate will review.
+   Open the **List** tab and read down the titles and **Volume**. Tick the pieces that don't fit your business and click **Delete**. Click a piece to open its page, where you can leave **Notes for the writer**. Set a teammate as **Owner** only on pieces they'll write by hand. The writer's buttons show on pieces owned by **Nobody** or **Zippie**.
 
 1. **Write the outlines**
 
-   Click **Write outline** on the next pieces due. The writer researches each topic and plans every section. Then click **Review outline**, check the H1, the slug, the meta and each section card, and click **Write draft**.
-
-   To write several at once, tick pieces and click **Write drafts**.
+   Open the next piece that's due and click **Write outline**. Zippie starts the writer, which reads the pages that rank on Google and plans every section. When the piece says **Review outline**, check the title, the meta description and each section, then click **Write draft**.
 
 1. **Skip the review step, if you like**
 
-   Once you trust the outlines, an admin can turn on **Write without review** under **Settings**, then **Workspace**, then **AI**. The draft then starts as soon as its outline is written.
+   Once you trust the outlines, tick several pieces on the **List** tab and click **Write**. The writer outlines each one and goes straight on to the draft, without a stop in between.
+
+   To take yourself out of the start as well, go to **Settings**, then **Brand**, then **Writing**, and click **Set up Autopilot**. Zippie picks the best pieces and writes 1 to 3 per run, every day or on weekdays. You choose if it stops at the outline or writes the full draft, and if finished drafts wait for you, go to your site as drafts, or publish live. Every full draft uses 200 tasks, so match the number of articles to your plan.
 
 1. **Edit the drafts**
 
-   Open each draft from the **Drafts** page. The editor saves as you type. Use **Regenerate** with a note such as "Shorter intro" for a fresh draft. Writing an article again is free and uses no tasks.
+   Find finished drafts on the **Drafts** tab, under **Ready to publish**. The editor saves as you type, and **Versions** keeps older copies. To change a lot at once, ask Zippie. It shows you each edit before it goes in.
 
 1. **Publish on the due date**
 
-   In a draft, click **Publish** and pick your site under **Publish to**. Choose **Schedule**. The date starts on the piece's due date, so you only need to check the time. Click **Schedule**. Arrowsterr confirms with "Scheduled."
+   In a draft, click **Publish** and pick your site under **Publish to**. Set **Publish as** to **Schedule** and check the date and time. Go through the details and confirm. Arrowsterr answers with "It's scheduled".
 
    When the post goes live, its status in the plan moves to **Published**.
 
@@ -69,25 +73,25 @@ A content engine is a steady pace of pages that target the searches your buyers 
 
 Once the engine runs, each week takes a short pass:
 
-* On **Calendar**, check what is due this week and next.
-* Review the outlines and drafts for next week's pieces.
+* On the **Calendar** tab, check what is due this week and next.
+* On the **Drafts** tab, clear **Needs attention** and **Outlines to review**.
 * Schedule each finished draft to publish.
 
-After the trial, click **Refresh plan** once every 30 days to add new keywords. Until then, the button shows the next refresh date.
+On paid plans, you can click **Refresh my plan** once every 30 days for new keywords. You find it when you click **Add piece**. Until then, the same spot shows the date of the next refresh.
 
 ## What good looks like
 
 * Every piece in the next two weeks has a draft or a scheduled post.
-* The plan's **Status** column moves from **Planned** to **Published** at your pace.
-* Over time, the topics you publish on rise on the [Prompts](/ai-visibility/prompts/) page and on Google, in [Rank tracking](/organic-research/rank-tracking/).
+* The **Status** column moves from **Planned** to **Published** at your pace.
+* Over time, the topics you publish on rise on the [Prompts](/ai-visibility/prompts/) page, and their pages gain clicks on [Analytics](/ai-visibility/analytics/).
 
 :::tip
-Track the keywords you publish for on the **Traffic** page. Create a project for your blog and add each keyword as its post goes live, so you see where it ranks each day.
+Connect Google Analytics and Search Console on the **Analytics** page. Its **Published content** tab then lists each article you published from Arrowsterr with its visits, and a published piece shows its own **Results**.
 :::
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Every column, view and bulk action." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="The Calendar, List and Drafts tabs and every action on a piece." />
   <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Outlines, drafts, modules and the editor." />
 </CardGrid>

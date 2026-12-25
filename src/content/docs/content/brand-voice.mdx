@@ -7,17 +7,17 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr learns how your brand writes and looks, and the AI Writer writes from what it learned. You can edit all of it under **Settings**, then **Brand**. If you have more than one brand, pick it in the **Brand** menu at the top first.
+When Arrowsterr knows how your brand writes and looks, articles and reports sound like you from the first draft. It learns this from your own site, and you can edit all of it under **Settings**, then **Brand**. If you have more than one brand, pick it in the **Brand** menu at the top first.
 
-The **Brand** settings have three tabs for this:
+Three tabs hold it:
 
 | Tab | What it holds |
 | - | - |
-| **Tone of voice** | The writer persona, and the voice distilled from your best writing |
+| **Tone of voice** | The writer persona, and the voice every article is written from |
 | **Brand Kit** | The brand's colors, fonts, logo and buttons |
 | **Guidelines** | Your full brand guidelines, links and reference files |
 
-Everyone can read these tabs. Editors, admins and owners can change them.
+Everyone can read these tabs. Editors, admins and owners can change them. A fourth tab, **Writing**, sets the writer's rules, skills and Autopilot. You can read about it in [AI Writer](/content/agentic-writer/#set-how-the-writer-works).
 
 ## Writer persona
 
@@ -27,7 +27,7 @@ The persona is the writer behind every article, built from your own pages and po
 
 1. **Build it**
 
-   If there is no persona yet, click **Build the writer persona**. Arrowsterr reads your site and its posts. It needs the brand's website. Without one, it says "Add the brand's website."
+   If there's no persona yet, click **Build writer persona**. Arrowsterr reads your site and its posts. It needs the brand's website. Without one, it says "Add the brand's website."
 
 1. **Check it**
 
@@ -41,56 +41,50 @@ The persona is the writer behind every article, built from your own pages and po
 
 | Row | What it sets |
 | - | - |
-| **Who writes** | The author. Shows "Not on the site yet" when Arrowsterr found none. |
+| **Persona** | The author. Shows "Not on the site yet" when Arrowsterr found none. |
 | **Who reads** | The reader |
 | **Point of view** | First person, second person and so on |
 | **Tone** | How it sounds |
 | **Sentences** | How long sentences run |
-| **Measured from N posts** | Numbers measured from your posts, when Arrowsterr found posts to read |
-| **Words to use**, **Words to avoid** | Your vocabulary |
-| **Naming** | How to name the brand and its products |
-| **Approved proof** | Facts and numbers the writer may use, with their quotes and links. In edit mode you can remove items. |
-| **Never claim** | Things the writer must not say, one per line |
-| **Call to action** | What to ask the reader to do |
-| **Open questions** | Questions for you to answer, when there are any |
-| **Sample paragraph** | A paragraph in your voice |
 
-When **Approved proof** is empty, the row says the writer uses no customer names, results or numbers about the brand.
-
-Click **Build again** to rebuild the persona from your site. If your site has no blog to learn from, a box asks you to **Add 2 posts you like to make it sharper**. Paste links, or paste writing, and click **Build again**. It reads up to 3 links, or at least 80 words of pasted writing.
+Click **Build again** to rebuild the persona from your site. If your site has no blog to learn from, a **Sample posts** box asks for 2 posts you like, so the persona has real writing to go on. Paste links there, or paste the writing itself, and click **Build again**. It reads up to 3 links, or at least 80 words of pasted writing.
 
 Building the persona uses 10 tasks.
 
-## Voice from your best writing
+## Voice
 
-Below the persona, give Arrowsterr samples of writing you like.
+Below the persona, **Voice** describes how your brand writes. Every article is written from it. You can type in any row, and your changes save themselves.
+
+| Row | What it sets |
+| - | - |
+| **Tone** | How it sounds, in up to 5 words |
+| **Sentence length** | How long sentences run |
+| **Words to use** | Up to 20 words the writer should use |
+| **Words to avoid** | Up to 20 words the writer should leave out |
+| **Brand names** | How to write the names of your brand and products |
+| **Target reader** | Who the writing is for |
+
+### Learn it from your best writing
+
+You don't have to fill in those rows yourself. Give Arrowsterr a few pieces you're proud of, and it fills them in for you.
 
 <Steps>
 
 1. **Add samples**
 
-   Paste up to 5 **Links to your best writing**, one per line. Or paste the text itself under **Or paste text**. Arrowsterr keeps up to 30,000 characters.
+   Under **Writing samples**, paste a link and click **Add link**. You can add up to 5. If your best writing isn't online, paste it into **Pasted text**, which holds up to 30,000 characters.
 
-1. **Distill**
+1. **Click Learn from samples**
 
-   Click **Distill**. Arrowsterr reads the pages and fills in the fields below. If a link could not be read, it lists it as skipped, with the reason.
+   Arrowsterr reads your samples and fills in the rows above. If it couldn't read a link, it tells you which one it skipped and why.
 
-1. **Edit and save**
+1. **Read it over**
 
-   Check each field and click **Save**. Until you save, it says **Not saved**.
+   Check each row and change anything that doesn't sound like you.
 
 </Steps>
 
-| Field | What it sets |
-| - | - |
-| **Tone** | How it sounds, as words separated by commas |
-| **Sentence length** | How long sentences run |
-| **Words to use** | Words the writer should use |
-| **Words to avoid** | Words the writer should not use |
-| **How the brand names itself and its product** | The names to use |
-| **Target reader** | Who the writing is for |
-
-You need 3 to 5 links, or at least 150 words of pasted text. With less, Arrowsterr says "Add 3 to 5 links, or paste at least 150 words." Distilling uses 10 tasks. Click **Distill again** to start over from new samples.
+You need 3 to 5 links, or at least 150 words of pasted text. With less, Arrowsterr says "Add 3 to 5 links, or paste at least 150 words." Learning uses 10 tasks. Click **Learn again** when you have new samples.
 
 ## Brand Kit
 
@@ -98,7 +92,7 @@ The Brand Kit holds the brand's look. The AI Writer reads it.
 
 ### Learn the brand
 
-If the brand has no kit yet, the tab shows **Give reports your brand's look**. Type the website and click **Learn the brand**. Arrowsterr reads the site for its colors, fonts and logo. You see each step, such as "Nice color palette.", "Reading your fonts." and "Found your logo." If it finds no logo, it uses your brand's name.
+If the brand has no kit yet, the tab shows **Give reports your brand's look**. Type the website and click **Learn the brand**. Arrowsterr reads the site for its colors, fonts, logo and tone, which takes about a minute. Then **Findings** shows what it learned. If it all looks good, click **Looks right**. If it finds no logo, reports show your brand's name in its place.
 
 Or click **Start from the Workspace Brand Kit** to copy the workspace's kit, when one has been learned.
 
@@ -141,37 +135,33 @@ Click **Save** after you change the text or links. Click **Upload** to add files
 | "Up to 10 files." | Delete a file to make room. |
 | "... is over 10 MB." | Upload a smaller file. |
 
-:::note
-**Generate content** on the Drafts page needs Brand Voice, Brand Guidelines and the Brand Kit. If one is missing, it tells you which and links to these settings.
-:::
-
 ## Common questions
 
 <details>
-<summary>What is the difference between the writer persona and the distilled voice?</summary>
+<summary>What is the difference between the writer persona and the voice?</summary>
 
-The persona comes from reading your whole site and its posts. It covers who writes, who reads, proof and claims. The distilled voice comes from the samples you pick. It covers tone, sentence length, words and naming. The writer uses both.
+The persona is about the writer. It says who is speaking, who they're speaking to and from what point of view, and it comes from your site and its posts. The voice is about the words: tone, sentence length, which words to use and how to write your brand's name. You can learn it from samples you pick. The writer uses both.
 
 </details>
 
 <details>
-<summary>Why does Distill say I need more?</summary>
+<summary>Why does Learn from samples say I need more?</summary>
 
-It needs 3 to 5 links, or at least 150 words of pasted text, to learn your voice. Add more samples and click **Distill** again.
+It needs 3 to 5 links, or at least 150 words of pasted text, to get a fair picture of your voice. Add a few more samples and click it again.
 
 </details>
 
 <details>
 <summary>Why can't I edit these settings?</summary>
 
-Viewers can read brand settings but cannot change them. Ask an editor or admin. See [Team and roles](/workspace/team-and-roles/).
+Viewers can read brand settings but can't change them. Ask an editor or admin. See [Team and roles](/workspace/team-and-roles/).
 
 </details>
 
 <details>
 <summary>Do these settings use tasks?</summary>
 
-Building the persona, distilling the voice and learning a Brand Kit each use 10 tasks. Editing and saving use none.
+Building the persona, learning the voice from samples and learning a Brand Kit each use 10 tasks. Editing is always free.
 
 </details>
 
@@ -183,6 +173,8 @@ On Agency and Enterprise, PDFs and scheduled reports can use the Brand Kit desig
 </details>
 
 ## Related
+
+Once your voice is set, try writing one article to hear how it sounds. You can always come back and adjust it. Have fun with it!
 
 <CardGrid>
   <LinkCard title="AI Writer" href="/content/agentic-writer/" description="See the writer use your voice." />

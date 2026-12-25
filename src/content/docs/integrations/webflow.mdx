@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a Webflow site to a brand, which fields Arrowsterr fills in your blog collection, how to disconnect, and what each error means. Publishing to Webflow works on every plan. Only admins can connect or disconnect a site.
+This page shows how to connect a Webflow site to a brand, which fields Arrowsterr fills in your blog collection, how to disconnect, and what each error means. Publishing to Webflow works on every plan with SEO Research. Only admins can connect or disconnect a site.
 
 ## Connect your site
 
@@ -19,21 +19,21 @@ There are two ways to connect. When Arrowsterr offers **Sign in with Webflow**, 
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
 
 1. **Pick Webflow**
 
-   Under **Connect where you publish**, find **Webflow** and click **Connect**.
+   Find **Webflow** in the list and click **Connect**.
 
 1. **Sign in**
 
-   Click **Sign in with Webflow**. A Webflow window opens. Sign in and pick your site. The button reads **Waiting for Webflow...** until you finish.
+   Click **Sign in with Webflow**. A Webflow window opens. Sign in and pick your site. If you lose that window, click **Open Webflow again**.
 
 1. **Check the result**
 
-   Arrowsterr shows **Webflow connected** with the collection it picked, like "Collection: Blog Posts". Click **Done**.
+   Arrowsterr says your site is connected and shows the collection it picked, like "Collection: Blog Posts". Click **Done**.
 
 </Steps>
 
@@ -46,7 +46,7 @@ Arrowsterr asks Webflow to read your sites and read and write your CMS. It uses 
 
 1. **Open the token form**
 
-   In **Integrations**, click **Connect** on **Webflow**. If you see **Sign in with Webflow**, click **Use a site token** instead.
+   In **Publishing sites**, click **Connect** on **Webflow**. If you see **Sign in with Webflow**, click **Use a site token** instead.
 
 1. **Open Webflow**
 
@@ -85,7 +85,7 @@ Arrowsterr asks Webflow to read your sites and read and write your CMS. It uses 
 
 ## What Arrowsterr sends to Webflow
 
-| Publish panel field | Webflow field |
+| **Publish** window field | Webflow field |
 | - | - |
 | **Title** | Name |
 | **Slug** | Slug |
@@ -99,33 +99,36 @@ Interactive modules go into the body as self-contained frames. A broken module i
 **Draft** saves the item as a draft. **Publish now** publishes the item live. **Schedule** saves it as a draft now and publishes it live at the time you pick, with the article as it is then.
 
 :::note
-Webflow does not send back the post's address, so the Publish panel shows no link after you publish.
+Webflow does not send back the post's address, so the **Publish** window shows no link after you publish.
 :::
 
 ### Update an item
 
-Publish again, or click **Sync to CMS** on the draft, to update the same item. Once an item is live, the panel only offers **Live**. Sending it back as a draft would take it off your site.
+Open the article and click **Update**, or **Publish** if it isn't live yet. Arrowsterr changes the same item, so you won't end up with two copies. Once an item is live, **Publish as** only offers **Live**. Sending it back as a draft would take it off your site.
 
 ## Disconnect
 
-In **Integrations**, find the site under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Items already published stay on your site. You can also delete the API token in Webflow.
+In **Publishing sites**, find the site under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Items already published stay on your site. You can also delete the API token in Webflow.
 
-If your workspace has more than one brand, use the **Brand** menu on the site's card to move it to another brand.
+If your workspace has more than one brand, use the **Brand** menu next to the site to move it to another brand.
 
 ## Troubleshooting
 
 | Message | What to do |
 | - | - |
-| "Webflow said no: ..." | Webflow turned down the test. Check the token has CMS read and write, and that the collection ID belongs to this site |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | Webflow turned down the token. You're still signed in to Arrowsterr, so there's no need to sign in again. Make a new token with CMS read and write, then paste it. |
+| "You don't have access to this. Ask a workspace admin." | Webflow knows the token, but it's missing a permission. Check the permissions in the steps above |
+| "We couldn't find that. It may have been moved or deleted." | Check the **Blog collection ID**, and that it belongs to the site the token is for |
+| "Webflow didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what Webflow said |
 | "Your browser blocked the Webflow window. Allow pop-ups for this site, or paste the keys." | Allow pop-ups, or click **Use a site token** |
 | "Webflow access was not allowed." | You turned down access in Webflow. Sign in again and allow it |
 | "No Webflow site was shared. Sign in again and pick your site." | Pick a site in the Webflow window |
 | "None of the shared sites has a blog collection with a rich text field. Add one in Webflow, then sign in again." | Add a collection with a rich text field in Webflow |
 | "The sign-in link expired. Try again." | Start again from **Connect** |
 | "You need admin access to connect a publishing site." | Ask an admin to connect the site |
-| "Webflow connected, but the site didn't show up. Reload and check Settings." | Reload the page and look under **Connected** |
+| "Webflow connected, but the site didn't show up. Reload, then look in Content plan → Publishing sites." | Reload the page and look under **Connected sites** |
 | "This post is live. Publish now updates it." | You tried to save a live item as a draft. Use **Live** to update it |
-| "Could not publish: ..." | Webflow returned an error. The text after it says why |
+| "Couldn't publish. Try again. (Ref ...)" | Webflow returned an error. Try once more, and if it fails again, send the code after "Ref" to support@arrowsterr.com |
 
 ## FAQ
 

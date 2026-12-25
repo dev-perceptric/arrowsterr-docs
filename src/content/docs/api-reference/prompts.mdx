@@ -3,7 +3,7 @@ title: "GET /prompts"
 description: "Get every prompt Arrowsterr tracks for a brand, plus the topics that group them. See which questions the daily checks ask ChatGPT, Gemini and other AIs."
 sidebar:
   label: "GET /prompts"
-  order: 6
+  order: 8
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -83,6 +83,12 @@ data = res.json()
       "name": "CRM integrations",
       "prompts": ["crm with the best email integration", "hubspot alternatives for small teams"]
     }
+  ],
+  "rows": [
+    { "topic": "CRM for startups", "prompt": "best crm for startups" },
+    { "topic": "CRM for startups", "prompt": "cheapest crm for a 5 person sales team" },
+    { "topic": "CRM integrations", "prompt": "crm with the best email integration" },
+    { "topic": "CRM integrations", "prompt": "hubspot alternatives for small teams" }
   ]
 }
 ```
@@ -94,6 +100,9 @@ data = res.json()
 | `topics` | array | The brand's topics. `[]` when there are none. |
 | `topics[].name` | string | The topic's name. |
 | `topics[].prompts` | array of strings | The prompts in that topic. |
+| `rows` | array | The same prompts with one row each, which is handy for sheets and dashboards. |
+| `rows[].topic` | string | The prompt's topic, or `Other prompts` when it has none. |
+| `rows[].prompt` | string | The prompt. |
 
 ## Errors
 

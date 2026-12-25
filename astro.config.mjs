@@ -6,6 +6,11 @@ const group = (label, dir, pages) => ({ label, items: pages.map((p) => `${dir}/$
 
 export default defineConfig({
   site: 'https://docs.arrowsterr.com',
+  // Pages for features that left the app. Old links still land somewhere useful.
+  redirects: {
+    '/ai-visibility/sources': '/ai-visibility/prompts/',
+    '/organic-research/rank-tracking': '/ai-visibility/analytics/',
+  },
   integrations: [
     starlight({
       title: 'Arrowsterr Docs',
@@ -20,9 +25,10 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'Get started', items: ['index', ...['add-your-brand', 'first-prompts', 'read-your-results', 'connect-your-site', 'the-interface'].map((p) => `get-started/${p}`)] },
-        group('AI Visibility', 'ai-visibility', ['prompts', 'competitors', 'sources', 'alerts', 'ai-shopping']),
-        group('SEO Research', 'organic-research', ['research', 'rank-tracking']),
-        group('Content', 'content', ['content-plan', 'agentic-writer', 'publishing', 'brand-voice']),
+        group('AI Visibility', 'ai-visibility', ['prompts', 'analytics', 'competitors', 'ai-shopping', 'visitor-identification', 'alerts']),
+        group('SEO Research', 'organic-research', ['research']),
+        group('Content', 'content', ['content-plan', 'agentic-writer', 'import-drafts', 'publishing', 'brand-voice']),
+        group('Zippie', 'zippie', ['zippie', 'knowledge', 'skills', 'automations']),
         group('Reports', 'reports', ['reports']),
         group('Workspace', 'workspace', ['plans-and-billing', 'team-and-roles']),
         { label: 'Integrations', collapsed: true, items: [{ autogenerate: { directory: 'integrations' } }] },

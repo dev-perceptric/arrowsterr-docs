@@ -1,6 +1,6 @@
 ---
 title: "Onboard a new agency client in Arrowsterr"
-description: "Add a client as a brand, import its prompts from a CSV, learn its Brand Kit, then set up white-label reports, schedules and its own Slack channel."
+description: "Add a client as a brand, import its prompts from a CSV, learn its Brand Kit, then set up white-label email reports and its own Slack channel."
 sidebar:
   label: "Agency client onboarding"
   order: 4
@@ -12,7 +12,7 @@ On the Agency plan, each client is a brand in your workspace. This recipe sets u
 
 **Goal:** a client brand that tracks the right prompts and sends reports in the client's colors with nothing that says Arrowsterr.
 
-**Plan:** Agency. It has 25 brands, 200 prompts checked daily, 15 seats and white-label reports. Add 25 prompts for $15 a month when you need more. Per-brand Slack channels need Pro and up. Scheduled reports start on Starter.
+**Plan:** Agency. It has 25 brands, 200 prompts checked daily, 15 seats and white-label reports. Add 25 prompts for $15 a month when you need more. Per-brand Slack channels need Pro and up. Email reports start on Starter.
 
 ## Before your first client
 
@@ -24,7 +24,7 @@ Set up your agency's own look once. Go to **Settings**, then under **Workspace**
 
 1. **Add the brand**
 
-   Open the brand switcher in the top bar and click **+ Add a brand**. On **Brand setup**, type the client's website and click **Analyze my brand**. Check the **Topics to track** and the **Prompts we will ask AI**, then click **Start tracking**.
+   Open the brand switcher at the left of the top bar and click **Add a brand**. Type the client's website and click **Analyze my brand**. Untick the topics that don't fit and click **Write my prompts**. Arrowsterr writes five prompts per topic. Untick or edit any of them, then click **Start tracking**.
 
    Prompts are one pool for the whole workspace. On Agency, 200 prompts across 25 brands is 8 each if you split them evenly. Leave room for the next client.
 
@@ -32,34 +32,36 @@ Set up your agency's own look once. Go to **Settings**, then under **Workspace**
 
    If the client has a list of questions, put them in a CSV with a `prompt` column and a `topic` column, one prompt per row. Click **Get a template** for an example.
 
-   Go to **Settings**, then **Jobs**, and open **Imports and exports**. Under **Import prompts**, pick the client in the **Brand** menu and click **Choose CSV file**. Arrowsterr confirms with a note such as "Added 40 prompts to Acme. Ctrl + Z takes them out again." Prompts already tracked are skipped. If the file is too big for your plan, the note says how many fit so you can remove rows.
+   Go to **Settings**, then **Jobs**, and open **Imports and exports**. Under **Prompt import**, pick the client in the **Brand** menu and click **Choose CSV file**. Arrowsterr confirms with a note such as "Added 40 prompts to Acme. Ctrl + Z takes them out again." Prompts already tracked are skipped. If the file has more prompts than your plan has room for, the note says how many fit so you can remove rows.
 
 1. **Learn the client's Brand Kit**
 
-   Switch to the client with the **Brand** switcher. Go to **Settings**, then under **Brand** open **Brand Kit**, and click **Learn the brand**. Arrowsterr reads the client's site for its colors, fonts and logo. Check each part and click **Save**.
+   Switch to the client in the brand switcher. Go to **Settings**, then under **Brand** open **Brand Kit**, and click **Learn the brand**. Arrowsterr reads the client's site for its colors, fonts and logo. Check each part and click **Save**.
 
    You can also learn every client from **Workspace Brand Kit**. Its **Client brands** list shows each brand, with **Learn** next to any that are **Not learned**.
 
 1. **Set the voice**
 
-   Still under **Brand**, open **Tone of voice** to check the writer persona, and **Guidelines** to paste the client's brand guidelines. The AI Writer uses both for every article. See [Brand voice](/content/brand-voice/).
+   Still under **Brand**, open **Tone of voice** to check the writer persona and the brand voice, and **Guidelines** to paste the client's brand guidelines. The AI Writer uses both for every article. See [Brand voice](/content/brand-voice/).
 
 1. **Give the client its own Slack channel**
 
-   In the client's Slack, create an incoming webhook. Then go to **Settings**, then under **Brand** open **Slack and alerts**. Paste the **Slack webhook URL** and click **Connect and send a test**. **Slack channel** now shows **Own channel**. Pick an **Alert size**, or keep the workspace default.
+   In the client's Slack, create an incoming webhook. Then go to **Settings**, then under **Brand** open **Slack and alerts**. Next to **Slack channel**, click **Connect**, paste the webhook URL and click **Connect and send a test**. The channel now shows **Own channel**. Pick an **Alert size**, or keep the workspace default.
 
-1. **Schedule white-label reports**
+1. **Set up white-label email reports**
 
-   Open **Reports** and the **Schedules** tab. Create a schedule, pick the client as the **Brand**, pick the **Pages**, and set **Design** to **Brand Kit**. Choose **Weekly** or **Monthly** under **Repeats**, then add the client's **Email addresses**, up to 25. See [Monthly client report](/recipes/monthly-client-report/) for every field.
+   In the sidebar, open **Zippie Training**, then **Email reports**, and click **New email report**. Pick the client as the **Brand**, pick the **Pages**, and set **Design** to **Brand Kit**. Choose **Weekly** or **Monthly**, then add the client's **Email addresses**, up to 25. See [Monthly client report](/recipes/monthly-client-report/) for every field.
 
 1. **Invite the client's team**
 
-   Go to **Settings**, then **Workspace**, then **Members**, and click **Invite someone**. The **Viewer** role sees the dashboard and prompts and cannot change them. Each person uses a seat.
+   Go to **Settings**, then **Workspace**, then **Members**, and fill in **New invite** with the person's email and a **Role**. Click **Create invite**, then copy the link and send it to them. The **Viewer** role sees the dashboard and prompts and can't change them. Each person uses a seat.
+
+   A viewer sees every brand in the workspace, other clients included. To show a client only their own numbers, use email reports and share links instead.
 
 </Steps>
 
 :::note
-Connect each client's Google Analytics under **Settings**, then **Brand**, then **Google Analytics**, so **Sources** shows visits from AI. Each brand connects its own property. See [Connect your site](/get-started/connect-your-site/).
+Connect each client's Google Search Console and Google Analytics on the **Analytics** page, under **Visibility**. Each brand picks its own site and property. The **AI referrals** tab then shows the visits AI assistants send. See [Connect your site](/get-started/connect-your-site/).
 :::
 
 ## What good looks like
@@ -67,11 +69,11 @@ Connect each client's Google Analytics under **Settings**, then **Brand**, then 
 * The client's first check has run, and **Prompts** shows results for every AI.
 * A test PDF with the **Brand Kit** design shows the client's colors, fonts and logo.
 * The client's Slack channel got the test message.
-* The schedule shows as **Active** with its first send date.
+* The email report shows as **Active** with its **Next send** date.
 
 ## Related
 
 <CardGrid>
   <LinkCard title="Add your brand" href="/get-started/add-your-brand/" description="What Arrowsterr saves when it researches a brand." />
-  <LinkCard title="Reports" href="/reports/reports/" description="Downloads, schedules and share links." />
+  <LinkCard title="Reports" href="/reports/reports/" description="Email reports, PDF downloads and share links." />
 </CardGrid>

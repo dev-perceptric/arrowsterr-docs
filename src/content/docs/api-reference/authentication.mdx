@@ -12,7 +12,7 @@ Every API request needs an API key. A key belongs to one workspace, and every re
 
 ## Create a key
 
-1. In Arrowsterr, open **Settings > Workspace > Slack, API and MCP**.
+1. In Arrowsterr, open **Settings > Integrations**.
 2. Under **API keys and Zapier**, type a **Key name**, like `Zapier`, and click **Create key**.
 3. Copy the key. Arrowsterr saves only a hash of it, so it is shown once.
 
@@ -21,7 +21,7 @@ Only workspace admins can create and revoke keys. The list of keys shows each ke
 Keys start with `aw_live_`, for example `aw_live_Jx3kP9qLmT2vR8nW5yZ1aB4cD6eF7gH0`.
 
 :::caution
-Anyone with the key can read your workspace data and change your webhooks. Keep it on your server. If a key leaks, revoke it and create a new one.
+Anyone with the key can read your workspace data, change and publish your drafts, and change your webhooks. Keep it on your server. If a key leaks, revoke it and create a new one.
 :::
 
 ## Send the key
@@ -78,7 +78,7 @@ Use [`GET /me`](/api-reference/me/) to test a key. It returns the workspace the 
 
 ## Revoke a key
 
-In **Settings > Workspace > Slack, API and MCP**, click **Revoke** next to the key. Anything that uses it stops working. Requests with a revoked key get a `401`.
+In **Settings > Integrations**, click **Revoke** next to the key. Anything that uses it stops working. Requests with a revoked key get a `401`.
 
 ## Errors
 
@@ -86,7 +86,8 @@ In **Settings > Workspace > Slack, API and MCP**, click **Revoke** next to the k
 | - | - | - |
 | 401 | `Add your API key in the X-API-Key header.` | Send a key. It must start with `aw_live_`. |
 | 401 | `This API key is not valid.` | The key does not exist or was revoked. Create a new one. |
-| 402 | `This workspace is read-only.` | The workspace is read-only. Check its billing in **Settings > Workspace > Plans & billing**. |
+| 401 | `This token expired. Your app should refresh it.` | Only for apps that signed in with OAuth. The app should use its refresh token. Keys you make by hand don't expire. |
+| 402 | `This workspace is read-only.` | The workspace is read-only. Check its billing in **Settings > Plans & billing**. |
 | 403 | `The API is on Pro and up.` | Upgrade the workspace to Pro or higher. |
 | 500 | `The API is not set up on the server.` | The server is missing its setup. Contact support. |
 

@@ -8,7 +8,7 @@ sidebar:
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-The Arrowsterr REST API gives your own tools access to your brands, AI visibility, prompts, Topic Bank and Content Plan. It also lets you subscribe to webhooks. Every endpoint returns JSON. The API is on Pro and up.
+The Arrowsterr REST API gives your own tools access to your brands, AI visibility, competitors, prompts, Topic Bank and Content Plan. You can also push, score and publish drafts, and subscribe to webhooks. Every endpoint returns JSON. The API is on Pro and up.
 
 ## Base URL
 
@@ -20,7 +20,7 @@ All paths in this reference are relative to the base URL. For example, `GET /bra
 
 ## Authentication
 
-Send your API key in the `X-API-Key` header, or as `Authorization: Bearer <key>`. Keys start with `aw_live_`. You create them in **Settings > Workspace > Slack, API and MCP**.
+Send your API key in the `X-API-Key` header, or as `Authorization: Bearer <key>`. Keys start with `aw_live_`. You create them in **Settings > Integrations**.
 
 ```bash
 curl https://app.arrowsterr.com/api/v1/me \
@@ -36,9 +36,18 @@ Each key belongs to one workspace. Every request reads and writes that workspace
 | GET | [`/me`](/api-reference/me/) | The workspace the key belongs to |
 | GET | [`/brands`](/api-reference/brands/) | The workspace's brands |
 | GET | [`/visibility`](/api-reference/visibility/) | AI visibility by day for a brand, with its top competitors |
+| GET | [`/visibility/models`](/api-reference/visibility-models/) | AI visibility for each AI model |
+| GET | [`/competitors`](/api-reference/competitors/) | Every brand AI names next to yours |
 | GET | [`/prompts`](/api-reference/prompts/) | A brand's tracked prompts and topics |
 | GET | [`/topic-bank`](/api-reference/topic-bank/) | A brand's Topic Bank keywords |
 | GET | [`/calendar`](/api-reference/calendar/) | A brand's Content Plan pieces |
+| GET | [`/drafts`](/api-reference/drafts/#get-drafts) | Drafts, newest change first |
+| POST | [`/drafts`](/api-reference/drafts/#post-drafts) | Add a draft, or update the one with the same `external_id` |
+| GET | [`/drafts/{id}`](/api-reference/drafts/#get-draftsid) | One draft with its text |
+| PATCH | [`/drafts/{id}`](/api-reference/drafts/#patch-draftsid) | Replace a draft's text, title or meta |
+| GET | [`/drafts/{id}/score`](/api-reference/drafts/#get-draftsidscore) | A draft's score and what to fix |
+| GET | [`/drafts/{id}/brief`](/api-reference/drafts/#get-draftsidbrief) | The content brief for a draft |
+| POST | [`/drafts/{id}/publish`](/api-reference/drafts/#post-draftsidpublish) | Send a draft to the brand's site |
 | GET | [`/webhooks`](/api-reference/webhook-subscriptions/) | Your webhook subscriptions and the list of events |
 | POST | [`/webhooks`](/api-reference/webhook-subscriptions/#post-webhooks) | Subscribe a URL to an event |
 | DELETE | [`/webhooks/{id}`](/api-reference/webhook-subscriptions/#delete-webhooksid) | Stop a subscription |
@@ -54,18 +63,29 @@ When a request fails, the response has an HTTP error status and a JSON body with
 }
 ```
 
+When something breaks on Arrowsterr's side, the body often has a `ref` too. It's a short code that helps support find what happened, so please include it when you write in.
+
+```json
+{
+  "error": "Something went wrong with your data. Try again.",
+  "ref": "7KQ2M"
+}
+```
+
 ## Status codes
 
 | Status | Meaning |
 | - | - |
 | 200 | The request worked. |
-| 201 | The webhook subscription was created. |
+| 201 | The webhook subscription or draft was created. |
 | 400 | The request body is not valid. The message says what to fix. |
 | 401 | The API key is missing, does not start with `aw_live_`, was revoked or does not exist. |
 | 402 | The workspace is read-only. |
 | 403 | The workspace's plan does not include the API. |
-| 404 | The brand, its Topic Bank, its Content Plan or the sample event was not found. |
-| 500 | Something failed on the server. The message comes from the database or the server setup. |
+| 404 | The brand, its Topic Bank, its Content Plan, the draft or the sample event was not found. |
+| 409 | The keyword already has a draft. The message has that draft's id. |
+| 429 | The workspace's plan doesn't have the SEO Research toolset, which adding, updating and publishing drafts needs. |
+| 500 | Something failed on the server. |
 
 These messages come back from every endpoint when the key check fails:
 
@@ -83,11 +103,11 @@ The REST API has no per-minute limit. The [MCP server](/api-reference/mcp-tools/
 
 ## Pagination
 
-The API does not paginate. Each list endpoint returns every item in one response.
+The API does not paginate. Most list endpoints return every item in one response. `GET /drafts` returns up to 100 drafts and `GET /competitors` up to 50 brands, so for drafts it helps to pass `since` and ask only for what changed.
 
 ## IDs
 
-Brands, Content Plan pieces and webhook subscriptions have UUIDs. Most endpoints take a `brand_id` query parameter. Get it from [`GET /brands`](/api-reference/brands/).
+Brands, Content Plan pieces, drafts and webhook subscriptions have UUIDs. A draft can also be found by the `external_id` you gave it. Most endpoints take a `brand_id` query parameter. Get it from [`GET /brands`](/api-reference/brands/).
 
 ## Versioning
 

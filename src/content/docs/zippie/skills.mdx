@@ -1,0 +1,117 @@
+---
+title: "Run and write skills for Zippie"
+description: "Pick a ready-made skill for site checks, content, AI visibility or reports, run it in a chat, or write your own so Zippie does the job your way."
+sidebar:
+  label: "Skills"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+A skill is a set of steps Zippie follows for one job, like checking a page or writing a report. Using one saves you from describing the job each time, and you get the same kind of result every time you run it. You'll find them in the sidebar under **Zippie Training**, as **Skills**.
+
+## Run a skill
+
+<Steps>
+
+1. **Find one**
+
+   Search with **Find a skill**, or use the menu to pick a group.
+
+1. **Click Use**
+
+   It opens in a chat. In any chat, you can also type **/** and pick the skill there.
+
+1. **Add the details**
+
+   Name the page, keyword or competitor you have in mind, then send it.
+
+</Steps>
+
+You don't always have to pick one. If your question matches a skill, Zippie can choose it by itself, and the answer shows which one it used.
+
+A message with a skill uses 3 tasks, the same as any other. If the skill starts a bigger job, that job adds its own cost. For example, **Full article** also uses the 200 tasks of an article. See [what jobs cost](/zippie/zippie/#tasks).
+
+## Skills that come with Arrowsterr
+
+| Group | What it helps with | Some of its skills |
+| - | - | - |
+| **Technical SEO** | Whether search engines and AI can read your site | Site health check, Broken links and redirects, AI crawler access |
+| **Internal linking** | How your pages link to each other | Internal links, Orphan page rescue, Cannibalization check |
+| **On-page** | Planning, writing and improving pages | Outline, Full article, Content refresh |
+| **AI visibility** | How AI answers talk about you | AI visibility review, Competitor teardown, Prompt finder |
+| **Research and reports** | What to do next, and how it's going | Content gaps, Rank drop explainer, Monthly SEO report |
+| **Writing** | Making a text clearer and more like you | Brand voice rewrite, Plain language, Proofread |
+| **Helpers** | Teaching Zippie new things | Skill builder, Knowledge entry |
+
+Click a skill to see what it does, what you get at the end and which tools it uses. It's tagged **Quick** or **Deep**, so you know whether to wait for it or come back later.
+
+## Write your own
+
+If you often give Zippie the same instructions, they'd probably make a good skill. Editors, admins and owners can create them, and there are three ways to start:
+
+* **Ask Zippie.** Say "create a skill for our weekly competitor check" in a chat. Zippie writes it and shows you a card, and you click **Save skill**.
+* **Copy one.** Open a skill that's close to what you need and click **Copy to edit**. You get a Personal copy to change.
+* **Start from scratch.** Click **New skill** and write the steps yourself.
+
+Changes save as you type. **Personal** skills are only for you, and **Workspace** skills are shared with your team.
+
+### What a skill looks like
+
+A skill is a text file with a short header, a title and the steps:
+
+```md
+---
+name: weekly-competitor-check
+description: Compares us with our main competitor. Use it when someone asks how we did against them this week.
+speed: quick
+---
+
+# Weekly competitor check
+
+1. Read this week's AI visibility for our brand and our top competitor.
+2. List the prompts where they were named and we weren't.
+3. Suggest one page we could improve, and say why.
+```
+
+| Part | What to know |
+| - | - |
+| `name` | Lowercase words with dashes, up to 64 characters |
+| `description` | Up to 1,000 characters. Say when to use the skill, because Zippie reads this to decide if it fits. |
+| `speed` | `quick` or `deep` |
+
+A skill can also carry up to 12 extra files, such as an example or a checklist. They can be .md, .txt, .csv or .json, with up to 40,000 characters each.
+
+A good rule is to give one skill one job. Shorter skills are easier to fix when a result isn't what you hoped for.
+
+## Common questions
+
+<details>
+<summary>Can I change a skill that comes with Arrowsterr?</summary>
+
+You can change a copy of it. Open the skill and click **Copy to edit**, so the original stays there if you need it again.
+
+</details>
+
+<details>
+<summary>Can a skill run on a schedule?</summary>
+
+Yes. Add it to an **Ask Zippie** step in an [automation](/zippie/automations/).
+
+</details>
+
+<details>
+<summary>Are these the same as the skills for Claude and other AI apps?</summary>
+
+They're separate. The skills on this page run inside Arrowsterr. To use Arrowsterr from your own AI app, see [Skills for AI apps](/integrations/skills/).
+
+</details>
+
+## Related
+
+If you're not sure where to start, try **Site health check**. It gives you a clear list of what to fix first. Have fun trying them out!
+
+<CardGrid>
+  <LinkCard title="Chat with Zippie" href="/zippie/zippie/" description="See what else you can ask." />
+  <LinkCard title="Automations" href="/zippie/automations/" description="Run a skill on a schedule." />
+  <LinkCard title="Knowledge" href="/zippie/knowledge/" description="Give Zippie the facts it needs." />
+</CardGrid>

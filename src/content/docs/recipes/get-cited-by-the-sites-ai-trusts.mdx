@@ -1,6 +1,6 @@
 ---
 title: "Get cited by the sites AI trusts in your market"
-description: "Use the Sources page to find the third-party and review sites AI reads for your prompts, see which prompts cite each page, and target the right ones."
+description: "Ask Zippie or Claude which outside sites AI cites for your prompts, see which prompts each one feeds, and get your brand named on the right pages."
 sidebar:
   label: "Get cited by trusted sites"
   order: 3
@@ -8,61 +8,57 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-AI answers lean on a short list of outside sites: review sites, lists, forums and news. If those sites name your competitors and skip you, AI tends to do the same. This recipe finds those sites on the **Sources** page and shows you which prompts each one feeds.
+AI answers lean on a short list of outside sites: review sites, lists, forums and news. If those sites name your competitors and skip you, AI tends to do the same. This recipe finds those sites with Zippie, checks them against the pages a rival gets cited on, and turns them into a short outreach list.
 
 **Goal:** get your brand onto the outside pages AI cites for your prompts.
 
-**Plan:** any plan. Sources is on every plan.
+**Plan:** any plan with AI Visibility. Each message to Zippie uses 3 tasks.
 
 <Steps>
 
-1. **Open the third-party sites**
+1. **Ask Zippie for the list**
 
-   Open **Sources** and click the **Third-party** tab. It covers news, blogs, forums, reference sites and competitor sites. Keep **By site** on. **Top sites** lists each site with how often it was **Used**, in how many **Answers**, and how many of its **Pages** were cited. Sites with a **Competitor** tag belong to a rival.
+   Click **New chat** in the sidebar, type `/` and pick the **Cited source outreach** skill. Add your brand's name if you track more than one. Zippie looks up the sites and pages AI cites most, keeps the ones that don't mention you, and answers with a table: the source, the prompts it shows up in and what to pitch.
 
-1. **Open the review sites**
-
-   Click the **Review sites** tab. It covers review and rating sites such as G2, Capterra and Trustpilot. The sites at the top are the ones AI trusts most for your market.
+   Zippie only drafts here. It never sends or posts anything for you.
 
 1. **Narrow to what matters**
 
-   Use **Topic** in the top bar to see the sites for one buying category. Use **Model** to see the sites one AI cites.
+   Follow up in the same chat. Name a topic to see the sites for one buying category, or name an AI to see the sites it cites. Ask "Which of these are review sites?" to split the list by kind. Each site has a type, such as **Reviews**, **Editorial**, **UGC** (posts by users, like forums) or **Competitor**.
 
-1. **Find the exact pages**
+1. **Read the answers a page feeds**
 
-   Switch to **By link**. **Most cited links** lists each page with **Used**, **Answers** and **Prompts**. Click a page to open its panel. A tag says what kind of page it is, such as **UGC**, **Reviews**, **Editorial**, **Reference** or **Corporate**.
+   Open **Prompts**, set **Model** to the AI that cites the page, and click one of the prompts from Zippie's table. **Linked sites** lists the pages that AI linked in its latest answer, and **Full answer** shows what it says. Check if your brand is in it.
 
-1. **See which prompts it feeds**
+1. **Check the sites behind a rival**
 
-   In the panel, **Prompts that cite it** lists each prompt whose answers link the page. Click a prompt to read the full answers. Check if your brand is in them. **By model** shows which AIs cite the page, and **First cited** and **Last cited** show when AI started and last linked it.
-
-1. **Check the pages behind a rival**
-
-   Open **Competitors** and click a competitor. Its **Top sources** shows the sites AI cites when it names them. Any outside site on that list that does not mention you is a target.
+   Open **Competitors** and click a competitor. Its **Top sources** table shows up to 10 sites AI cites when it names them, with the number of **Answers** and the **Share**. Sites tagged **Their site** belong to the rival. Any other site on that list that doesn't mention you is a target.
 
 1. **Act on the list**
 
-   For each target page, pick the move that fits its tag. A review site needs reviews from your customers. A list or editorial page needs the editor to know you exist. A forum thread needs a helpful answer from someone on your team. Where AI cites a competitor's own page, plan a better page of your own in the [Content Plan](/content/content-plan/).
+   Pick the move that fits the kind of page. A review site needs reviews from your customers. A list or editorial page needs the editor to know you exist. For a forum or Reddit thread, run the **Community replies** skill in Zippie. It drafts an honest reply for each thread, and you post the ones you like yourself.
+
+   Where AI cites a competitor's own page, plan a better page of your own in the [Content Plan](/content/content-plan/).
 
 1. **Measure it**
 
-   Come back after a few weeks. Open the same link panel and check **Last cited** and **Prompts that cite it**. Then open the prompts it feeds and look for your brand in **Brand mentions**.
+   Run the **Cited source outreach** skill again after a few weeks. A site that now mentions you should be gone from the list. Then open the prompts it feeds and look for your brand in **Brand mentions**.
 
 </Steps>
 
 :::tip
-Click **Open all** on the **By link** view to open the cited links in your browser, up to 300. It is a fast way to read what AI reads.
+You can ask the same questions from Claude, ChatGPT or Cursor. Once you connect the [MCP server](/developers/mcp/), the `get_cited_sources` tool returns the 25 sites and 25 pages AI cites most, with each one's type and its share of answers.
 :::
 
 ## What good looks like
 
 * The outside pages AI cites most for your topics now mention your brand.
 * The prompts those pages feed start to name you in **Brand mentions**.
-* On the **Owned** tab, more of your own pages are cited over time.
+* Your own pages show up in **Linked sites** with the **You** tag.
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Sources" href="/ai-visibility/sources/" description="Every tab, view and panel on the Sources page." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Every answer, with the pages each AI linked." />
   <LinkCard title="Win back a lost prompt" href="/recipes/win-back-a-lost-prompt/" description="Write the page that wins a prompt back." />
 </CardGrid>

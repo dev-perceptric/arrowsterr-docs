@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect Arrowsterr to ChatGPT as a connector. After you connect, ChatGPT can read your AI visibility, competitors, sources and Content Plan, and add prompts or plan pieces when you ask. The connector uses Arrowsterr's MCP server. It is on every plan.
+This page shows how to connect Arrowsterr to ChatGPT as a connector. After you connect, ChatGPT can read your AI visibility, competitors, sources and Content Plan, and make changes when you ask, like adding prompts or pushing a draft it wrote. The connector uses Arrowsterr's MCP server. It is on every plan.
 
 ## Before you start
 
@@ -20,7 +20,7 @@ This page shows how to connect Arrowsterr to ChatGPT as a connector. After you c
 https://app.arrowsterr.com/api/mcp
 ```
 
-You can also copy it in Arrowsterr from **Settings**, then **Slack, API and MCP**, in the **Claude, ChatGPT and Cursor** card.
+You can also copy it in Arrowsterr from **Settings**, then **Integrations**, in the **AI apps** card.
 
 ## Connect ChatGPT
 
@@ -53,22 +53,23 @@ You can also copy it in Arrowsterr from **Settings**, then **Slack, API and MCP*
 The approval screen lists what the app will be able to do:
 
 - Read your AI visibility, competitors, prompts and cited sources
-- Read your Content Plan and Topic Bank, and run keyword research with your plan's tasks
-- Add prompts and Content Plan pieces when you ask it to
+- Read your Content plan and Topic Bank, and run keyword research with your plan's tasks
+- Add prompts and Content plan pieces when you ask it to
 
-The app sees only the workspace you picked. See every tool on [MCP server](/developers/mcp/).
+ChatGPT can also read your drafts, score them, and publish one to your site when you ask. The app sees only the workspace you picked. See every tool, with its inputs, in the [MCP tools reference](/api-reference/mcp-tools/).
 
 ## Tasks and limits
 
 | What | Cost or limit |
 | - | - |
 | Any tool call | 1 task |
-| `keyword_research` | 10 tasks, or free when the same search ran in the last 30 days |
+| `keyword_research` and `domain_overview` | 10 tasks, or free when the same search ran in the last 30 days |
+| `add_visuals` | 30 tasks when it starts a new run. It only works where visuals are turned on for your workspace. |
 | Calls per minute | Up to 60 for the workspace |
 
 ## Disconnect
 
-In Arrowsterr, open **Settings**, then **Slack, API and MCP**. ChatGPT shows in the **API keys** list with "(connected app)" after its name. An admin can click **Revoke**. It stops at once.
+In Arrowsterr, open **Settings**, then **Integrations**. ChatGPT shows in the **API keys** list with "(connected app)" after its name. An admin can click **Revoke**. It stops at once.
 
 You can also delete the connector in ChatGPT's settings.
 
@@ -78,7 +79,7 @@ You can also delete the connector in ChatGPT's settings.
 | - | - |
 | "You need to be an admin of a workspace to connect apps. Ask a workspace admin to connect it, or to make you an admin." | Ask an admin to connect, or to make you an admin |
 | "Connecting AI apps is on Starter and up. Upgrade this workspace, or pick another one." | The workspace is on an older plan that is no longer sold. Pick a plan on [Plans and billing](/workspace/plans-and-billing/), or pick another workspace |
-| "Nothing to approve" | Start the connection from ChatGPT. It sends you to the approval page |
+| "No request" | Start the connection from ChatGPT. It sends you to the approval page |
 | "The code is wrong, used or expired. Connect again." | The one-time code lasts 10 minutes. Start again from ChatGPT |
 | "Rate limit: 60 tool calls a minute. Wait a moment and try again." | Wait a minute, then ask again |
 | "This API key is not valid." | The app was revoked. Connect it again |
@@ -102,7 +103,7 @@ No. ChatGPT signs in with OAuth. You approve it on Arrowsterr's screen.
 ## Related
 
 <CardGrid>
-  <LinkCard title="MCP server" description="Every tool, prompt and task cost." href="/developers/mcp/" />
+  <LinkCard title="MCP tools reference" description="Every tool, prompt and task cost." href="/api-reference/mcp-tools/" />
   <LinkCard title="Claude" description="Add Arrowsterr to Claude." href="/integrations/claude/" />
   <LinkCard title="Cursor" description="Use Arrowsterr in your editor." href="/integrations/cursor/" />
 </CardGrid>

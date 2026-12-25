@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a Shopify store's blog to a brand, what Arrowsterr sends to each article, how to disconnect, and how to fix errors. Publishing to Shopify works on every plan. Only admins can connect or disconnect a store.
+This page shows how to connect a Shopify store's blog to a brand, what Arrowsterr sends to each article, how to disconnect, and how to fix errors. Publishing to Shopify works on every plan with SEO Research. Only admins can connect or disconnect a store.
 
 ## Before you start
 
@@ -23,13 +23,13 @@ When Arrowsterr offers **Connect with Shopify**, use it. You approve Arrowsterr 
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
 
 1. **Pick Shopify**
 
-   Under **Connect where you publish**, find **Shopify blog** and click **Connect**.
+   Find **Shopify blog** in the list and click **Connect**.
 
 1. **Type your store address**
 
@@ -37,11 +37,11 @@ When Arrowsterr offers **Connect with Shopify**, use it. You approve Arrowsterr 
 
 1. **Approve Arrowsterr**
 
-   Click **Connect with Shopify**. A Shopify window opens. Approve Arrowsterr. The button reads **Waiting for Shopify...** until you finish.
+   Click **Connect with Shopify**. A Shopify window opens. Approve Arrowsterr. If you lose that window, click **Open Shopify again**.
 
 1. **Check the result**
 
-   Arrowsterr shows **Shopify blog connected** with the blog it picked, like "Blog: News". Click **Done**.
+   Arrowsterr says your store is connected and shows the blog it picked, like "Blog: News". Click **Done**.
 
 </Steps>
 
@@ -56,7 +56,7 @@ Arrowsterr picks the blog named like blog, news, articles, journal or insights. 
 
 1. **Open the token form**
 
-   In **Integrations**, click **Connect** on **Shopify blog**. If you see **Connect with Shopify**, click **Use an Admin API token** instead.
+   In **Publishing sites**, click **Connect** on **Shopify blog**. If you see **Connect with Shopify**, click **Use an Admin API token** instead.
 
 1. **Open Shopify**
 
@@ -93,7 +93,7 @@ Arrowsterr picks the blog named like blog, news, articles, journal or insights. 
 
 ## What Arrowsterr sends to Shopify
 
-| Publish panel field | Shopify article field |
+| **Publish** window field | Shopify article field |
 | - | - |
 | **Title** | Title |
 | Article body and **Schema (JSON-LD)** | Body. The schema goes at the end as a script |
@@ -106,17 +106,17 @@ The author is your store's name when you connected with Shopify. With an Admin A
 
 Interactive modules go into the body as self-contained frames.
 
-When an article goes live, the Publish panel shows its address on your store's main domain, like `https://acme.com/blogs/news/your-article`.
+When an article goes live, the **Publish** window shows its address on your store's main domain, like `https://acme.com/blogs/news/your-article`.
 
 **Schedule** saves the article as hidden now, then makes it visible at the time you pick, with the article as it is then.
 
 ### Update an article
 
-Publish again, or click **Sync to CMS** on the draft, to update the same article. Once an article is live, the panel only offers **Live**.
+Open the article and click **Update**, or **Publish** if it isn't live yet. Arrowsterr changes the same article, so you won't end up with two copies. Once an article is live, **Publish as** only offers **Live**.
 
 ## Disconnect
 
-In **Integrations**, find the store under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Articles already published stay on your store.
+In **Publishing sites**, find the store under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Articles already published stay on your store.
 
 ## Troubleshooting
 
@@ -128,10 +128,13 @@ In **Integrations**, find the store under **Connected** and click **Disconnect**
 | "Shopify's answer didn't check out. Try again." | Start again from **Connect** |
 | "The sign-in link expired. Try again." | Start again from **Connect** |
 | "This store has no blog yet. Add one in Shopify under Online Store, then Blog posts, and connect again." | Add a blog, then connect again |
-| "Shopify blog said no: That blog isn't in this store." | Check the **Blog ID** |
-| "Shopify blog said no: 401: ..." | The Admin API token is wrong. Make a new one |
-| "Shopify needs you to connect again: ..." | Arrowsterr could not renew its access. Disconnect and connect again |
-| "Could not publish: Shopify didn't save the article." | Publish again. If it keeps failing, check the store's blog in Shopify |
+| "That blog isn't in this store." | Check the **Blog ID** |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | Shopify turned down the token. You're still signed in to Arrowsterr, so there's no need to sign in again. Copy the Admin API access token again, or make a new one. |
+| "You don't have access to this. Ask a workspace admin." | Shopify knows the token, but it's missing a permission. Check the permissions in the steps above |
+| "We couldn't find that. It may have been moved or deleted." | Check the **Store address**, and that it ends in `.myshopify.com` |
+| "Shopify blog didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what Shopify said |
+| "Couldn't publish. Try again. (Ref ...)" | Shopify returned an error, or Arrowsterr could not renew its access. Try once more. If it fails again, disconnect the store and connect it again |
+| "Shopify didn't save the article." | Publish again. If it keeps failing, check the store's blog in Shopify |
 | "This post is live. Publish now updates it." | Use **Live** to update a live article |
 
 ## FAQ

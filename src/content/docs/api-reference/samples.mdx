@@ -3,7 +3,7 @@ title: "GET /samples/{event}"
 description: "Get a fixed sample payload for any Arrowsterr webhook event, as a list of one. Use it to map fields in Zapier or to test your webhook handler."
 sidebar:
   label: "GET /samples/{event}"
-  order: 10
+  order: 13
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -18,7 +18,7 @@ GET https://app.arrowsterr.com/api/v1/samples/{event}
 
 | Name | In | Type | Required | Description |
 | - | - | - | - | - |
-| `event` | path | string | Yes | One of `daily.result`, `visibility.alert`, `brief.ready`, `post.published` or `shopping.alert`. `*` is not accepted here. |
+| `event` | path | string | Yes | One of `daily.result`, `visibility.alert`, `brief.ready`, `post.published`, `draft.created`, `draft.updated` or `shopping.alert`. `*` is not accepted here. |
 
 ## Request
 
@@ -118,6 +118,52 @@ These are the exact samples the endpoint returns. Each one comes back inside a l
   "title": "Best CRM for startups",
   "url": "https://acme.com/blog/best-crm-for-startups",
   "cms": "wordpress"
+}
+```
+
+  </TabItem>
+  <TabItem label="draft.created">
+
+```json
+{
+  "event": "draft.created",
+  "draft": {
+    "id": "d_123",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 1840,
+    "brand_id": "b_123",
+    "source": "mcp",
+    "external_id": "notes/best-crm.md",
+    "source_url": null,
+    "published_url": null,
+    "updated_at": "2026-10-10T09:00:00.000Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c_123&brand=b_123"
+  }
+}
+```
+
+  </TabItem>
+  <TabItem label="draft.updated">
+
+```json
+{
+  "event": "draft.updated",
+  "draft": {
+    "id": "d_123",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 2105,
+    "brand_id": "b_123",
+    "source": "drive",
+    "external_id": "drive:1AbC",
+    "source_url": "https://docs.google.com/document/d/1AbC/edit",
+    "published_url": null,
+    "updated_at": "2026-10-11T09:00:00.000Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c_123&brand=b_123"
+  }
 }
 ```
 

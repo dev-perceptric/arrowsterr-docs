@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a HubSpot blog to a brand, what Arrowsterr sends to each post, how to disconnect, and how to fix errors. Publishing to HubSpot works on every plan. Only admins can connect or disconnect a site.
+This page shows how to connect a HubSpot blog to a brand, what Arrowsterr sends to each post, how to disconnect, and how to fix errors. Publishing to HubSpot works on every plan with SEO Research. Only admins can connect or disconnect a site.
 
 ## Before you start
 
@@ -23,21 +23,21 @@ When Arrowsterr offers **Sign in with HubSpot**, use it. It finds your blog for 
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
 
 1. **Pick HubSpot**
 
-   Under **Connect where you publish**, find **HubSpot** and click **Connect**.
+   Find **HubSpot** in the list and click **Connect**.
 
 1. **Sign in**
 
-   Click **Sign in with HubSpot**. A HubSpot window opens. Sign in and pick your account. The button reads **Waiting for HubSpot...** until you finish.
+   Click **Sign in with HubSpot**. A HubSpot window opens. Sign in and pick your account. If you lose that window, click **Open HubSpot again**.
 
 1. **Check the result**
 
-   Arrowsterr shows **HubSpot connected** with the blog it picked, like "Blog: Company Blog". Click **Done**.
+   Arrowsterr says your blog is connected and shows the one it picked, like "Blog: Company Blog". Click **Done**.
 
 </Steps>
 
@@ -50,7 +50,7 @@ Arrowsterr asks HubSpot for the `content` scope. It picks the blog named like bl
 
 1. **Open the token form**
 
-   In **Integrations**, click **Connect** on **HubSpot**. If you see **Sign in with HubSpot**, click **Use a private app token** instead.
+   In **Publishing sites**, click **Connect** on **HubSpot**. If you see **Sign in with HubSpot**, click **Use a private app token** instead.
 
 1. **Open HubSpot**
 
@@ -86,7 +86,7 @@ Arrowsterr asks HubSpot for the `content` scope. It picks the blog named like bl
 
 ## What Arrowsterr sends to HubSpot
 
-| Publish panel field | HubSpot post field |
+| **Publish** window field | HubSpot post field |
 | - | - |
 | **Title** | Post name and HTML title |
 | **Slug** | Slug |
@@ -104,11 +104,11 @@ Interactive modules go into the body as self-contained frames.
 - **Publish now** on a post you sent before updates its draft, then pushes it live.
 - **Schedule** saves a draft now and puts it live at the time you pick, with the article as it is then.
 
-To update a post, publish again or click **Sync to CMS** on the draft. Once a post is live, the panel only offers **Live**.
+To update a post, open the article and click **Update**, or **Publish** if it isn't live yet. Once a post is live, **Publish as** only offers **Live**.
 
 ## Disconnect
 
-In **Integrations**, find the blog under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your blog.
+In **Publishing sites**, find the blog under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your blog.
 
 ## Troubleshooting
 
@@ -117,9 +117,11 @@ In **Integrations**, find the blog under **Connected** and click **Disconnect**.
 | "Your browser blocked the HubSpot window. Allow pop-ups for this site, or paste the keys." | Allow pop-ups, or click **Use a private app token** |
 | "HubSpot access was not allowed." | You turned down access in HubSpot. Sign in again and allow it |
 | "This HubSpot account has no blog yet. Add one in HubSpot, then connect again." | Add a blog in HubSpot |
-| "HubSpot said 403: ..." | HubSpot turned down reading the blog settings. Check the account you picked |
-| "HubSpot said no: 401: ..." | The private app token is wrong or missing the content scope |
-| "HubSpot needs you to connect again: ..." | Arrowsterr could not renew its access. Disconnect and sign in again |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | HubSpot turned down the token. You're still signed in to Arrowsterr, so there's no need to sign in again. Copy the private app token again, or make a new one. |
+| "You don't have access to this. Ask a workspace admin." | HubSpot knows the token, but it's missing a permission. Check the permissions in the steps above |
+| "We couldn't find that. It may have been moved or deleted." | Check the **Blog ID** |
+| "HubSpot didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what HubSpot said |
+| "Couldn't publish. Try again. (Ref ...)" | HubSpot returned an error, or Arrowsterr could not renew its access. Try once more. If it fails again, disconnect the blog and connect it again |
 | "The sign-in link expired. Try again." | Start again from **Connect** |
 | "You need admin access to connect a publishing site." | Ask an admin to connect it |
 | "This post is live. Publish now updates it." | Use **Live** to update a live post |

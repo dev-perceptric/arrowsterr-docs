@@ -1,6 +1,6 @@
 ---
 title: "Run a 15-minute weekly AI visibility review"
-description: "A short weekly routine with the Prompts, Competitors and Sources pages and their filters, to spot what moved in AI answers and pick next week's work."
+description: "A short weekly routine with the Prompts, Competitors and Analytics pages, to spot what moved in AI answers and pick next week's work."
 sidebar:
   label: "Weekly visibility review"
   order: 2
@@ -8,7 +8,7 @@ sidebar:
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Once a week, look at what moved in your AI answers and decide what to do about it. This routine uses the three Visibility pages and the filter bar at the top of each one. It takes about 15 minutes.
+Once a week, look at what moved in your AI answers and decide what to do about it. This routine uses three pages under **Visibility**: **Prompts**, **Competitors** and **Analytics**. It takes about 15 minutes.
 
 **Goal:** spot what changed this week and pick one or two actions.
 
@@ -18,7 +18,7 @@ Once a week, look at what moved in your AI answers and decide what to do about i
 
 1. **Set the filters**
 
-   Open **Prompts**. In the bar at the top, set **Time period** to **Last 7 days**, **Topic** to **All topics** and **Model** to **All models**. The filters stay the same as you move between Visibility pages.
+   Open **Prompts**. In the bar under the title, set **Time period** to **Last 7 days**, **Topic** to **All topics** and **Model** to **All models**. The filters stay the same when you move to **Competitors**.
 
 1. **Read the score cards**
 
@@ -38,20 +38,24 @@ Once a week, look at what moved in your AI answers and decide what to do about i
 
 1. **Check the competition**
 
-   Open **Competitors**. See if any brand moved between groups on the quadrant, such as from **Challengers** to **Leaders**. In **Topic Leaders**, check which topics changed hands. For the rival that gained most, open the **Battle card** and split by **By topic**.
+   Open **Competitors**. See if any brand moved between groups on the quadrant, such as from **Challengers** to **Leaders**. In **Topic leaders**, check which topics changed hands. For the rival that gained most, pick it in the **Battle card** and split **Visibility comparison** **By topic**.
 
-1. **Check the sources**
+1. **Check the visits AI sends**
 
-   Open **Sources**. On the **Third-party** and **Review sites** tabs, look for sites near the top that you do not recognize. On the **Owned** tab, see which of your pages AI cites, and the **AI visits** column if Google Analytics is connected.
+   Open **Analytics** and, in the Google Analytics report, the **AI referrals** tab. It lists the pages AI assistants sent people to, with the change in visits. Under each page you see how many of your tracked prompts cite it. Click **Prompts** to see which ones. This step needs [Google Analytics connected](/integrations/google-analytics/).
+
+1. **Check who AI cites**
+
+   Click a competitor on **Competitors** and read its **Top sources**. Look for sites near the top that you don't recognize. For the full list, ask Zippie "Which sites did AI cite most this week?"
 
 1. **Pick your actions and share**
 
-   Pick one or two actions, such as a page to write or a site to get listed on. To keep a record, click **Download PDF** in the top bar, or click **Share** on **Prompts** or **Competitors** to send a link.
+   Pick one or two actions, such as a page to write or a site to get listed on. To keep a record, click **Download PDF** or **Share** in the top bar on **Prompts** or **Competitors**.
 
 </Steps>
 
 :::tip
-Turn on the **Weekly summary** email under **Settings**, then **Account**, then **Notifications**. It lists your visibility by AI, the brands named most next to you, and **Prompts this week** tagged **New** or **Lost**. Read it before you start and you know where to look first.
+Keep the **Weekly summary** email on under **Settings**, then **Account**, then **Notifications**. It comes on Monday morning with your visibility by AI, the brands named most next to you, and the prompts you gained or lost, tagged **New** or **Lost**. Read it before you start and you know where to look first.
 :::
 
 ## What good looks like

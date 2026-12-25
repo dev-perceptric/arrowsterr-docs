@@ -1,6 +1,6 @@
 ---
-title: "Arrowsterr integrations: CMS, analytics, Slack and AI apps"
-description: "Every Arrowsterr integration in one place: publish to your CMS, read Google Analytics, send Slack alerts, run Zapier and connect Claude, ChatGPT or Cursor."
+title: "Arrowsterr integrations: CMS, analytics, team chat and AI apps"
+description: "Every Arrowsterr integration in one place: publish to your CMS, read Google Analytics, get alerts in Slack, Teams or Discord, and connect Claude or ChatGPT."
 sidebar:
   label: "Overview"
   order: 1
@@ -8,7 +8,7 @@ sidebar:
 
 import { CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
 
-This page lists every integration Arrowsterr has, what each one does, which plan it needs and who can set it up. Click a name in the tables to open its setup guide.
+Integrations let Arrowsterr work with the tools you already have: it can publish to your site, tell your team when something changes, and answer questions inside your AI app. This page lists every integration, what each one does, which plan it needs and who can set it up. Click a name in the tables to open its setup guide.
 
 ## Where you set them up
 
@@ -16,16 +16,16 @@ Integrations live in four places in the app.
 
 | What | Where in Arrowsterr | Who can set it up |
 | - | - | - |
-| Publishing sites (CMS) | **Integrations**, under **Publish** in the sidebar | Admins |
-| Google Analytics | **Settings**, then **Brand**, then **Google Analytics** | Editors and admins |
+| Publishing sites (CMS) | **Content plan** in the sidebar, then **Publishing sites** | Admins |
+| Google Analytics | **Analytics** in the sidebar | Editors and admins |
 | Slack for one brand | **Settings**, then **Brand**, then **Slack and alerts** | Admins |
-| Slack for the workspace, API keys, Zapier and AI apps | **Settings**, then **Workspace**, then **Slack, API and MCP** | Admins |
+| Slack, Teams and Discord for the workspace, API keys, Zapier and AI apps | **Settings**, then **Integrations** | Admins |
 
-Publishing sites, Google Analytics and the brand Slack channel belong to one brand. Pick the brand first when your workspace has more than one.
+Publishing sites, Google Analytics and the brand Slack channel belong to one brand. If your workspace has more than one, pick the brand first so the connection lands in the right place.
 
 ## Publish to your site
 
-Send finished drafts from Arrowsterr to your CMS as a draft, live, or on a schedule. Publishing works on every plan.
+Send finished drafts from Arrowsterr to your CMS as a draft, live, or on a schedule. Publishing works on every plan with SEO Research.
 
 | Integration | Plan | What it does | How you connect |
 | - | - | - | - |
@@ -36,23 +36,30 @@ Send finished drafts from Arrowsterr to your CMS as a draft, live, or on a sched
 | [HubSpot](/integrations/hubspot/) | <Badge text="All plans" variant="success" /> | Adds a post to your HubSpot blog | Sign in with HubSpot, or a private app token |
 | [Ghost](/integrations/ghost/) | <Badge text="All plans" variant="success" /> | Adds a post with its SEO fields and schema | Admin API key and API URL |
 | [Wix](/integrations/wix/) | <Badge text="All plans" variant="success" /> | Adds a post to your Wix blog | API key and site ID |
+| [Contentful](/integrations/contentful/) | <Badge text="All plans" variant="success" /> | Adds an entry to your blog content type, as rich text or HTML | Space ID and a personal access token |
+| [Sanity](/integrations/sanity/) | <Badge text="All plans" variant="success" /> | Adds a document to your dataset, as Portable Text or HTML | Project ID and an API token |
+| [Strapi](/integrations/strapi/) | <Badge text="All plans" variant="success" /> | Adds an entry to your articles collection, as blocks or HTML | Your Strapi address and an API token |
 | [Webhook](/integrations/webhook/) | <Badge text="All plans" variant="success" /> | Sends each article as JSON to your own code | Your address and an optional signing secret |
 
 :::note
-The AI Writer is on every plan with SEO Research. Each article uses 200 tasks. See [Plans and billing](/workspace/plans-and-billing/) for each plan's tasks.
+The AI Writer and publishing come with SEO Research. If your plan only has AI Visibility, you'd need to add SEO Research first. Each article uses 200 tasks, and publishing uses none. See [Plans and billing](/workspace/plans-and-billing/) for each plan's tasks.
 :::
 
 ## Measure and get alerts
 
 | Integration | Plan | What it does |
 | - | - | - |
-| [Google Analytics 4](/integrations/google-analytics/) | <Badge text="All plans" variant="success" /> | Counts visits from AI assistants to your pages and shows them on the Sources page |
-| [Slack](/integrations/slack/) | <Badge text="Pro and up" variant="caution" /> | Posts a message when AI visibility moves by your alert size or a competitor overtakes you |
+| [Google Analytics 4](/integrations/google-analytics/) | <Badge text="All plans" variant="success" /> | Shows your site's visits, including the ones AI assistants send, on the [Analytics](/ai-visibility/analytics/) page |
+| [Slack](/integrations/slack/) | <Badge text="Pro and up" variant="caution" /> | Posts a message when AI visibility moves by your alert size or a competitor overtakes you. A brand can have its own channel |
+| [Microsoft Teams](/integrations/microsoft-teams/) | <Badge text="Pro and up" variant="caution" /> | The same alerts in one Teams channel for the whole workspace |
+| [Discord](/integrations/discord/) | <Badge text="Pro and up" variant="caution" /> | The same alerts in one Discord channel for the whole workspace |
 | [Zapier](/integrations/zapier/) | <Badge text="Pro and up" variant="caution" /> | Starts a Zap on daily results, visibility alerts, ready briefs and published posts. Invite only for now |
+
+If you'd like events in your own code, the [API](/developers/api/) can send seven of them to any address you choose. See [Webhook events](/api-reference/webhooks/).
 
 ## Use Arrowsterr from your AI app
 
-Arrowsterr runs a remote MCP server at `https://app.arrowsterr.com/api/mcp`. Your AI app reads your AI visibility, competitors, sources and Content Plan, and can add prompts or plan pieces when you ask.
+Arrowsterr runs a remote MCP server at `https://app.arrowsterr.com/api/mcp`. MCP is the standard AI apps use to connect to other tools. Your AI app reads your AI visibility, competitors, sources and Content Plan, and can add prompts, plan pieces or drafts when you ask.
 
 | Integration | Plan | How you connect |
 | - | - | - |
@@ -61,27 +68,32 @@ Arrowsterr runs a remote MCP server at `https://app.arrowsterr.com/api/mcp`. You
 | [Claude Code](/integrations/claude-code/) | <Badge text="All plans" variant="success" /> | Run one command, then sign in with `/mcp` |
 | [Cursor](/integrations/cursor/) | <Badge text="All plans" variant="success" /> | Add the server to `mcp.json`, then click **Login** |
 
-Each MCP tool call uses 1 task from your plan. Keyword research uses 10.
+Most tool calls use 1 task from your plan. Keyword research and domain overviews use 10, and adding visuals to a draft uses 30. The [MCP tools reference](/api-reference/mcp-tools/) lists every tool.
 
-## Skills in Zippie
+## Bring your tools into Zippie
 
 [Skills](/integrations/skills/) are ready-made playbooks for Zippie, the AI agent inside Arrowsterr. They cover technical SEO, internal links, on-page fixes, AI visibility, reports and writing. Type `/` in a Zippie chat to pick one.
+
+You can also connect apps like Google Search Console, Notion, HubSpot or Asana, then ask Zippie about them in a chat. An admin does this in the **Apps for Zippie** card under **Settings**, then **Integrations**, on any plan. Zippie reads the apps for everyone in the workspace. It only adds or changes something when an editor says yes, and it never deletes.
 
 ## Plans at a glance
 
 | Integration | Starter | Pro | Agency | Enterprise |
 | - | - | - | - | - |
-| Publishing sites | Yes | Yes | Yes | Yes |
+| Publishing sites (with SEO Research) | Yes | Yes | Yes | Yes |
 | Google Analytics | Yes | Yes | Yes | Yes |
 | MCP server (Claude, ChatGPT, Claude Code, Cursor) | Yes | Yes | Yes | Yes |
-| Slack alerts | No | Yes | Yes | Yes |
+| Apps for Zippie | Yes | Yes | Yes | Yes |
+| Slack, Teams and Discord alerts | No | Yes | Yes | Yes |
 | API keys and Zapier | No | Yes | Yes | Yes |
 
 ## Related
 
 <CardGrid>
   <LinkCard title="Publishing" description="Publish a draft and update it later." href="/content/publishing/" />
-  <LinkCard title="MCP server" description="Every MCP tool and its task cost." href="/developers/mcp/" />
+  <LinkCard title="MCP server" description="How AI apps connect to your workspace." href="/developers/mcp/" />
   <LinkCard title="API and webhooks" description="Endpoints and events for your own tools." href="/developers/api/" />
   <LinkCard title="Plans and billing" description="What each plan includes." href="/workspace/plans-and-billing/" />
 </CardGrid>
+
+If you're not sure where to start, try your publishing site first, since it saves the most copying and pasting. You'll be up and running in a few minutes.

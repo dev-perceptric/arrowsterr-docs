@@ -25,6 +25,18 @@ Each trigger is an instant trigger. Zapier subscribes when you turn a Zap on and
 | **Brief ready** | When a content brief is ready |
 | **Post published** | When a draft is published live to a CMS |
 
+### Three more events
+
+Arrowsterr sends seven events in all. The three below are newer and don't have their own trigger in the Zapier app.
+
+| Event | When it fires |
+| - | - |
+| `draft.created` | When a draft is added from outside the app: your own AI through MCP, the API, a file, a Google Doc, a Drive folder or a live page |
+| `draft.updated` | When a draft is updated from outside the app, including a Drive folder sync |
+| `shopping.alert` | When AI Shopping finds your store at the wrong price, a price under your floor, an out-of-stock product, a new reseller, or a real drop in product share |
+
+You can still get them. Subscribe an address of your own with the [API](/api-reference/webhook-subscriptions/), and Arrowsterr sends the event there. [Webhook events](/api-reference/webhooks/) shows what each one holds.
+
 ## Searches
 
 | Search | What it finds |
@@ -38,7 +50,7 @@ Each trigger is an instant trigger. Zapier subscribes when you turn a Zap on and
 
 1. **Create an API key**
 
-   In Arrowsterr, go to **Settings**. Under **Workspace**, open **Slack, API and MCP**. In the **API keys and Zapier** card, type a name like `Zapier` and click **Create key**.
+   In Arrowsterr, go to **Settings**, then **Integrations**. In the **API keys and Zapier** card, type a name like `Zapier` and click **Create key**.
 
 1. **Copy the key**
 
@@ -120,7 +132,7 @@ Visibility compares only the AIs checked on both days, since some AIs are checke
 
 ## See and remove Zapier's webhooks
 
-Each Zap that is on makes one webhook in Arrowsterr. You can see them in **Settings**, then **Slack, API and MCP**, in the **Webhooks** card. Each one shows its event, the start of its address, **Zapier** and the date. An admin can click **Remove** to stop one.
+Each Zap that is on makes one webhook in Arrowsterr. You can see them in **Settings**, then **Integrations**, in the **Webhooks** card, which shows up once you have at least one. Each one shows its event, the start of its address, **Zapier** and the date. An admin can click **Remove** to stop one.
 
 A workspace can have up to 50 webhooks.
 
@@ -133,7 +145,7 @@ A workspace can have up to 50 webhooks.
 
 | Message | What to do |
 | - | - |
-| "Add your API key in the X-API-Key header." | Paste the key into Zapier's account field |
+| "Add your API key in the X-API-Key header." | Zapier sent no key, or one that isn't from Arrowsterr. Paste the key into Zapier's account field |
 | "This API key is not valid." | The key is wrong or was revoked. Create a new one |
 | "The API is on Pro and up." | Upgrade the workspace on [Plans and billing](/workspace/plans-and-billing/) |
 | "This workspace is read-only." | Sort out billing for the workspace |
@@ -151,7 +163,7 @@ No. Zapier needs an API key, and API keys are on Pro and up. <Badge text="Pro an
 <details>
 <summary>Can I get these events without Zapier?</summary>
 
-Yes. Subscribe your own address with the API. See [API and webhooks](/developers/api/).
+Yes. Subscribe your own address with the API and you can get all seven. See [Webhook events](/api-reference/webhooks/).
 
 </details>
 

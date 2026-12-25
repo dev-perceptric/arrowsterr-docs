@@ -3,7 +3,7 @@ title: "GET /topic-bank"
 description: "Get the keywords saved in a brand's Topic Bank from the Arrowsterr API, with search volume, difficulty, intent, funnel stage, CPC, theme and page job."
 sidebar:
   label: "GET /topic-bank"
-  order: 7
+  order: 9
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -120,7 +120,8 @@ data = res.json()
 | 401 | `This API key is not valid.` |
 | 402 | `This workspace is read-only.` |
 | 403 | `The API is on Pro and up.` |
-| 404 | `No Topic Bank for this brand yet.` The brand has no site set up yet, or the `brand_id` is missing or wrong. |
+| 404 | `Brand not found. Get its id from /api/v1/brands.` The `brand_id` is missing or does not belong to this workspace. |
+| 404 | `No Topic Bank for this brand yet.` The brand has no site set up yet. |
 | 500 | `The API is not set up on the server.` |
 
 ## Related

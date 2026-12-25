@@ -1,13 +1,13 @@
 ---
 title: "Connect Claude, ChatGPT or Cursor with the MCP server"
-description: "Connect Arrowsterr to Claude, ChatGPT, Claude Code or Cursor through its remote MCP server, then ask about your AI visibility and Content Plan in plain words."
+description: "Connect Arrowsterr to Claude, ChatGPT, Claude Code or Cursor through its remote MCP server, then ask about your AI visibility, write drafts and more in plain words."
 sidebar:
   label: "MCP server"
 ---
 
 import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 
-The Arrowsterr MCP server lets your AI app read your AI visibility, competitors, sources and Content Plan, and add prompts or plan pieces when you ask. You paste one address into the app, sign in to Arrowsterr and pick a workspace. It is on every plan, and each call uses your plan's tasks.
+The Arrowsterr MCP server lets your AI app read your AI visibility, competitors, cited sources, Google numbers and Content Plan. When you ask, it can also add prompts, change your plan, and write, score and publish drafts. You paste one address into the app, sign in to Arrowsterr and pick a workspace. It is on every plan, and each call uses your plan's tasks.
 
 ## Server address
 
@@ -96,7 +96,7 @@ Then in **Cursor Settings → MCP**, click **Login** next to arrowsterr. Your br
   </TabItem>
   <TabItem label="Other apps">
 
-Apps with OAuth sign in on their own. For apps without it, create an API key in Arrowsterr under **Settings**, then **Workspace**, then **Slack, API and MCP**, and send it as a header:
+Apps with OAuth sign in on their own. For apps without it, create an API key in Arrowsterr under **Settings**, then **Integrations**, and send it as a header. Creating keys needs a workspace admin and the Pro plan or higher.
 
 ```text Header theme={null}
 Authorization: Bearer aw_live_your_key
@@ -119,33 +119,66 @@ An admin picks the workspace when connecting. The app sees that workspace and no
 
 Read tools answer questions from your data. Tools that change your workspace are marked as changes, so your AI app asks you before it runs them.
 
+### AI visibility
+
 | Tool | What it does |
 | - | - |
-| `list_brands` | Every brand the workspace tracks, with its topics and prompt counts |
-| `get_ai_visibility` | Visibility, sentiment, average position, rank among brands and the change from the period before |
-| `get_visibility_trend` | Visibility by day for the brand and its top competitors |
-| `get_prompts` | Every tracked prompt with visibility, position, sentiment and how each AI ranked the brand |
-| `get_prompt_answers` | The latest full answer from each AI for one prompt, with the brands and sites it named |
-| `get_competitors` | Every brand AI names next to yours, with its quadrant |
-| `get_cited_sources` | The sites and pages AI answers link to, and what kind of site each is |
-| `get_content_plan` | Each planned piece with keyword, funnel stage, volume, difficulty, status, due date and live URL |
-| `get_topic_bank` | Keyword ideas saved but not planned yet |
-| `keyword_research` | Google keyword data: volume, difficulty, CPC, intent and the 12-month trend |
-| `add_to_content_plan` | Adds keywords to the Content Plan (a change) |
-| `update_content_plan` | Changes status, due date, stage, notes, keyword or live URL (a change) |
-| `remove_from_content_plan` | Deletes up to 10 pieces from the Content Plan per call; their drafts stay (a change) |
-| `add_prompts` | Starts tracking new prompts under a topic, within your plan's limit (a change) |
+| [`list_brands`](/api-reference/mcp-tools/#list_brands) | Every brand the workspace tracks, with its topics and prompt counts |
+| [`get_ai_visibility`](/api-reference/mcp-tools/#get_ai_visibility) | Visibility, sentiment, average position, rank among brands and the change from the period before |
+| [`get_visibility_trend`](/api-reference/mcp-tools/#get_visibility_trend) | Visibility by day for the brand and its top competitors |
+| [`get_prompts`](/api-reference/mcp-tools/#get_prompts) | Every tracked prompt with visibility, position, sentiment and how each AI ranked the brand |
+| [`get_prompt_answers`](/api-reference/mcp-tools/#get_prompt_answers) | The latest full answer from each AI for one prompt, with the brands and sites it named |
+| [`get_competitors`](/api-reference/mcp-tools/#get_competitors) | Every brand AI names next to yours, with its quadrant |
+| [`get_cited_sources`](/api-reference/mcp-tools/#get_cited_sources) | The sites and pages AI answers link to, and what kind of site each is |
+| [`get_ai_crawlers`](/api-reference/mcp-tools/#get_ai_crawlers) | Which AI crawlers read your website, and the pages they skip |
+| [`get_brand_presence`](/api-reference/mcp-tools/#get_brand_presence) | Your brand and top rivals on Wikipedia, Wikidata, Trustpilot and Google Business Profile |
+| [`add_prompts`](/api-reference/mcp-tools/#add_prompts) | Starts tracking new prompts under a topic, within your plan's limit (a change) |
 
-The server also comes with ready-made prompts: **Weekly AI visibility report**, **Find content gaps** and **Competitor deep dive**.
+### Research and your Google numbers
+
+| Tool | What it does |
+| - | - |
+| [`keyword_research`](/api-reference/mcp-tools/#keyword_research) | Google keyword data: volume, difficulty, CPC, intent and the 12-month trend |
+| [`domain_overview`](/api-reference/mcp-tools/#domain_overview) | Any website's Google traffic, rankings and best keywords |
+| [`get_site_analytics`](/api-reference/mcp-tools/#get_site_analytics) | A summary of your Search Console and GA4 numbers, with what moved |
+| [`get_search_console`](/api-reference/mcp-tools/#get_search_console) | Your full Search Console report, for any dates and filters |
+| [`get_google_analytics`](/api-reference/mcp-tools/#get_google_analytics) | Your full GA4 report, with visits from AI assistants |
+
+### Content Plan
+
+| Tool | What it does |
+| - | - |
+| [`get_content_plan`](/api-reference/mcp-tools/#get_content_plan) | Each planned piece with keyword, funnel stage, volume, difficulty, status, due date and live URL |
+| [`get_topic_bank`](/api-reference/mcp-tools/#get_topic_bank) | Keyword ideas saved but not planned yet |
+| [`add_to_content_plan`](/api-reference/mcp-tools/#add_to_content_plan) | Adds keywords to the Content Plan (a change) |
+| [`update_content_plan`](/api-reference/mcp-tools/#update_content_plan) | Changes status, due date, stage, notes, keyword or live URL (a change) |
+| [`remove_from_content_plan`](/api-reference/mcp-tools/#remove_from_content_plan) | Deletes up to 10 pieces from the Content Plan per call; their drafts stay (a change) |
+
+### Drafts
+
+| Tool | What it does |
+| - | - |
+| [`get_brand_voice`](/api-reference/mcp-tools/#get_brand_voice) | How your brand writes, with house rules and a sample |
+| [`get_brief`](/api-reference/mcp-tools/#get_brief) | The content brief for a Content Plan piece |
+| [`list_drafts`](/api-reference/mcp-tools/#list_drafts) | Your drafts, newest change first |
+| [`get_draft`](/api-reference/mcp-tools/#get_draft) | One draft's text and search details |
+| [`create_draft`](/api-reference/mcp-tools/#create_draft) | Pushes a draft you wrote into Arrowsterr (a change) |
+| [`update_draft`](/api-reference/mcp-tools/#update_draft) | Replaces a draft's text, title or search details (a change) |
+| [`score_draft`](/api-reference/mcp-tools/#score_draft) | Scores a draft and lists what to fix first |
+| [`add_visuals`](/api-reference/mcp-tools/#add_visuals) | Adds screenshots, charts and diagrams to a draft, where visuals are turned on for your workspace (a change) |
+| [`publish_draft`](/api-reference/mcp-tools/#publish_draft) | Sends a draft to your connected site, as a draft there or live (a change) |
+
+The server also comes with ready-made prompts: **Weekly visibility report**, **Content gaps**, **Competitor deep dive** and **Draft in brand voice**.
 
 ## Tasks and limits
 
 | Call | Tasks |
 | - | - |
 | Any tool call | 1 |
-| `keyword_research` | 10, or free when the same search ran in the last 30 days |
+| `keyword_research`, `domain_overview` | 10, or free when the same search ran in the last 30 days |
+| `add_visuals` | 30, or free when visuals are already going in |
 
-The server takes up to 60 tool calls a minute. Revoke any connected app in your workspace settings and it stops at once.
+The server takes up to 60 tool calls a minute. You can revoke any connected app under **Settings > Integrations**, and it stops at once.
 
 | Plan | MCP server |
 | - | - |

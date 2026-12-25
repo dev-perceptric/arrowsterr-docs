@@ -1,0 +1,122 @@
+---
+title: "Connect Strapi and publish to a collection"
+description: "Connect Strapi 4 or 5 with an API token, choose the collection and fields for your articles, and publish Arrowsterr drafts as blocks or HTML entries."
+sidebar:
+  label: "Strapi"
+  order: 8.3
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Once Strapi is connected, your finished drafts go straight into your articles collection, with images in your media library. This page shows how to connect Strapi 4 or 5, how Arrowsterr fills each field, and how to fix the errors you might see. Publishing to Strapi works on every plan with SEO Research. Only admins can connect or disconnect a site.
+
+## Before you start
+
+- Your Strapi needs a public web address, so Arrowsterr can reach it.
+- You need a collection for your articles, like `articles`.
+- It helps to have at least one entry already. Arrowsterr reads one to see which version of Strapi you have and how the body is kept.
+
+## Connect Strapi
+
+<Steps>
+
+1. **Open Publishing sites**
+
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
+
+1. **Pick Strapi**
+
+   Find **Strapi** in the list and click **Connect**.
+
+1. **Type your Strapi address**
+
+   Type it into **Strapi address**, like `https://cms.example.com`, then click **Open Strapi**. It opens the API tokens page in your Strapi admin.
+
+1. **Make a token**
+
+   Click **Create new API Token** and name it `Arrowsterr`. Pick **Full access** as the type and save, because Arrowsterr needs to write entries and upload images. Paste the token into **API token**.
+
+1. **Name the collection**
+
+   In **Content-Type Builder**, open your articles collection and copy its plural API ID, like `articles`. Paste it into **Collection plural API ID**.
+
+1. **Add field names if yours differ**
+
+   Arrowsterr uses the names in the table below. If yours are different, type them in. Use a dot for a field inside a component, like `seo.metaDescription`.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr reads the collection and tells you what it found, like "Collection: articles (Strapi 5). Articles go in content as blocks."
+
+</Steps>
+
+### Fields
+
+| Field | Example | Required |
+| - | - | - |
+| **Strapi address** | `https://cms.example.com` | Yes |
+| **API token** | | Yes |
+| **Collection plural API ID** | `articles` | Yes |
+| **Title field** | `title` | No. Arrowsterr uses `title` when empty |
+| **Body field** | `content` | No. Arrowsterr uses `content` when empty |
+| **Slug field** | `slug` | No. Arrowsterr uses `slug` when your collection has it |
+| **Description fields** | `description, seo.metaDescription` | No. The meta description is only sent when you fill this in |
+| **Image field** | `cover` | No. The featured image is only sent when you fill this in |
+| **Post address** | `https://example.com/blog/{slug}` | No. See [Get a link to each live post](#get-a-link-to-each-live-post) |
+
+## Blocks or HTML
+
+The type of your body field decides how the article arrives.
+
+| Body field | What Arrowsterr sends |
+| - | - |
+| **Rich text (Blocks)** | Strapi blocks. Images go to your media library |
+| **Rich text (Markdown)** or text | The article as HTML, with the **Schema (JSON-LD)** at the end. Your site should show that field as HTML |
+
+:::note
+Blocks can't hold interactive modules or schema, so those are left out. Tables arrive as plain lines of text, so give any article with a table a quick look in Strapi.
+:::
+
+If an image can't be uploaded, it's left out and the rest of the article still goes through.
+
+## Get a link to each live post
+
+Strapi keeps your content apart from your website, so it can't tell Arrowsterr where a post lives. If you fill in **Post address**, Arrowsterr can work it out. Type the address your posts use, with `{slug}` where the slug goes, like `https://example.com/blog/{slug}`. That way the **Publish** window shows a link once a post is live. If you leave it empty, publishing still works and there's just no link.
+
+## Publish and update
+
+Open a draft and click **Publish**, pick your Strapi site, and set **Publish as**:
+
+- **Draft** saves the entry as a draft.
+- **Publish now** saves the entry and publishes it.
+- **Schedule** saves a draft now and publishes it at the time you pick, with the article as it is then.
+
+To change an article you already sent, open it and click **Update**, or **Publish** if it isn't live yet. Arrowsterr updates the same entry, so you won't end up with two copies. If someone deleted the entry in Strapi, Arrowsterr makes it again. Once an article is live, **Publish as** only offers **Live**.
+
+## Disconnect
+
+In **Publishing sites**, find the site under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Articles already published stay in Strapi. To fully remove access, delete the token in Strapi too.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | Strapi turned down the token. You're still signed in to Arrowsterr, so there's no need to sign in again. Copy the token again, or make a new one with Full access. |
+| "You don't have access to this. Ask a workspace admin." | Strapi knows the token, but it isn't allowed to do this. Check its rights in the steps above |
+| "We couldn't find that. It may have been moved or deleted." | Check the **Strapi address** and the **Collection plural API ID**. It is the plural name, like `articles` |
+| "This collection has no field ..." | Check the field name you typed. If you left it empty, type the name your collection uses |
+| "... isn't a field name. Use letters, numbers and underscores, with a dot for a nested field." | Fix the field name in the message |
+| "Strapi didn't save the entry." | Publish again. If it keeps failing, check the collection in Strapi |
+| "Strapi didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what Strapi said |
+| "Couldn't publish. Try again. (Ref ...)" | Strapi returned an error. It can happen when your collection has a required field that Arrowsterr doesn't fill. Try once more, and if it fails again, send us the code after "Ref" |
+| "This post is live. Publish now updates it." | Use **Live** to update a live article |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="Contentful" description="Publish to a Contentful content type." href="/integrations/contentful/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+</CardGrid>
+
+Once your first article is in, open it in your CMS and give the layout a quick look. After that, you can publish the rest from Arrowsterr. Happy publishing!

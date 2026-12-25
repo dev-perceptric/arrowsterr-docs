@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to add Arrowsterr to Claude Code in your terminal. After you connect, Claude Code can read your AI visibility, competitors, sources and Content Plan, and add prompts or plan pieces when you ask. It uses Arrowsterr's MCP server and is on every plan.
+This page shows how to add Arrowsterr to Claude Code in your terminal. After you connect, Claude Code can read your AI visibility, competitors, sources and Content Plan, and make changes when you ask, like adding prompts or pushing a draft from your repo. It uses Arrowsterr's MCP server and is on every plan.
 
 ## Before you start
 
@@ -48,24 +48,25 @@ This page shows how to add Arrowsterr to Claude Code in your terminal. After you
 
 </Steps>
 
-You can copy the same command from Arrowsterr. Go to **Settings**, then **Slack, API and MCP**, and open **Claude Code** in the **Claude, ChatGPT and Cursor** card.
+You can copy the same command from Arrowsterr. Go to **Settings**, then **Integrations**, and open **Claude Code** in the **AI apps** card.
 
 ## What Claude Code can do
 
 The approval screen lists what the app will be able to do:
 
 - Read your AI visibility, competitors, prompts and cited sources
-- Read your Content Plan and Topic Bank, and run keyword research with your plan's tasks
-- Add prompts and Content Plan pieces when you ask it to
+- Read your Content plan and Topic Bank, and run keyword research with your plan's tasks
+- Add prompts and Content plan pieces when you ask it to
 
-You will see each call in Claude Code, like `arrowsterr - get_ai_visibility (MCP)(days: 7)`. See every tool on [MCP server](/developers/mcp/).
+You will see each call in Claude Code, like `arrowsterr - get_ai_visibility (MCP)(days: 7)`. See every tool, with its inputs, in the [MCP tools reference](/api-reference/mcp-tools/).
 
 ## Tasks and limits
 
 | What | Cost or limit |
 | - | - |
 | Any tool call | 1 task |
-| `keyword_research` | 10 tasks, or free when the same search ran in the last 30 days |
+| `keyword_research` and `domain_overview` | 10 tasks, or free when the same search ran in the last 30 days |
+| `add_visuals` | 30 tasks when it starts a new run. It only works where visuals are turned on for your workspace. |
 | Calls per minute | Up to 60 for the workspace |
 
 :::tip
@@ -74,7 +75,7 @@ A script that loops over many brands can hit the limit fast. Each call still use
 
 ## Disconnect
 
-In Arrowsterr, open **Settings**, then **Slack, API and MCP**. Claude Code shows in the **API keys** list with "(connected app)" after its name. An admin can click **Revoke**. Claude Code stops working with Arrowsterr at once.
+In Arrowsterr, open **Settings**, then **Integrations**. Claude Code shows in the **API keys** list with "(connected app)" after its name. An admin can click **Revoke**. Claude Code stops working with Arrowsterr at once.
 
 ## Troubleshooting
 
@@ -106,7 +107,7 @@ No. Every reply comes back on the same HTTP request, so use the `http` transport
 ## Related
 
 <CardGrid>
-  <LinkCard title="MCP server" description="Every tool, prompt and task cost." href="/developers/mcp/" />
+  <LinkCard title="MCP tools reference" description="Every tool, prompt and task cost." href="/api-reference/mcp-tools/" />
   <LinkCard title="Cursor" description="Use Arrowsterr in your editor." href="/integrations/cursor/" />
   <LinkCard title="API and webhooks" description="The REST API for scripts." href="/developers/api/" />
 </CardGrid>

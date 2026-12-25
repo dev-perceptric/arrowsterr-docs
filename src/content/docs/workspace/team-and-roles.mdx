@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps } from '@astrojs/starlight/components';
 
-Everyone in an Arrowsterr workspace has one of four roles. The role decides what they can change. Invite people and change roles under **Settings**, then **Workspace**, then **Members**.
+Inviting your team means everyone sees the same numbers, and roles let you decide who can change things. This page shows what each role can do, how to invite someone, and how to let people from your company join on their own. You'll find it all under **Settings**, then **Members**.
 
 ## Roles
 
@@ -23,14 +23,17 @@ Some actions need a specific role:
 | Action | Who can do it |
 | --- | --- |
 | Connect a site for publishing | Admins |
-| Connect Slack for the workspace | Admins |
+| Connect Slack, Microsoft Teams or Discord | Admins |
+| Make API keys and connect apps for Zippie | Admins |
+| Buy or change a plan | Admins |
 | Connect an AI app through MCP | Admins pick the workspace |
 | Connect Google Analytics | Editors and up |
 | Build the Content Plan, run research, write drafts | Editors and up |
+| Share a page as a link, or set up email reports | Editors and up |
 | Import prompts | Editors and up |
 | Export prompts and answers | Everyone, including viewers |
 
-When a viewer opens a tool they cannot use, Arrowsterr shows a note to ask an editor.
+Imports and exports are under **Settings**, then **Imports and exports**, on the **Data** tab. When a viewer opens a tool they can't use, Arrowsterr shows a note to ask an editor.
 
 ## Invite someone
 
@@ -38,23 +41,42 @@ When a viewer opens a tool they cannot use, Arrowsterr shows a note to ask an ed
 
 1. **Open Members**
 
-   Go to **Settings**, then **Workspace**, then **Members**.
+   Go to **Settings**, then **Members**.
 
-1. **Send the invite**
+1. **Create the invite**
 
-   Click **Invite someone**, type their email and pick a role.
+   Under **New invite**, type their email, pick a **Role** and click **Create invite**.
 
-1. **Wait for them to join**
+1. **Send them the link**
 
-   The invite shows as **Pending invite** until they accept. You can revoke it before then.
+   Arrowsterr shows a link for that person. Copy it and send it to them yourself, in an email or a chat. They sign in or create an account with the same email address to join.
 
 </Steps>
+
+Until they accept, the invite stays under **Pending invite**, where you can copy the link again or click **Revoke**. A pending invite takes up a seat, so it helps to revoke the ones you no longer need.
+
+## Change a role or remove someone
+
+In **Members**, admins can pick a new role from the menu next to a person's name, or click **Remove**. The owner's role can't be changed there. If you'd like to leave a workspace yourself, click **Leave workspace**.
+
+## Let people from your company join
+
+If your whole team uses the same company email address, you can skip the invites. Go to **Settings**, then **Identity and access**, and look for **Email domain access**. Once an admin with a company email turns it on, anyone with an address at that domain can join as a Viewer or an Editor. They still need a free seat. It doesn't work with shared email services such as Gmail, since anyone could have an address there.
+
+Single sign-on (SAML), which lets people sign in with your company's own login system, is on Enterprise. Email [sales@arrowsterr.com](mailto:sales@arrowsterr.com) to set it up.
+
+## Add a second step to your sign-in
+
+Each person can protect their own account under **Settings**, then **Password and security**. Click **Turn on 2-step sign-in**, and Arrowsterr will ask for a code as well as your password. That way a leaked password isn't enough to get in.
 
 ## Seats per plan
 
 | Plan | Seats |
 | --- | --- |
+| Free trial | 3 |
 | Starter | 2 |
 | Pro | 5 |
 | Agency | 15 |
 | Enterprise | Unlimited |
+
+If you run out of seats, you can move up a plan on [Plans and billing](/workspace/plans-and-billing/). Once your team is in, try setting up a [weekly email report](/reports/reports/), so everyone starts the week with the same numbers.

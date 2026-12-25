@@ -1,15 +1,15 @@
 ---
 title: "Arrowsterr API and webhooks"
-description: "Pull brands, AI visibility, prompts, your Topic Bank and Content Plan from the Arrowsterr REST API, and get webhooks for daily results and alerts."
+description: "Pull AI visibility, competitors, prompts and your Content Plan from the Arrowsterr REST API, push and publish drafts, and get webhooks for results and alerts."
 sidebar:
   label: "API and webhooks"
 ---
 
-The Arrowsterr API gives your own tools read access to your brands, AI visibility, prompts, Topic Bank and Content Plan, and sends webhooks when results change. It is on Pro and up.
+The Arrowsterr API gives your own tools access to your brands, AI visibility, competitors, prompts, Topic Bank and Content Plan. You can push drafts in, score them and publish them, and get webhooks when results change. It is on Pro and up.
 
 ## Authentication
 
-Create a key in Arrowsterr under **Settings**, then **Workspace**, then **Slack, API and MCP**. Give it a **Key name** so you can tell keys apart. Keys start with `aw_live_`.
+Create a key in Arrowsterr under **Settings**, then **Integrations**. You need to be a workspace admin. Give it a **Key name** so you can tell keys apart. Keys start with `aw_live_`.
 
 Send the key in the `X-API-Key` header, or as `Authorization: Bearer <key>`.
 
@@ -33,15 +33,39 @@ Base URL: `https://app.arrowsterr.com/api/v1`
 | GET | `/me` | The workspace the key belongs to. Use it to test a connection. |
 | GET | `/brands` | Brands: `id`, `name`, `domain` |
 | GET | `/visibility?brand_id=…&days=30` | AI visibility by day, with the top competitors and the AIs checked that day |
+| GET | `/visibility/models?brand_id=…&days=30` | AI visibility for each AI model, in total and by day |
+| GET | `/competitors?brand_id=…&days=30&limit=15` | Every brand AI names next to yours, most visible first |
 | GET | `/prompts?brand_id=…` | Tracked prompts and topics |
 | GET | `/topic-bank?brand_id=…` | Topic Bank keywords: volume, difficulty, intent, stage, CPC, theme, job |
 | GET | `/calendar?brand_id=…` | Content Plan items with status, due date, brief status and live URL |
+| GET | `/drafts?brand_id=…` | Drafts, newest change first |
+| POST | `/drafts` | Add a draft in Markdown or HTML, or update the one with the same `external_id` |
+| GET | `/drafts/{id}` | One draft with its text |
+| PATCH | `/drafts/{id}` | Replace a draft's text, title or meta |
+| GET | `/drafts/{id}/score` | A 0 to 100 score and what to fix first |
+| GET | `/drafts/{id}/brief` | The content brief for a draft |
+| POST | `/drafts/{id}/publish` | Send a draft to the brand's connected site |
 | GET | `/webhooks` | Your webhook subscriptions and the list of events |
 | POST | `/webhooks` | Subscribe with `{ "url": "https://…", "event": "daily.result" }`, or `"*"` for all events. Returns `{ id }`. |
 | DELETE | `/webhooks/{id}` | Stop a subscription |
 | GET | `/samples/{event}` | A sample of an event, as a list of one |
 
-When you compare visibility across days, only the AIs checked on both days count, since Claude and Perplexity are checked weekly.
+Adding, updating and publishing drafts also needs the SEO Research toolset. The [API reference](/api-reference/) has every parameter, response and error.
+
+Claude and Perplexity are checked weekly and the other AIs daily, so a day's visibility in `/visibility` can cover a different set of AIs than the day before. The `daily.result` webhook evens this out for you by counting only the AIs checked on both days.
+
+## Push a draft
+
+If you write in your own editor or repo, you can send each file to Arrowsterr and keep it in step. Give it an `external_id`, like its file path, so pushing it again updates the same draft.
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/v1/drafts \
+  -H "X-API-Key: aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"brand_id": "your-brand-id", "external_id": "posts/best-crm.md", "markdown": "# Best CRM for startups\n\nYour first CRM should..."}'
+```
+
+From there you can ask for its score, fix what it lists and publish it. See [`/drafts`](/api-reference/drafts/) for each step.
 
 ## Webhooks
 
@@ -53,6 +77,9 @@ Each webhook gets a JSON `POST` with `event` and the fields below. Answer `410 G
 | `visibility.alert` | Visibility moved by the workspace's alert size, or a competitor overtook the brand | The daily fields plus `reasons` |
 | `brief.ready` | A content brief is ready | `keyword`, `item_id`, `url` |
 | `post.published` | A draft was published live | `title`, `url`, `cms` |
+| `draft.created` | A draft came in from outside the app, like your own AI, the API or Google Drive | `draft` |
+| `draft.updated` | A draft was updated from outside the app | `draft` |
+| `shopping.alert` | AI Shopping found a price, stock, reseller or product share problem | `brand`, `day`, `reasons` |
 
 ```bash Subscribe to every event theme={null}
 curl -X POST https://app.arrowsterr.com/api/v1/webhooks \
@@ -63,7 +90,7 @@ curl -X POST https://app.arrowsterr.com/api/v1/webhooks \
 
 ## Zapier
 
-Arrowsterr works with Zapier through the same key and events: a trigger for each event (Daily result, Visibility alert, Brief ready, Post published), plus searches to find a brand and get visibility. The Zapier app is invite-only for now, so [contact us](https://arrowsterr.com/contact/) for the invite link.
+Arrowsterr works with Zapier through the same key and events: triggers for Daily result, Visibility alert, Brief ready and Post published, plus searches to find a brand and get visibility. The Zapier app is invite-only for now, so [contact us](https://arrowsterr.com/contact/) for the invite link.
 
 ## Plans
 

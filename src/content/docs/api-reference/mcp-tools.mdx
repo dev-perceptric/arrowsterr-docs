@@ -3,12 +3,12 @@ title: "MCP tools reference"
 description: "Every tool on the Arrowsterr MCP server with its input parameters, what it returns, whether it changes data and its task cost, plus the ready-made prompts."
 sidebar:
   label: "MCP tools"
-  order: 12
+  order: 15
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
 
-The Arrowsterr MCP server lets an AI app read your AI visibility, competitors, sources and Content Plan, and make changes when you ask. This page lists every tool and its inputs. To connect an app, see [Connect the MCP server](/developers/mcp/). The MCP server is on every plan.
+The Arrowsterr MCP server lets an AI app read your AI visibility, competitors, cited sources, Google numbers and Content Plan. It can also write, score and publish drafts, and make other changes when you ask. This page lists every tool and its inputs. To connect an app, see [Connect the MCP server](/developers/mcp/). The MCP server is on every plan.
 
 ## Server
 
@@ -38,13 +38,15 @@ Sign in with OAuth from apps that support it, like Claude and ChatGPT. Apps with
 | - | - |
 | 401 | `Sign in to Arrowsterr, or send your API key as a Bearer token or in X-API-Key.` The response has a `WWW-Authenticate` header that points to the OAuth metadata. |
 | 401 | `Add your API key in the X-API-Key header.` or `This API key is not valid.` |
+| 401 | `This token expired. Your app should refresh it.` Sign-in tokens last one hour, and apps refresh them on their own. |
 | 402 | `This workspace is read-only.` |
 | 403 | `The MCP server is on Starter and up.` |
 
 ## Tasks and limits
 
 - Each tool call uses 1 task from your plan.
-- `keyword_research` uses 10 tasks instead, unless the same search ran in the last 30 days. Then it uses none. If the search fails, the tasks are given back.
+- `keyword_research` and `domain_overview` use 10 tasks instead, unless the same search ran in the last 30 days. Then they use none. If the search fails, the tasks are given back.
+- `add_visuals` uses 30 tasks when it starts a new run.
 - A workspace can make up to 60 tool calls a minute. Past that, the tool returns the error `Rate limit: 60 tool calls a minute. Wait a moment and try again.`
 
 ## Call a tool
@@ -173,7 +175,7 @@ An unknown tool name returns a JSON-RPC error with code `-32602` and the message
 
 ## Shared inputs
 
-Most tools take these inputs. They are listed again in each tool's table.
+The AI visibility tools take these inputs. They are listed again in each tool's table.
 
 | Name | Type | Description |
 | - | - | - |
@@ -195,16 +197,31 @@ Names match without case. A part of a name works too, so `acme` finds `acme.com`
 | [`get_prompt_answers`](#get_prompt_answers) | No | 1 |
 | [`get_competitors`](#get_competitors) | No | 1 |
 | [`get_cited_sources`](#get_cited_sources) | No | 1 |
+| [`get_ai_crawlers`](#get_ai_crawlers) | No | 1 |
+| [`get_brand_presence`](#get_brand_presence) | No | 1 |
 | [`get_content_plan`](#get_content_plan) | No | 1 |
 | [`get_topic_bank`](#get_topic_bank) | No | 1 |
 | [`keyword_research`](#keyword_research) | No | 10, or 0 for a search from the last 30 days |
+| [`domain_overview`](#domain_overview) | No | 10, or 0 for a site looked up in the last 30 days |
 | [`add_to_content_plan`](#add_to_content_plan) | Yes | 1 |
 | [`update_content_plan`](#update_content_plan) | Yes | 1 |
 | [`remove_from_content_plan`](#remove_from_content_plan) | Yes, deletes | 1 |
 | [`add_prompts`](#add_prompts) | Yes | 1 |
+| [`get_site_analytics`](#get_site_analytics) | No | 1 |
+| [`get_search_console`](#get_search_console) | No | 1 |
+| [`get_google_analytics`](#get_google_analytics) | No | 1 |
+| [`get_brand_voice`](#get_brand_voice) | No | 1 |
+| [`get_brief`](#get_brief) | No | 1 |
+| [`list_drafts`](#list_drafts) | No | 1 |
+| [`get_draft`](#get_draft) | No | 1 |
+| [`create_draft`](#create_draft) | Yes | 1 |
+| [`update_draft`](#update_draft) | Yes | 1 |
+| [`score_draft`](#score_draft) | No | 1 |
+| [`add_visuals`](#add_visuals) | Yes | 30, or 0 when visuals are already going in |
+| [`publish_draft`](#publish_draft) | Yes, on your website | 1 |
 
 :::caution
-The server tells the model to confirm with you before it calls `add_to_content_plan` or `add_prompts`. `remove_from_content_plan` asks the model to confirm too.
+The server tells the model to confirm with you before it calls `add_to_content_plan`, `update_content_plan`, `remove_from_content_plan`, `add_prompts` or `publish_draft`.
 :::
 
 ### list_brands
@@ -309,6 +326,34 @@ The websites and pages AI answers link to for this brand's prompts, with how oft
 
 **Returns** the filters used, `answers`, `byType` (each `type` with its `share`), `sites` (up to 25, each with `domain`, `type`, `citedIn` like `18.5% of answers`) and `pages` (up to 25, each with `url`, `title`, `type`, `citedIn` and a count of `prompts`).
 
+### get_ai_crawlers
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Which AI crawlers read your own website, how often, the pages they read most, and key pages no AI bot opened. Crawlers are the programs AI companies send to read the web, like GPTBot, ClaudeBot and PerplexityBot.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | How many days back to look. Default 30, max 90. |
+
+The data comes from Cloudflare, connected in **Settings > Integrations** under **Apps for Zippie**, or from the Arrowsterr Connector plugin 1.3.0 or newer on WordPress. Without one of them, the tool returns an error that says what to connect.
+
+**Returns** `brand`, `source`, `from`, `to`, `totalReads`, `bots` (each with `bot`, `owner`, `kind`, `reads`, `pages`, `lastSeen`), `topPages` (up to 25, each with `path`, `reads`, `bots`), `keyPagesSkipped` (`count`, `of`, `pages`) and `note`.
+
+### get_brand_presence
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Your brand and its top 3 competitors on the sources AI tools lean on for company facts: Wikipedia, Wikidata, Trustpilot and Google Business Profile. Trustpilot and Google Business Profile show the last saved check.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | The period used to pick your top 3 competitors. Default 30, max 365. |
+
+**Returns** `brand`, `days` and `brands`: each with `name`, `domain`, `wiki`, `trustpilot`, `gbp` and `tips` for sources where the brand is missing. Each source has a `status`: `found`, `missing`, `checking`, `unchecked` or `error`.
+
 ### get_content_plan
 
 <Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
@@ -318,9 +363,9 @@ The brand's Content Plan: each planned piece with its keyword, funnel stage, sea
 | Name | Type | Required | Description |
 | - | - | - | - |
 | `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
-| `status` | string | No | Only pieces with this status. One of `planned`, `writing`, `review` or `published`. |
+| `status` | string | No | Only pieces with this status. One of `planned`, `writing`, `ready`, `review` or `published`. `ready` and `review` mean the same thing. |
 
-**Returns** `brand` and `items` (up to 500, by due date): each with `id`, `keyword`, `stage`, `theme`, `volume`, `difficulty`, `intent`, `status`, `due_date`, `url`, `action`, `current_url` and `notes`.
+**Returns** `brand` and `items` (up to 500, by due date): each with `id`, `keyword`, `stage`, `theme`, `volume`, `difficulty`, `intent`, `status`, `due_date`, `url`, `action`, `current_url` and `notes`. A piece the app shows as **Ready** has the status `review`.
 
 ### get_topic_bank
 
@@ -349,7 +394,23 @@ Google keyword data from DataForSEO for the brand's market: search volume, diffi
 
 **Returns** `keyword` (the seed as searched), `mode`, `market` (the brand's country, `United States` by default) and `keywords`: each with `keyword`, `volume`, `difficulty`, `cpc`, `intent` and `trend`.
 
-This tool needs the SEO Research toolset. It is the only tool that calls an outside service.
+This tool needs the SEO Research toolset.
+
+### domain_overview
+
+<Badge text="Read only" variant="success" /> <Badge text="10 tasks" variant="caution" />
+
+SEO numbers for any website, like a competitor, a prospect or your own: its estimated traffic from Google, how many keywords it ranks for, its last 12 months, and the keywords that bring it the most visits. Uses 10 tasks, unless the same site was looked up in the last 30 days.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `domain` | string | Yes | The website, like `northwind.com`. A full link works too, and only its domain is used. |
+| `brand` | string | No | The brand whose country to use. Leave it out for the United States, or when the workspace has one brand. |
+| `limit` | number | No | How many top keywords to return. Default 25, max 100. |
+
+The numbers are estimates from DataForSEO's Google data. This tool needs the SEO Research toolset.
+
+**Returns** `domain`, `country`, `organicTraffic`, `rankedKeywords`, `positions` (how many rank `1-3`, `4-10`, `11-20` and `21-100`), `newKeywords`, `lostKeywords`, `history` (each `month` with `traffic` and `keywords`), `topKeywords` (each with `keyword`, `position`, `volume`, `difficulty`, `traffic`, `url`, `intent`) and `tasksUsed`.
 
 ### add_to_content_plan
 
@@ -384,7 +445,7 @@ Change pieces already on the brand's Content Plan: status, due date, funnel stag
 | `items[].id` | string | No | The piece's id from get_content_plan. |
 | `items[].keyword` | string | No | The piece's keyword, when there is no id. |
 | `items[].new_keyword` | string | No | A new keyword for the piece. It must not already be on the plan. |
-| `items[].status` | string | No | One of `planned`, `writing`, `review` or `published`. |
+| `items[].status` | string | No | One of `planned`, `writing`, `ready`, `review` or `published`. `ready` and `review` mean the same thing. |
 | `items[].stage` | string | No | Funnel stage: bofu ready to buy, mofu comparing, tofu learning. One of `bofu`, `mofu` or `tofu`. |
 | `items[].due_date` | string | No | YYYY-MM-DD, or an empty string to clear it. |
 | `items[].notes` | string | No | Angle or instructions for the writer. Replaces the old notes. |
@@ -396,13 +457,13 @@ Change pieces already on the brand's Content Plan: status, due date, funnel stag
 
 <Badge text="Deletes data" variant="danger" /> <Badge text="1 task" variant="note" />
 
-Delete pieces from the brand's Content Plan, by id or keyword from get_content_plan. Their drafts in the writer stay. Confirm with the person first.
+Delete pieces from the brand's Content Plan, by id or keyword from get_content_plan. One call deletes up to 10 pieces, and a call that matches more deletes none. Their drafts stay. The server asks the model to confirm with you first.
 
 | Name | Type | Required | Description |
 | - | - | - | - |
 | `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
-| `ids` | array of strings | No | Piece ids from get_content_plan. The first 100 are used. |
-| `keywords` | array of strings | No | Keywords of pieces to delete, when there are no ids. The first 100 are used. |
+| `ids` | array of strings | No | Piece ids from get_content_plan. |
+| `keywords` | array of strings | No | Keywords of pieces to delete, when there are no ids. |
 
 Send `ids`, `keywords` or both.
 
@@ -424,15 +485,220 @@ Prompts the brand already tracks are skipped. When the plan's prompt limit is re
 
 **Returns** `brand`, `topic`, `added` (the prompts now tracked) and `notAdded` (the prompts that did not fit in the plan's limit). The text starts with a summary like `Now tracking 3 more prompts. They are checked in the next daily run.`
 
+### Google tools
+
+The next three tools read your own Google numbers. Connect Google for the brand first, on the app's **Analytics** page, and pick a Search Console site and a GA4 property there. Until then the tools return an error that says what's missing.
+
+Filters are objects with `dim`, `op` and `value`, and all of them must match. You can send up to 10. For example, `{ "dim": "page", "op": "contains", "value": "/pricing" }`. Countries are 3-letter codes like `usa`, and devices are `DESKTOP`, `MOBILE` or `TABLET`.
+
+### get_site_analytics
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+A summary of your Google numbers from the daily sync, with the top searches, the pages that gained or lost the most clicks, opportunities, and how recent articles are doing. It's a good first call for questions like "why did traffic drop?"
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | `7`, `28` or `90`, compared with the period before. Default 28. |
+
+**Returns** `brand`, `search_console`, `ga4`, `period`, `last_sync`, `totals` (each with `now` and `before`), `visits_from_ai`, `top_queries` (up to 25), `pages_losing_clicks`, `pages_gaining_clicks`, `opportunities`, `recent_articles` and `refresh_candidates` (up to 10 each for the page lists).
+
+### get_search_console
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Your Google Search Console report, live from Google: clicks, impressions, click-through rate and average position for any dates, with a table grouped the way you ask.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | How many days back, ending yesterday. Default 28, max 480. Ignored when `from` and `to` are given. |
+| `from`, `to` | string | No | Exact dates as `YYYY-MM-DD`. Send both. The range can be up to 500 days. |
+| `compare` | string | No | `prev` compares with the same number of days just before (default), `year` with the same dates a year earlier, and `none` with nothing. |
+| `group_by` | string | No | What the table lists: `query` (default), `page`, `country`, `device` or `searchAppearance`. |
+| `search_type` | string | No | `web` (default), `image`, `video`, `news`, `discover` or `googleNews`. |
+| `filters` | array of objects | No | By `query`, `page`, `country`, `device` or `searchAppearance`. `query` and `page` take `contains`, `equals`, `notContains`, `notEquals`, `includingRegex` and `excludingRegex`. The others take `equals` and `notEquals`. |
+| `daily` | boolean | No | Also return the numbers for each day. Default false. |
+| `limit` | number | No | Rows per table. Default 50, max 1,000. |
+
+When Google can't be reached, you get the saved copy from the daily sync, and `source` says so. That copy only has queries and pages.
+
+**Returns** `brand`, `property`, `source`, `read_at`, `range`, `compared_with`, `search_type`, `totals` (`now`, `before`, `change_pct`), `group_by`, `rows_total`, `rows` (each with `key`, `clicks`, `impressions`, `ctr`, `position`) and `daily` when you ask for it.
+
+### get_google_analytics
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Your Google Analytics 4 report, live from Google: users, sessions, engagement and key events for any dates. The `ai` part shows visits from AI assistants like ChatGPT and Perplexity, and the pages they landed on.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `days` | number | No | How many days back, ending yesterday. Default 28, max 480. Ignored when `from` and `to` are given. |
+| `from`, `to` | string | No | Exact dates as `YYYY-MM-DD`. Send both. The range can be up to 500 days. |
+| `compare` | string | No | `prev` compares with the same number of days just before (default), `year` with the same dates a year earlier, and `none` with nothing. |
+| `parts` | array of strings | No | The tables to return: `channels`, `ai`, `landing_pages`, `source_medium`, `campaigns`, `pages`, `events`, `countries`, `devices`, `new_vs_returning` or `daily`. Default `channels`, `ai` and `landing_pages`. |
+| `filters` | array of objects | No | By `landingPage` (`contains`, `equals`, `notContains`, `notEquals`, `includingRegex`, `excludingRegex`), `sourceMedium` or `event` (the first four of those), and `channel`, `country` or `device` (`equals`, `notEquals`). |
+| `limit` | number | No | Rows per table. Default 50, max 1,000. |
+
+**Returns** `brand`, `property`, `source`, `read_at`, `range`, `compared_with`, `totals` (`now`, `before`, `change_pct`) and one field for each part you asked for.
+
+### Draft tools
+
+With the next nine tools you can write in your own AI app and keep the work in Arrowsterr. A typical run reads the brand voice and brief, pushes a draft, scores it and fixes it. `create_draft`, `update_draft`, `add_visuals` and `publish_draft` need the SEO Research toolset.
+
+### get_brand_voice
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+How your brand writes: its tone, the words it uses and avoids, its reader, the writer persona and guidelines, the house rules every draft follows, banned words and a sample.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+
+**Returns** `brand` and `voice`, the whole guide as text.
+
+### get_brief
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+The content brief for a Content Plan piece, with title options, word target, reader, angle, outline, names and terms to use, questions, internal links and sources.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand, or when you pass a draft id. |
+| `keyword` | string | No | The piece's keyword on the Content Plan. |
+| `item_id` | string | No | The piece's id from get_content_plan. |
+| `draft` | string | No | A draft's id or `external_id`, to get its piece's brief. |
+
+Send one of `keyword`, `item_id` or `draft`.
+
+**Returns** `item_id`, `keyword` and `brief` as Markdown. `brief` is `null` when the piece has none yet.
+
+### list_drafts
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+The brand's drafts, newest change first.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `limit` | number | No | How many. Default 25, max 100. |
+| `since` | string | No | Only drafts changed after this time, as an ISO 8601 timestamp. |
+| `source` | string | No | Only drafts from here: `mcp`, `api`, `upload`, `gdoc`, `drive` or `url`. |
+
+**Returns** `brand` and `drafts`: each with `id`, `title`, `keyword`, `status`, `words`, `brand_id`, `source`, `external_id`, `source_url`, `published_url`, `updated_at` and `app_url`. These match [the API's draft object](/api-reference/drafts/#the-draft-object).
+
+### get_draft
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+One draft's text, with its search details and how its visuals stand.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand, or when you pass a draft id. |
+| `draft` | string | Yes | The draft's id, or the `external_id` you gave it. list_drafts shows both. |
+| `format` | string | No | `markdown` (default), `html` or `both`. |
+
+**Returns** the draft's fields, `meta` (`metaTitle`, `description`, `slug`), `markdown` or `html`, and `visuals` with a `status` of `none`, `running`, `done` or `failed`.
+
+### create_draft
+
+<Badge text="Changes data" variant="caution" /> <Badge text="1 task" variant="note" />
+
+Push a draft you wrote into Arrowsterr. It joins the keyword's piece on the Content Plan, which is made when there isn't one, and opens in the editor. Give it an `external_id`, so pushing again updates the same draft.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand. Call list_brands to see them. |
+| `markdown` | string | Yes | The whole draft in Markdown. Front matter at the top is read too. |
+| `title` | string | No | The title. Defaults to the Markdown's `#` heading. |
+| `keyword` | string | No | The search the piece targets. Defaults to the title. |
+| `external_id` | string | No | Your own id for it, like a file path. |
+| `meta_title` | string | No | The title for search results. |
+| `meta_description` | string | No | The description for search results. |
+| `slug` | string | No | The URL slug. |
+
+A keyword that already has a draft is refused with that draft's id, so nothing gets written over by accident.
+
+**Returns** the draft's fields and `created`, which is `false` when it updated a draft that was already there.
+
+### update_draft
+
+<Badge text="Changes data" variant="caution" /> <Badge text="1 task" variant="note" />
+
+Replace a draft's text, or change its title or search details. The old text stays in the version history, so you can bring it back.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand, or when you pass a draft id. |
+| `draft` | string | Yes | The draft's id, or the `external_id` you gave it. list_drafts shows both. |
+| `markdown` | string | No | The whole new text in Markdown. |
+| `title` | string | No | A new title. |
+| `meta_title` | string | No | The title for search results. |
+| `meta_description` | string | No | The description for search results. |
+| `slug` | string | No | The URL slug. |
+
+**Returns** the updated draft's fields.
+
+### score_draft
+
+<Badge text="Read only" variant="success" /> <Badge text="1 task" variant="note" />
+
+Check a draft: a 0 to 100 score, its length against the brief's target, the brief's sections and terms it covers or misses, house style problems, and what to fix first.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand, or when you pass a draft id. |
+| `draft` | string | Yes | The draft's id, or the `external_id` you gave it. list_drafts shows both. |
+
+**Returns** `draft`, `score`, `words`, `target`, `h2s`, `links`, `sections`, `entities`, `style` and `fixes`. See [the score's fields](/api-reference/drafts/#get-draftsidscore).
+
+### add_visuals
+
+<Badge text="Changes data" variant="caution" /> <Badge text="30 tasks" variant="caution" />
+
+Add screenshots, charts and diagrams to a draft where they help the reader, and a featured image when it has none. It runs in the background for a few minutes and only fills parts that have no visual yet. The old text stays in the version history.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand, or when you pass a draft id. |
+| `draft` | string | Yes | The draft's id, or the `external_id` you gave it. list_drafts shows both. |
+
+:::note
+Visuals aren't on for every workspace yet. When they're off for yours, the tool answers `Visuals aren't turned on for this workspace yet.` and uses no tasks.
+:::
+
+**Returns** `draft` (`id`, `title`), `run_id` and `started`. Call `get_draft` to see when the visuals are done.
+
+### publish_draft
+
+<Badge text="Changes your website" variant="danger" /> <Badge text="1 task" variant="note" />
+
+Send a draft to the brand's connected website, as a draft there or live. A live post waits for the piece's date on the Content Plan when that date is still ahead. The server tells the model to confirm with you first.
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand` | string | No | The brand's name, domain or id. Optional when the workspace has one brand, or when you pass a draft id. |
+| `draft` | string | Yes | The draft's id, or the `external_id` you gave it. list_drafts shows both. |
+| `live` | boolean | No | `true` publishes it live. Default false, which sends it as a draft on your site. |
+
+**Returns** `draft` and `result`, a line like `sent to WordPress as a draft`. When no site is connected, `result` says so.
+
 ## Ready-made prompts
 
-The server offers three prompts your AI app can show as shortcuts. Get the list with `prompts/list` and the text with `prompts/get`. Each argument is cut to 200 characters.
+The server offers four prompts your AI app can show as shortcuts. Get the list with `prompts/list` and the text with `prompts/get`. Each argument is cut to 200 characters.
 
 | Prompt | Arguments | Does |
 | - | - | - |
 | `weekly_ai_visibility_report` | `brand` (optional): Brand name or domain | A short client-ready summary of how AI answers talked about the brand this week. |
 | `find_content_gaps` | `brand` (optional): Brand name or domain | Prompts where competitors get named and the brand does not, turned into pieces for the Content Plan. |
 | `competitor_deep_dive` | `competitor` (required): The competitor's name. `brand` (optional): Your brand name or domain | Why one competitor wins in AI answers, and how to beat it. |
+| `write_draft_in_my_voice` | `keyword` (required): The piece's keyword. `brand` (optional): Brand name or domain | Writes an article for a Content Plan piece in your brand's voice, pushes it to Arrowsterr, then scores and fixes it. |
 
 When you leave out `brand`, the text says "my brand".
 
@@ -455,6 +721,13 @@ Find content gaps for {brand}. Use get_prompts to find prompts where the brand i
 
 ```text
 Do a deep dive on {competitor} against {brand} in AI answers. Use get_competitors (overall and per topic), get_prompts, and get_prompt_answers on prompts where {competitor} beats us. Explain what AI says about them, which sites it cites for them, and a plan to win those prompts.
+```
+
+  </TabItem>
+  <TabItem label="write_draft_in_my_voice">
+
+```text
+Write an article on "{keyword}" for {brand}. First call get_brand_voice and get_brief (keyword "{keyword}"). Follow the brief's outline, word target and terms, and every house rule. Write the whole draft in Markdown with one # H1, then call create_draft with keyword "{keyword}". Call score_draft, fix what it lists with update_draft, and stop when the score is 85 or more. Show me the score and the draft's link. Don't publish it.
 ```
 
   </TabItem>

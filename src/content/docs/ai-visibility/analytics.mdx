@@ -1,0 +1,164 @@
+---
+title: "See your Google and AI traffic in one place"
+description: "Use the Analytics page to read Search Console and Google Analytics 4 reports, see visits from AI assistants, find declining pages and refresh them."
+sidebar:
+  label: "Analytics"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+The **Analytics** page brings your Search Console and Google Analytics 4 reports into Arrowsterr. You can see what people search before they find you, which pages AI assistants send visitors to, and which pages need a refresh, all without leaving the app.
+
+Open it from the sidebar, under **Visibility**, then **Analytics**. It's part of AI Visibility. Everyone in the workspace can read the reports, and reading them never uses tasks. Editors, admins and owners can connect Google and act on what they find.
+
+## Connect Google
+
+<Steps>
+
+1. **Sign in**
+
+   Click **Continue with Google** and sign in with the account that can see your Search Console site and GA4 property.
+
+1. **Pick your site and property**
+
+   Choose them under **Google properties**. If you only use one of the two, set the other to **Skip for now**.
+
+1. **Start syncing**
+
+   Click **Start syncing**, and your reports open.
+
+</Steps>
+
+[Connect Google Analytics and Search Console](/integrations/google-analytics/) walks through each step and every error message.
+
+Use the switch by the page title to move between **Search Console** and **Google Analytics**.
+
+## Search Console
+
+This report shows how your site does in Google search. It's a good place to start, because it uses Google's own record of the searches that show your site.
+
+### Pick what to show
+
+| Control | Options |
+| - | - |
+| Dates | **24 hours**, **7 days**, **28 days**, **3 months**, **6 months**, **12 months**, **16 months** or custom dates. It starts on 3 months. |
+| **Search type** | Web, Image, Video, News, Discover or Google News. The same window sets what to compare with: the previous period, the same period last year, or nothing. Click **Apply** to save. |
+| **+ Add filter** | Query, page, country, device or search appearance |
+
+**24 hours** shows only when Google has hourly data for your site.
+
+### Read the numbers
+
+Four tiles sit above the chart: **Total clicks**, **Total impressions**, **Average CTR** and **Average position**. An impression is one time your page showed up in a search, and CTR is the share of those that became a click. Tick a tile to draw it on the chart.
+
+Pins on the chart mark articles you published or refreshed with Arrowsterr, so you can see what happened after each one.
+
+The table below has these tabs:
+
+| Tab | What it helps you see |
+| - | - |
+| **Queries** | The searches that show your site. Hover a row and click **Research →** to look the keyword up. |
+| **Pages** | How each page does. Turn on **GA4 columns** to add sessions, sign-ups and conversion rate. |
+| **Countries** and **Devices** | Where searchers are and what they search on |
+| **Search appearance** | Special results your pages show up in |
+| **Days** | The numbers day by day |
+
+Discover and Google News have no queries, position or search appearance, since Google doesn't share them.
+
+### Research a query
+
+**Research →** opens **Keyword research** beside the report. It shows where you rank now, with the keyword's searches, difficulty, CPC (what advertisers pay for a click), trend and close variations. From there you can:
+
+* Click **Add** next to a variation, or **Add to Calendar**, to plan an article for it
+* Click **Refresh page** to update the page that already ranks, which is often quicker than writing a new one
+
+Each lookup uses 10 tasks, and only editors and up can run one.
+
+## Google Analytics
+
+This report shows what visitors do once they reach your site. Pick **Today**, **7 days**, **28 days**, **3 months**, **6 months**, **12 months** or custom dates. You can compare with the previous period or the previous year, and filter by channel, source and medium, landing page, country, device or event.
+
+A small counter shows how many people were active in the last 30 minutes. Click it to see their pages and countries.
+
+The tiles are **Users**, **Sessions**, **Engagement rate**, **Avg. engagement time**, **Returning users** and **Key events**. Tick the ones you want on the chart. Key events are the actions you mark as important in Google Analytics, such as a sign-up.
+
+| Tab | What it shows |
+| - | - |
+| **Traffic sources** | Where visits come from. **AI assistants** has its own row, and it opens to show each assistant. |
+| **AI referrals** | The visits AI sends you, by assistant and by page |
+| **Landing pages** | The first page of each visit. Turn on **Search Console columns** to add Google clicks and position. |
+| **Declining pages** | Pages losing visits, with the search that slipped the most |
+| **Published content** | How your articles from Arrowsterr are doing: **New**, **Growing** or **Declining** |
+| **Pages**, **Key events**, **Countries** and **Devices** | The rest of your site's numbers |
+
+### See which pages AI sends people to
+
+Open **AI referrals**. At the top you'll see your visits from AI, their share of all visits, and how long those visitors stay. The chart draws a line for each assistant.
+
+Each landing page also shows "Cited in N tracked prompts" or "Not cited". Click **Prompts** to see which of your tracked prompts cite the page, and which AIs do it. That connects a visit back to the answer behind it, so you know what's working.
+
+:::note
+Some people read an AI answer and visit you later by typing your address, and Google Analytics can't tell those apart. Your real number of visits from AI may be higher than this tab shows.
+:::
+
+### Refresh a declining page
+
+A page lands in **Declining pages** when it had at least 10 sessions in the earlier period and has lost 10% or more since. You need a comparison turned on to see it. **Top declining query** shows the search that slipped, with its position before and after.
+
+Click **Refresh** on a row to send the page to Zippie. You review the changes before anything goes live. A refresh uses 100 tasks, and only editors and up can start one.
+
+:::tip
+Start with a page that has a clear declining query. You'll know which question the page stopped answering well, so the refresh has something specific to fix.
+:::
+
+## Search, sort and export
+
+Every table has a search box and **+ Filter table**, and you can click a column to sort by it. To take the numbers with you, click **Export**, then **This table as CSV**. The file holds every row in the order you sorted, including the ones on other pages.
+
+## Common questions
+
+<details>
+<summary>How fresh are the numbers?</summary>
+
+Most date ranges end yesterday, because Google's numbers for today aren't complete. Arrowsterr asks Google again after up to 3 hours, or 20 minutes for **Today** and **24 hours**. The report shows when it was last updated.
+
+</details>
+
+<details>
+<summary>Why does it say "Google didn't answer just now"?</summary>
+
+Google was slow or busy, so you're seeing the numbers Arrowsterr saved in its last daily sync. Try again in a few minutes.
+
+</details>
+
+<details>
+<summary>Why are Key events empty?</summary>
+
+Your GA4 property has no key events yet. Click **Set up** in the note to mark one in Google Analytics, such as a form or a sign-up. They help you see which visits turn into customers.
+
+</details>
+
+<details>
+<summary>Where did rank tracking go?</summary>
+
+Your positions on Google are in the **Search Console** report now. Open **Queries** to see your average position for each search, and compare two periods to see what moved.
+
+</details>
+
+<details>
+<summary>Why don't I see AI assistants in my traffic?</summary>
+
+No visit in the period came from an AI site Arrowsterr knows. The [list of AI sites](/integrations/google-analytics/#what-you-see-after-you-connect) shows which ones count. Try a longer date range, since visits from AI often start small.
+
+</details>
+
+## Related
+
+A good next step is to open **AI referrals** and see which page AI likes best. It's a handy model for your next article.
+
+<CardGrid>
+  <LinkCard title="Google Analytics" href="/integrations/google-analytics/" description="Connect Google and fix sign-in errors." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Read the answers that cite your pages." />
+  <LinkCard title="Visitor Identification" href="/ai-visibility/visitor-identification/" description="See which companies visit your site." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="Plan the pages you want to rank next." />
+</CardGrid>

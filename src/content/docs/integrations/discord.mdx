@@ -1,0 +1,128 @@
+---
+title: "Send Arrowsterr AI visibility alerts to Discord"
+description: "Connect a Discord channel with a webhook and get a message when your brand's AI visibility moves or a competitor overtakes you. On Pro and up."
+sidebar:
+  label: "Discord"
+  order: 11.2
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Discord alerts tell your team when AI starts or stops naming you, right where you already talk. This page shows how to connect one channel for the whole workspace, what a message looks like, and how to fix a test that doesn't arrive. Discord alerts are on Pro and up. Only admins can connect or disconnect Discord.
+
+## What Discord gets
+
+After each brand's daily check, Arrowsterr compares today's AI visibility with the last check. It posts to Discord when:
+
+- the brand's AI visibility rose or fell by at least the alert size, or
+- a competitor that was at or below the brand is now above it.
+
+Only the AIs checked on both days are compared, since some AIs run weekly.
+
+A message looks like this:
+
+> **Acme: AI visibility dropped**
+> • AI visibility fell 7 points, to 34%
+> • Competitor A overtook you: 38% vs your 34%
+
+Messages come from a sender named **Arrowsterr**, and they never ping anyone. [AI Shopping](/ai-visibility/ai-shopping/) alerts go to the same channel, and Zippie can post there on a schedule too. See [Automations](/zippie/automations/).
+
+## Create a Discord webhook
+
+Arrowsterr posts through a webhook, which is a private address Discord gives you for one channel. It can post to that channel, and it can't read your messages or files.
+
+<Steps>
+
+1. **Open the channel settings**
+
+   In Discord, open the channel settings, then **Integrations**, then **Webhooks**.
+
+1. **Create a webhook**
+
+   Create a new webhook for the channel.
+
+1. **Copy its URL**
+
+   Copy the webhook's address. It starts with `https://discord.com/api/webhooks/`.
+
+</Steps>
+
+## Connect Discord
+
+<Steps>
+
+1. **Open Integrations**
+
+   In Arrowsterr, go to **Settings**, then **Integrations**.
+
+1. **Open the Discord window**
+
+   In the **Discord** card, click **Connect**.
+
+1. **Paste the webhook**
+
+   Paste the address into **Webhook URL** and click **Connect and send a test**. The button reads **Testing...** while it sends.
+
+1. **Check Discord**
+
+   When the window says "Discord is connected", look for the test message in your channel and click **Done**. The card now shows **Connected**.
+
+</Steps>
+
+The test message reads **Arrowsterr is connected**, with the line "You'll get a message here when your AI visibility moves or a competitor overtakes you."
+
+## One channel for every brand
+
+Discord has one channel for the whole workspace. It gets the alerts for every brand, including brands that have their own Slack channel. If you'd like each brand in its own channel, try [Slack](/integrations/slack/), which can do that.
+
+## Choose the alert size
+
+The alert size is how many points AI visibility has to move before you hear about it. It starts at 5 points, and a competitor passing you sends an alert at any size.
+
+Each brand can have its own size. Go to **Settings**, then under **Brand** open **Slack and alerts**, and pick 3, 5, 10 or 15 points in **Alert size**. It applies to every place your alerts go. A good rule is to start at 5 and go higher if the channel gets noisy.
+
+## Disconnect
+
+In **Settings**, then **Integrations**, find the **Discord** card and click **Disconnect**. The box asks "Stop sending alerts to Discord?" Click **Disconnect** again. You can also delete the webhook in Discord.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Something went wrong. Try again." right after you paste an address | Check that it starts with `https://discord.com/api/webhooks/`. Any other address is turned down |
+| "We couldn't find that. It may have been moved or deleted." | Discord doesn't know this webhook anymore. Make a new one and paste it |
+| "Discord didn't accept that webhook. Check the URL. Try again. (Ref ...)" | Copy the whole address again. If it still fails, make a new webhook |
+| "Slack, Zapier and the API are on Pro and up." | Discord alerts are part of the same set of features. Upgrade on [Plans and billing](/workspace/plans-and-billing/) |
+
+## FAQ
+
+<details>
+<summary>Why didn't I get an alert today?</summary>
+
+Visibility probably moved less than the alert size, and no competitor passed the brand. It can also be the brand's first check, so there's nothing to compare yet.
+
+</details>
+
+<details>
+<summary>Can I keep Slack on too?</summary>
+
+Yes. Each app you connect gets the alerts, so you can use Discord and Slack side by side.
+
+</details>
+
+<details>
+<summary>Why don't I see the Discord card?</summary>
+
+Your workspace is probably below Pro. On Starter and during the trial, **Integrations** shows one note called **Slack, Teams and Discord alerts** in its place.
+
+</details>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Alerts" description="Every kind of alert, and what triggers it." href="/ai-visibility/alerts/" />
+  <LinkCard title="Slack" description="Alerts in Slack, with a channel for each brand." href="/integrations/slack/" />
+  <LinkCard title="Microsoft Teams" description="The same alerts in a Teams channel." href="/integrations/microsoft-teams/" />
+</CardGrid>
+
+Once the test message lands, you're all set. The next time your AI visibility makes a real move, your team will hear about it here.

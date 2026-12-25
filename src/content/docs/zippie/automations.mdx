@@ -1,0 +1,121 @@
+---
+title: "Put Zippie to work on a schedule"
+description: "Build automations that ask Zippie to do a job on a schedule or when something happens, then send the answer by email or to your team chat."
+sidebar:
+  label: "Automations"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+An automation asks Zippie to do a job without you having to remember it. For example, it can review your AI visibility every Monday and email you the answer, or tell your team when a competitor passes you. You'll find them in the sidebar under **Zippie Training**, as **Automations**.
+
+## Build one
+
+<Steps>
+
+1. **Start it**
+
+   Click **New automation**, or pick a ready-made one: **Competitor teardown**, **Weekly AI check**, **When visibility drops** or **Check new pages**.
+
+1. **Choose when it runs**
+
+   Pick a schedule, an event or a button. The choices are below.
+
+1. **Add the steps**
+
+   Every automation needs at least one **Ask Zippie** step, because that's what makes the answer the other steps send.
+
+1. **Try it**
+
+   Click **Run** and read the result in the **Runs** tab. It's easier to fix the instructions now than after it has emailed the whole team.
+
+1. **Click Turn on**
+
+   From then on, it runs by itself. You can click **Turn off** whenever you like.
+
+</Steps>
+
+An automation saves itself as you build it.
+
+## When it runs
+
+| Choice | How it works |
+| - | - |
+| **When I press Run** | It waits for you. This suits jobs you do now and then. |
+| **On a schedule** | Every day, weekdays, every week or every month, on the hour, in the time zone you pick |
+| **When something happens** | It starts after one of the events below, for every brand or for one you choose |
+
+You can start an automation from any of these events:
+
+* After the daily AI check
+* When AI visibility moves or a competitor passes you
+* When a content brief is ready
+* When a page goes live on your site
+* When a draft comes in from outside
+* When an outside draft changes
+* When AI Shopping spots a problem
+
+## What it does
+
+| Step | What to set |
+| - | - |
+| **Ask Zippie** | Your **Instructions**, up to 4,000 characters, and a **Skill** if you want one |
+| **Wait** | Hours or days, up to 30 days |
+| **Send email** | Who gets it: you, the workspace's admins or everyone in the workspace. You can also write the subject. |
+| **Post to team chat** | Posts to Slack, Microsoft Teams or Discord. An admin connects it first in **Settings > Integrations**, on Pro and up. Without it, this step is skipped. |
+
+Email and chat steps send Zippie's latest answer. A long answer is shortened in chat, with a link to the rest.
+
+Write the instructions as if you were handing the job to a teammate who can't ask you questions. Say which brand and dates you mean, and what you'd like to see at the end, so the answer is useful the first time.
+
+## Check your runs
+
+The **Runs** tab shows the last 30, each marked as done, failed or waiting. Click **Show steps** to see how far one got, or **Open chat** to read the answer and ask more about it. The same answers are in the sidebar, under **Automation runs**.
+
+## Limits and tasks
+
+| Limit | Value |
+| - | - |
+| Automations in a workspace | 25 |
+| Steps in an automation | 12 |
+
+Each **Ask Zippie** step uses 3 tasks every time it runs, plus the cost of any bigger job it starts. A daily automation with one step uses about 90 tasks a month, so weekly is often a good place to start. Waiting, email and chat steps don't use tasks.
+
+## Who can do what
+
+Everyone in the workspace can create and run automations. Only the person who made one, or an editor, can change it.
+
+An automation works with the access of the person who made it, turned it on or pressed **Run**. If that person leaves the workspace, it turns off, and someone else can turn it back on.
+
+## Common questions
+
+<details>
+<summary>Why can't I turn mine on?</summary>
+
+Check that it has an **Ask Zippie** step with instructions. Without one, you'll see "Add an Ask Zippie step, so there's something to send."
+
+</details>
+
+<details>
+<summary>How is this different from Email reports?</summary>
+
+An email report sends the same set of numbers each time. An automation sends Zippie's answer, so you choose the question. See [Reports](/reports/reports/).
+
+</details>
+
+<details>
+<summary>I need more than 25. What can I do?</summary>
+
+Delete one you no longer use to make room. You can also put related questions into one automation, since each can have up to 12 steps.
+
+</details>
+
+## Related
+
+**Weekly AI check** is a friendly first one to try, because it gives you a short update to read each week. Enjoy the time you get back!
+
+<CardGrid>
+  <LinkCard title="Skills" href="/zippie/skills/" description="Find a job to put on a schedule." />
+  <LinkCard title="Chat with Zippie" href="/zippie/zippie/" description="Try your instructions in a chat first." />
+  <LinkCard title="Slack" href="/integrations/slack/" description="Connect Slack for team chat steps." />
+</CardGrid>

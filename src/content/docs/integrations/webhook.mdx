@@ -8,23 +8,23 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to publish Arrowsterr articles to a site that has no built-in integration. Arrowsterr sends each article to an address on your site as JSON, and your code saves it. It covers the connect steps, the exact payload, how to check the signature, how to disconnect, and what each error means. The webhook works on every plan. Only admins can connect or disconnect it.
+This page shows how to publish Arrowsterr articles to a site that has no built-in integration. Arrowsterr sends each article to an address on your site as JSON, and your code saves it. It covers the connect steps, the exact payload, how to check the signature, how to disconnect, and what each error means. The webhook works on every plan with SEO Research. Only admins can connect or disconnect it.
 
 :::note
-This page is about publishing articles. To get events like daily results and visibility alerts in your own tools, see [API and webhooks](/developers/api/).
+This page is about publishing articles. Arrowsterr can also send events to your own tools: `daily.result`, `visibility.alert`, `brief.ready`, `post.published`, `draft.created`, `draft.updated` and `shopping.alert`. Those are set up with the API on Pro and up. See [Webhook events](/api-reference/webhooks/).
 :::
 
 ## Connect your webhook
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
 
 1. **Pick Webhook**
 
-   Under **Connect where you publish**, find **Webhook** and click **Connect**.
+   Find **Webhook** in the list and click **Connect**.
 
 1. **Paste your address**
 
@@ -88,7 +88,7 @@ Your site can answer with JSON like this:
 ```
 
 - Arrowsterr saves the `id` and sends it back on every update, so your code can change the same post.
-- If you send a `url` that starts with `http`, the Publish panel shows it as the post's link.
+- If you send a `url` that starts with `http`, the **Publish** window shows it as the post's link.
 - If you send no `id`, Arrowsterr keeps the last one, or uses the slug.
 
 ## Check the signature
@@ -114,32 +114,35 @@ export function signatureOk(rawBody, header, secret) {
 | **Publish now** | One request with `status: "published"` |
 | **Schedule** | A request with `status: "draft"` now, then an `update` with `status: "published"` at the time you picked, with the article as it is then |
 
-To update a post, publish again or click **Sync to CMS** on the draft. Once a post is live, the panel only offers **Live**.
+To update a post, open the article and click **Update**, or **Publish** if it isn't live yet. Once a post is live, **Publish as** only offers **Live**.
 
 ## Disconnect
 
-In **Integrations**, find the webhook under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Arrowsterr stops sending articles. Posts your site already saved stay.
+In **Publishing sites**, find the webhook under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Arrowsterr stops sending articles. Posts your site already saved stay.
 
 ## Troubleshooting
 
 | Message | What to do |
 | - | - |
-| "Webhook said no: Use an https address on the public internet." | Use an `https` address. Private network addresses are blocked |
-| "Webhook said no: Not a valid address." | Check the address for typos |
-| "Webhook said no: The address redirected. Use the final address." | Paste the address the redirect goes to |
-| "Webhook said no: That domain doesn't exist." | Check the domain name |
-| "Webhook said no: That address points to a private network." | Use a public address |
-| "Webhook said no: It took too long to answer." | Make your endpoint answer within 20 seconds |
-| "Webhook said no: It couldn't be reached." | Check that your server is up and open to the internet |
-| "Webhook said no: The site answered 401." | Your site turned down the test. Check your signature code and secret |
-| "Could not publish: The site answered 500: ..." | Your code returned an error. The text after the status is the start of your site's reply |
+| "Use an https address on the public internet." | Use an `https` address. Private network addresses are blocked |
+| "Not a valid address." | Check the address for typos |
+| "The address redirected. Use the final address." | Paste the address the redirect goes to |
+| "That domain doesn't exist." | Check the domain name |
+| "That address points to a private network." | Use a public address |
+| "It took too long to answer." | Make your endpoint answer within 20 seconds |
+| "It couldn't be reached." | Check that your server is up and open to the internet |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | Your site answered the test with a 401. You're still signed in to Arrowsterr, so there's no need to sign in again. Check your signature code and secret |
+| "You don't have access to this. Ask a workspace admin." | Your site answered with a 403. Check what your code or firewall blocks |
+| "We couldn't find that. It may have been moved or deleted." | Your site answered with a 404. Check the path in the address |
+| "Webhook didn't accept these details. Check them. Try again. (Ref ...)" | Your site answered with another error status. Your own server logs will usually say why |
+| "Couldn't publish. Try again. (Ref ...)" | Your code returned an error status. Check your server logs for the request |
 
 ## FAQ
 
 <details>
 <summary>Does Arrowsterr retry a failed publish?</summary>
 
-A failed **Publish now** shows the error in the Publish panel, so you can publish again. A scheduled publish that fails is tried again by Arrowsterr's job queue.
+A failed **Publish now** shows the error in the **Publish** window, so you can publish again. A scheduled publish that fails is tried again by Arrowsterr's job queue.
 
 </details>
 

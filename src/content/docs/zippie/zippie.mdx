@@ -1,0 +1,141 @@
+---
+title: "Get work done with Zippie"
+description: "Chat with Zippie to read your AI visibility, check your site, write drafts and prepare fixes. See what it can do, which files it reads and what it costs."
+sidebar:
+  label: "Chat with Zippie"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+Zippie is the assistant built into Arrowsterr. You ask in your own words, and it reads your data, checks your site or starts the work for you. That way you can get an answer without knowing which page holds it.
+
+## Start a chat
+
+Click **New chat** at the top of the sidebar. You can type a question, or pick one of the suggestions if you're not sure where to begin.
+
+Zippie is on every other page too. Type in the **Ask Zippie anything** bar at the bottom, or click **Ask Zippie** at the top to open a panel beside your work. Zippie knows which page you're on, so you can ask "why did this drop?" and it knows what "this" is. If your question is about something else, click the × on the page's chip first.
+
+* Press Enter to send, and Shift + Enter for a new line.
+* Type **/** to pick a [skill](/zippie/skills/), which is a ready-made job.
+* After an answer, **Follow-ups** suggests what to ask next.
+
+A message can be up to 4,000 characters.
+
+## What Zippie can do
+
+| Job | For example |
+| - | - |
+| Explain your numbers | "Where are we losing to competitors in ChatGPT?" |
+| Check a site or a page | "Audit my homepage" or "Can ChatGPT read my site?" |
+| Work on your Content Plan | "Add these five keywords to the plan for next month" |
+| Write | "Write the article for best crm for startups" |
+| Improve a draft | "Make the intro shorter and add a section on pricing" |
+| Refresh a live page | "Refresh our pricing guide so it wins back clicks" |
+| Prepare fixes for your site | "Write alt text for the images that don't have any" |
+
+What Zippie can see depends on what you've connected. For example, it reads clicks and visits once Search Console and Google Analytics are set up. The plug icon in the message box shows what's connected and helps you add the rest.
+
+It also helps to be specific. Name the page, the keyword or the dates you care about, because Zippie can then skip the guessing and get to your answer sooner.
+
+## You approve every change
+
+Zippie prepares changes, and you decide what happens to them. Edits to an outline or a draft appear as a card with the old and the new text, and nothing changes until you click **Apply**.
+
+Fixes for your live site work in a similar way.
+
+<Steps>
+
+1. **Ask for the fix**
+
+   Zippie can prepare image alt text, SEO titles and meta descriptions, structured data, FAQ sections and internal links.
+
+1. **Read each change**
+
+   Click **Approve** or **Skip** on each one, or use **Approve all** when they all look right.
+
+1. **Apply them**
+
+   Click **Apply** and confirm. If you change your mind, **Undo** puts the old version back.
+
+</Steps>
+
+These fixes work on WordPress and Ghost sites for now, and they need a plan with SEO Research. On WordPress, SEO titles, meta descriptions and structured data also need the [Arrowsterr Connector plugin](/content/publishing/#the-wordpress-plugin).
+
+## Share a file
+
+Click **Attach a file**, or paste a screenshot into the message box. Zippie reads it and uses it in the answer.
+
+| Limit | Value |
+| - | - |
+| Files in one message | Up to 5 |
+| Size | Up to 10 MB each |
+| Documents | PDF (scanned pages too), Word (.docx), text, Markdown and HTML |
+| Data | Excel (.xlsx, .xlsm), CSV, JSON and XML |
+| Images | PNG, JPG, WebP and GIF |
+
+If it's something Zippie should always know, like a price list, try adding it to [Knowledge](/zippie/knowledge/) instead. You'll only need to share it once.
+
+## Tasks
+
+Each message uses 3 tasks. Reading your Arrowsterr data is included in that. Bigger jobs add their own cost:
+
+| Job | Extra tasks |
+| - | - |
+| Write a new article | 200 |
+| Refresh a live page | 100 |
+| Research the top 10 results for a keyword | 20 |
+| Image alt text | 2 for each image |
+| SEO titles and meta descriptions | 1 for each page |
+| Structured data | 1 for every 10 pages |
+| FAQ sections | 5 for each page |
+| Internal links | 3 for each page |
+
+See [Plans and billing](/workspace/plans-and-billing/) for how many tasks your plan has.
+
+## Find your chats
+
+Your chats are listed in the sidebar, with the newest ones under **Recents**. Chats about articles are grouped under **Content writing**, and answers from your [automations](/zippie/automations/) are under **Automation runs**. Use **Search chats** to find an older one.
+
+Open a chat's menu to **Pin**, **Rename**, **Copy link**, **Archive** or **Delete** it. Only the person who started a chat, or an editor, can change it.
+
+:::note
+Everyone in your workspace can see its chats. That makes it easy to share an answer, but keep it in mind before you paste anything private.
+:::
+
+## Who can do what
+
+Everyone in the workspace can chat with Zippie, viewers included. Editors, admins and owners can also have it write, change the Content Plan and prepare fixes.
+
+## Common questions
+
+<details>
+<summary>Can Zippie publish without asking me?</summary>
+
+No. In a chat, Zippie can get an article ready, and then you pick the site and click **Publish**. If you'd like articles to go out on a schedule, you can turn on [Autopilot](/content/agentic-writer/#let-autopilot-write-for-you) yourself.
+
+</details>
+
+<details>
+<summary>Can Zippie use my other apps?</summary>
+
+An admin can connect apps such as Google Drive or Notion in **Settings > Integrations**. Zippie asks before it writes anything to them.
+
+</details>
+
+<details>
+<summary>Can Zippie be wrong?</summary>
+
+It can, like any AI. It works from your real data when it can, but it's a good habit to check important facts before you share or publish them.
+
+</details>
+
+## Related
+
+To get better answers from day one, try giving Zippie a page or two about your business next. Enjoy the help!
+
+<CardGrid>
+  <LinkCard title="Knowledge" href="/zippie/knowledge/" description="Teach Zippie about your business." />
+  <LinkCard title="Skills" href="/zippie/skills/" description="Run a ready-made job, or write your own." />
+  <LinkCard title="Automations" href="/zippie/automations/" description="Have Zippie work on a schedule." />
+  <LinkCard title="AI Writer" href="/content/agentic-writer/" description="See how articles get written." />
+</CardGrid>

@@ -1,6 +1,6 @@
 ---
 title: "Arrowsterr FAQ: answers to common questions"
-description: "Answers to common Arrowsterr questions about prompts, checks, visibility numbers, competitors, content, reports, tasks, billing, your team and the MCP server."
+description: "Answers to common Arrowsterr questions about prompts, checks, visibility numbers, competitors, content, reports, tasks, billing, your team and Zippie."
 sidebar:
   label: "FAQ"
   order: 2
@@ -106,7 +106,21 @@ The prompt is past your plan's limit, usually after a downgrade. Daily checks sk
 <details>
 <summary>Can I see the visits AI sends to my site?</summary>
 
-Yes. Connect Google Analytics 4 under **Settings**, then **Brand**, then **Google Analytics**. The **Sources** page then adds an **AI visits** column on the **Owned** tab. See [Connect your site](/get-started/connect-your-site/).
+Yes. Open **Analytics** under **Visibility** and connect Google Analytics 4. The **AI referrals** tab then lists the pages AI assistants send people to, with how many of your tracked prompts cite each one. See [Analytics](/ai-visibility/analytics/).
+
+</details>
+
+<details>
+<summary>Can I see which sites AI cites?</summary>
+
+Yes, in three places. Click a prompt to see its **Linked sites** for each AI. Click a competitor to see the **Top sources** behind it. For the full list, ask Zippie, or use the `get_cited_sources` tool from Claude or ChatGPT. See [Get cited by the sites AI trusts](/recipes/get-cited-by-the-sites-ai-trusts/).
+
+</details>
+
+<details>
+<summary>Can I see which companies visit my site?</summary>
+
+Yes. **Visitor Identification** shows the companies that visit, the pages they read and who filled in a form. You add one line of code to your site to turn it on. See [Visitor Identification](/ai-visibility/visitor-identification/).
 
 </details>
 
@@ -120,9 +134,9 @@ Every plan with SEO Research, Starter included, has the AI Writer and the Conten
 </details>
 
 <details>
-<summary>Does Regenerate use more tasks?</summary>
+<summary>Does writing an article again use more tasks?</summary>
 
-No. Writing an article again is free. Only a piece's first draft uses 200 tasks. If you edited the draft by hand, Arrowsterr asks before it replaces your edits.
+Only a piece's first draft uses 200 tasks. Writing the same piece again uses none of those. If you ask for it in Zippie, the message itself uses 3. A new draft replaces the old one, so check for edits you want to keep first.
 
 </details>
 
@@ -136,14 +150,28 @@ There is no monthly article cap. Each article uses 200 tasks. Buy a task pack wh
 <details>
 <summary>Which sites can Arrowsterr publish to?</summary>
 
-WordPress, Webflow, Framer, Shopify, HubSpot, Ghost and Wix, or a webhook to your own code. Only admins can connect a site. See [Publishing](/content/publishing/).
+WordPress, Webflow, Framer, Shopify, HubSpot, Ghost, Wix, Contentful, Sanity and Strapi, or a webhook to your own code. Only admins can connect a site. See [Publishing](/content/publishing/).
 
 </details>
 
 <details>
 <summary>How often can I refresh my Content Plan?</summary>
 
-The first plan is free on every plan that has the Content Plan. After that, you can click **Refresh plan** once every 30 days. The trial does not include refreshes. Until then, the button shows the next refresh date.
+The first plan is free on every plan that has the Content Plan. After that, you can refresh it once every 30 days. On **Content plan**, click **Add piece**, then **Refresh my plan**. Until then, the same spot shows the next refresh date. The trial does not include refreshes.
+
+</details>
+
+<details>
+<summary>Can I bring in articles I wrote somewhere else?</summary>
+
+Yes. On **Content plan**, click **Add piece**, then **Upload a draft**. You can bring in a Word, Markdown, HTML or text file, a Google Doc, a Google Drive folder or a page on the web. Your own AI can also send drafts through the MCP server or the API. See [Import drafts](/content/import-drafts/).
+
+</details>
+
+<details>
+<summary>Can Arrowsterr show me a site's backlinks?</summary>
+
+Yes. Open **Research**, then **Backlinks**, and type any site. You see its authority score, the sites that link to it, broken backlinks and more. Each lookup uses 10 tasks. See [SEO Research](/organic-research/research/).
 
 </details>
 
@@ -159,14 +187,37 @@ Yes, on Agency. White-label reports use the brand's Brand Kit, with nothing that
 <details>
 <summary>Can I add a password to a share link?</summary>
 
-Yes, on Pro and up. On the **Links** tab, open **Link settings** and turn on **Protect this link**. Add a **Password** and an **Expires** date.
+Yes, on Pro and up. Go to **Settings**, then **Jobs**, then **Imports and exports**, and open the **Shared links** tab. Click **Settings** next to the link, turn on **Protect this link**, and add a **Password** or an **Expires** date.
 
 </details>
 
 <details>
-<summary>Which plans can schedule reports?</summary>
+<summary>Can I email a report on a schedule?</summary>
 
-Every plan. Starter has 2 schedules, Pro has 10, and Agency and Enterprise have no limit.
+Yes, on every plan. Under **Zippie Training**, open **Email reports** and click **New email report**. Your **Prompts** and **Competitors** pages go out as PDFs every week or month. Starter has 2 email reports, Pro has 10, and Agency and Enterprise have no limit.
+
+</details>
+
+## Zippie
+
+<details>
+<summary>What can Zippie do?</summary>
+
+Zippie is the assistant in the app. It answers questions from your data, runs research, writes outlines and articles, and changes your plan when you approve it. Click **New chat** to start, and type `/` to pick a skill. Each message uses 3 tasks. See [Zippie](/zippie/zippie/).
+
+</details>
+
+<details>
+<summary>How do I teach Zippie about my business?</summary>
+
+Open **Zippie Training**, then **Knowledge**. Type your website and Zippie writes down what you sell, who buys it and who you compete with. You can also add files, links and your own pages. See [Knowledge](/zippie/knowledge/).
+
+</details>
+
+<details>
+<summary>Can Zippie work on its own?</summary>
+
+Yes. An automation runs Zippie on a schedule, when something happens such as a visibility drop, or when you press **Run**. It can email the answer or post it to Slack, Teams or Discord. See [Automations](/zippie/automations/).
 
 </details>
 
@@ -178,7 +229,7 @@ Every plan. Starter has 2 schedules, Pro has 10, and Agency and Enterprise have 
 From $19 a month (one toolset) or $29 with both. Every plan starts with a 7-day free trial, no card.
 
 * **Starter:** $29 a month ($25 billed yearly) with both toolsets, or $19 with one. 25 prompts checked daily, 1,200 tasks (about 6 articles), 2 brands and 2 seats.
-* **Pro:** $89 a month ($76 billed yearly), or $59 with one toolset. 75 prompts, 4,000 tasks, 5 brands, 5 seats, plus Slack, Zapier and the API.
+* **Pro:** $89 a month ($76 billed yearly), or $59 with one toolset. 75 prompts, 4,000 tasks, 5 brands, 5 seats, plus Slack, Teams, Discord, Zapier and the API.
 * **Agency:** $249 a month ($212 billed yearly), or $159 / $169 with one toolset. 200 prompts, 12,000 tasks, 25 brands, 15 seats and white-label reports.
 * **Enterprise:** from $1,500 a month.
 
@@ -189,7 +240,7 @@ See [Plans and billing](/workspace/plans-and-billing/) for every limit.
 <details>
 <summary>What is a task?</summary>
 
-Tasks pay for SEO Research, the AI Writer, MCP and skills. Each action costs a set number: an MCP call is 1, a Zippie message is 3, a keyword lookup is 10 and an article is 200. Tracking your prompts never uses tasks.
+Tasks pay for SEO Research, the AI Writer, Zippie and MCP. Each action costs a set number: an MCP call is 1, a Zippie message is 3, a keyword lookup is 10 and an article is 200. Tracking your prompts never uses tasks.
 
 </details>
 
@@ -224,7 +275,7 @@ They stay saved. Charts and tables reach back as far as your plan allows, and ol
 <details>
 <summary>How do I cancel?</summary>
 
-Go to **Settings**, then **Workspace**, then **Plans & billing**, and click **Cancel plan**. The workspace goes read-only until someone picks a plan. Nothing is deleted.
+Go to **Settings**, then **Workspace**, then **Plans & billing**, and click **Invoices & payment**. An admin can cancel the plan there. When it ends, the workspace goes read-only until someone picks a plan. Nothing is deleted.
 
 </details>
 
@@ -240,7 +291,7 @@ An **Owner** has full control. An **Admin** invites people, changes roles and re
 <details>
 <summary>Can my team join without an invite?</summary>
 
-Yes. An admin can turn on **Join with a company email** under **Settings**, then **Workspace**, then **Identity and access**. Anyone who signs up with an email at your company's domain then joins on their own. They still need a free seat.
+Yes. An admin can turn on **Email domain access** under **Settings**, then **Workspace**, then **Identity and access**. Anyone who signs up with an email at your company's domain then joins on their own. They still need a free seat. The admin has to use a company email too.
 
 </details>
 
@@ -256,6 +307,6 @@ The MCP server is on every plan. The API and webhooks are on Pro and up. See [MC
 <details>
 <summary>Is there a limit on MCP calls?</summary>
 
-Yes. The server takes up to 60 tool calls a minute, and each call uses 1 task. `keyword_research` uses 10 tasks, or none when the same search ran in the last 30 days.
+Yes. The server takes up to 60 tool calls a minute, and most calls use 1 task. `keyword_research` and `domain_overview` use 10 tasks, or none when the same search ran in the last 30 days.
 
 </details>

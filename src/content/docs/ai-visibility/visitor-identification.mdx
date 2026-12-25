@@ -1,0 +1,144 @@
+---
+title: "See which companies visit your site"
+description: "Add one line of code to see the companies that visit your site, what they read, whether AI sent them, and which accounts look ready to buy."
+sidebar:
+  label: "Visitor Identification"
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+Visitor Identification shows you the companies on your site, what they read and who filled in your forms. Each company gets a score, so you can see who is getting close to buying and reach out while they still have you in mind.
+
+Open it from the sidebar, under **Visibility**, then **Visitor Identification**. It comes with every plan that has AI Visibility. Everyone in the workspace can read it, and editors, admins and owners can set it up.
+
+## Set it up
+
+You'll add one line of code to your site, which takes about 5 minutes. If someone else looks after your site, you can email it to them from the same screen.
+
+<Steps>
+
+1. **Type your website**
+
+   Click **Set up Visitor Identification** if the setup isn't open already. Under **What's your website?**, check the address and click **Continue**.
+
+1. **Say what it's built with**
+
+   Pick WordPress, Shopify, Webflow, Wix, Squarespace, Framer, Google Tag Manager or **Something else**. Arrowsterr looks at your site first, and marks its best guess **Found**.
+
+1. **Choose who adds the tag**
+
+   Pick **Add it myself** or **Email my developer**. Your developer gets the tag and a note on where it goes.
+
+1. **Add the tag**
+
+   Click **Copy code**, follow the steps for your site builder, then click **I've added it**. If your site already has the Arrowsterr tag, swap it for this one.
+
+1. **Check that it's live**
+
+   Click **Check now**. Publishing can take a few minutes, so try again shortly if the tag isn't found the first time.
+
+</Steps>
+
+New visits show up seconds after the tag is live. To see the code again later, click **Show the tag** at the top of the page. **Change site** moves it to a new domain.
+
+## Read the page
+
+The page covers the last 30 days, or the newest 2,000 visits on a busy site. Five numbers sit at the top:
+
+| Number | What it counts |
+| - | - |
+| **Visits** | One visitor on one day |
+| **Companies** | Companies Arrowsterr could match to a visit |
+| **Sent by AI** | Visits that came from an AI assistant |
+| **Filled a form** | Visits where someone left their email |
+| **Ready to buy** | Companies with a score of 60 or more |
+
+Below them, **Visits by day** splits visits from AI and the rest, **Countries** shows where visitors are, and **Sources** shows how they found you. Click a country or a source to see only those visits.
+
+Then pick a tab:
+
+* **Accounts** lists each company with its score, stage, people, visits and last visit. It's the best place to decide who to contact first.
+* **Stages** puts the same companies on a board, from **Aware** to **Ready to buy**.
+* **Visits** lists every visit. Use the filter to show only the ones that filled a form, have a company, came from AI or are unknown.
+
+Click a company to see its journey: every visit, the pages it read, and what added to its score. Click a visit to see each page and the time spent on it.
+
+## How the score works
+
+Each company has a score out of 100. It adds up the things people do before they buy:
+
+| What they did | Points |
+| - | - |
+| Asked for a demo | 30 |
+| Filled a form | 20 |
+| Saw the demo page | 15 |
+| Saw pricing | 12 |
+| Another person from the team visited | 10 |
+| Compared you with another tool | 8 |
+| Came back on another day | 6 |
+| Found you through AI | 3 |
+| Read other pages | 1 each, up to 10 |
+
+Points halve every 14 days, so a company that looked last month doesn't crowd out one that looked this morning. **Ready to buy** starts at 60 and **Engaged** at 30. Everyone else is **Aware**.
+
+## How companies and people are matched
+
+Arrowsterr looks up which company owns the network a visit came from. It only names a company when one company clearly owns that network. Internet providers and cloud hosts never count, and neither does your own domain.
+
+That means many visits stay **Unknown visitor**, for example when someone browses from home or on their phone. That's normal, and it keeps the names you do see worth trusting.
+
+A person's name shows only when they fill in a form on your site with their email. A work email also names their company. Arrowsterr never reads password forms, and you can leave any other form out by adding `data-arrowsterr-ignore` to it.
+
+:::note
+Arrowsterr looks up to 3,000 new networks a month for each workspace. Visits after that still count, and show without a company name.
+:::
+
+## Privacy
+
+* The tag sets no cookies.
+* To find the company, Arrowsterr checks the visitor's IP address (the number that identifies their network) with a company lookup provider. The address itself isn't stored. A scrambled copy that can't be read back is kept for 30 days, so the same network isn't looked up twice.
+* Visits are deleted after 90 days.
+* Visitors who turn on Do Not Track or Global Privacy Control aren't recorded.
+* The tag only counts visits on your own domain and its subdomains.
+
+If your site has a cookie or consent banner, connect it to the tag. Call `Arrowsterr.consent(false)` when a visitor says no, and `Arrowsterr.consent(true)` when they say yes. For visitors in the EU, the UK and Switzerland, you'll usually want to call `Arrowsterr.consent(false)` as the page loads, so nothing is recorded until they agree. Privacy rules differ by country, so it helps to mention the tag in your privacy policy and check what applies to you.
+
+## Common questions
+
+<details>
+<summary>Why are so many visitors unknown?</summary>
+
+Most people browse from home, a phone or a shared network, and those can't be tied to one company. A form on your site is the surest way to learn who someone is.
+
+</details>
+
+<details>
+<summary>Why don't I see any visits yet?</summary>
+
+Check that the tag is published on every page, then click **Show the tag** and compare it with the code on your site. If you're testing with your own browser, turn off Do Not Track and Global Privacy Control first, since the tag skips visitors who use them.
+
+</details>
+
+<details>
+<summary>Does the same person count twice?</summary>
+
+A visitor counts once a day. If they come back tomorrow, that's a new visit. Visits from the same company still come together under **Accounts**.
+
+</details>
+
+<details>
+<summary>Do I still need Google Analytics?</summary>
+
+They answer different questions, and many teams use both. [Analytics](/ai-visibility/analytics/) shows how much traffic each page gets. Visitor Identification shows which companies are behind it.
+
+</details>
+
+## Related
+
+Once your first companies come in, open the one with the highest score and read its journey. It'll tell you what to write about in your first message.
+
+<CardGrid>
+  <LinkCard title="Analytics" href="/ai-visibility/analytics/" description="See your Google and AI traffic." />
+  <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="See the AI answers that send people to you." />
+  <LinkCard title="Team and roles" href="/workspace/team-and-roles/" description="Who can set it up." />
+</CardGrid>

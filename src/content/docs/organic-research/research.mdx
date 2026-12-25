@@ -1,29 +1,29 @@
 ---
-title: "Research keywords, domains and competitors"
-description: "Use Arrowsterr Research to look up keyword volume and difficulty, see any site's keywords and pages, and find the keywords competitors rank for and you miss."
+title: "Research keywords, domains, backlinks and competitors"
+description: "Look up keyword volume and difficulty, see any site's keywords, pages and backlinks, and find the keywords competitors rank for and you miss."
 sidebar:
   label: "Research"
 ---
 
 import { CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 
-The **Research** page has three tabs: **Keywords**, **Domains** and **Competitors**. Each one reads Google data and uses tasks from your plan. Results you can act on have an **Add to calendar** or **Add to Content Plan** button.
+**Research** helps you find topics worth writing about and see what's working for other sites. It has four tabs: **Keywords**, **Domains**, **Backlinks** and **Competitors**. Lookups use tasks from your plan. When you find a keyword you like, click **Add to Content plan** and it's ready to schedule and write.
 
-Open it from the sidebar, under **Plan & Create**, then **Research**. Research works for the brand picked in the top bar.
+Open it from the sidebar, under **Content**. Research works for the brand picked in the top bar.
 
 ## Who can run research
 
 Editors, admins and owners run searches, since they use tasks. Viewers can open the page and see saved results, but the **Analyze** and **Compare** buttons stay off for them.
 
-If Research shows **Research isn't set up yet**, ask an editor to open Research once for the brand.
+If you see **Research not set up**, ask an editor to open Research once for the brand.
 
 ## Country
 
-The **Keywords** and **Domains** tabs have a **Country** menu. It starts on your brand's country, or **United States**. It also offers **Global**, which searches the United States. The **Competitors** tab uses your brand's country.
+The **Keywords** and **Domains** tabs have a **Country** menu. It starts on your brand's country, or **United States**. It also offers **Global**, which searches the United States. The **Competitors** tab uses your brand's country, and **Backlinks** covers links from everywhere.
 
 ## Keywords
 
-Type a keyword and click **Analyze**. To check several, separate them with commas. Arrowsterr moves them to **Bulk analysis**.
+Type a keyword and click **Analyze**. To check several, separate them with commas, and Arrowsterr opens them as a list.
 
 Results come in piece by piece, so the numbers show before Google's results.
 
@@ -46,7 +46,9 @@ Difficulty words:
 | 70 to 84 | Hard |
 | 85 to 100 | Very hard |
 
-Click **Add to calendar** to add the keyword to your Content Plan.
+Click **Add to Content plan** to plan the keyword.
+
+If Search Console is connected and you already show up for the keyword, you'll also see your own average rank, impressions and click rate.
 
 ### Keyword ideas
 
@@ -72,14 +74,14 @@ Under **Keyword variations**, click **View all N keywords** (or **View top 1,000
 * Switch between **All keywords** and **Questions**.
 * Narrow it with **Include words** and **Exclude words**, separated by commas.
 * Click a word group on the left to see only keywords with that word.
-* Tick keywords and click **Add to Content Plan**.
+* Tick keywords and click **Add to Content plan**.
 * Click **Export CSV**, or **Close** (or press Esc).
 
 The table has **Keyword**, **Volume**, **KD %**, **Intent**, **CPC**, **Trend** and **AI Overview**.
 
-### Bulk analysis
+### Paste a list
 
-Switch the mode from **Keyword overview** to **Bulk analysis** to check up to 500 keywords at once.
+Click **Paste a list** to check up to 500 keywords at once. **Single keyword** takes you back.
 
 <Steps>
 
@@ -97,7 +99,7 @@ Switch the mode from **Keyword overview** to **Bulk analysis** to check up to 50
 
 </Steps>
 
-The result shows **Keywords**, **Total volume**, **Average KD**, how many show an **AI Overview**, and how many have **No data** (too new or too rare). The table adds **Competition** and **SERP features**. Click **Copy keywords** or **Export CSV**, or tick rows to add them to the Content Plan. **Recent runs** keeps past runs, each with its own link.
+The result shows **Keywords**, **Total volume**, **Average KD**, how many show an **AI Overview**, and how many have **No data** (too new or too rare). The table adds **Competition** and **SERP features**. Click **Copy keywords** or **Export CSV**, or tick rows to add them to the Content Plan. **Recent runs** keeps your last 8 runs, so you can open one again without running it twice.
 
 ## Domains
 
@@ -119,31 +121,58 @@ Pick what to **Look at**, type an address and click **Analyze**.
 
 **Organic traffic** charts **Visits** or **Keywords** over the last 12 months. **Keyword positions** shows how many keywords rank 1 to 3, 4 to 10, 11 to 20 and 21 to 100.
 
-Three tabs list the site's data. Each has **Export CSV**.
+A menu below the charts switches between three lists. Each has **Export CSV**.
 
 <Tabs>
   <TabItem label="Keywords">
 
-**Keyword**, **Position**, **Volume**, **Visits / mo**, **KD %**, **Intent** and **Ranking page**. When there are 100 or more, editors can click **Load up to 500**. Tick keywords to add them to the calendar. On your own site, the button reads **Add to calendar as page updates**, so the plan refreshes pages you already have.
+**Keyword**, **Position**, **Volume**, **Visits / mo**, **KD %**, **Intent** and **Ranking page**. When there are 100 or more, editors can click **Load up to 500**. Tick keywords to add them to the Content Plan. On your own site, the button reads **Add to Content plan as page updates**, so the plan improves pages you already have.
 
   </TabItem>
   <TabItem label="Pages">
 
-**Page**, **Visits / mo**, **Keywords** and **Top keyword**.
+**Page**, **Visits / mo**, **Share** (its part of the site's search visits), **Keywords**, **In top 10**, **Top keyword** and **Searches / mo**. Tick pages to plan their top keywords.
 
   </TabItem>
   <TabItem label="Competitors">
 
-**Competitor (click to analyze)**, **Shared keywords**, **All keywords** and **Visits / mo**. Click a competitor to analyze it.
+**Competitor**, **Shared keywords**, **All keywords** and **Visits / mo**. Click a competitor to analyze it.
 
   </TabItem>
 </Tabs>
 
-Bulk analysis works here too, for up to 500 sites, pages or subdomains. Each row shows **Type**, **Keywords**, **Visits / mo**, **Traffic value**, **Paid keywords** and **Paid visits**. Lines that are not sites are skipped.
+Switch from **Domain overview** to **Bulk analysis** to check up to 500 sites, pages or subdomains at once. Each row shows **Type**, **Keywords**, **Visits / mo**, **Traffic value**, **Paid keywords** and **Paid visits**. Lines that are not sites are skipped.
+
+## Backlinks
+
+A backlink is a link from another site to yours. Links from trusted sites can help a page rank, so this tab is handy for seeing who links to you, or to a competitor.
+
+Type a site for all its links, or a page address for the links to that page. Then click **Analyze**.
+
+| Tile | What it shows |
+| - | - |
+| **Authority** | How strong the site or page is, out of 100 |
+| **Referring domains** | How many different sites link to it, and how many of those links pass on their trust (**followed**) |
+| **Backlinks** | How many links there are in all |
+| **Domains gained**, **Domains lost** | Sites that started or stopped linking last month |
+
+A page without that history shows **Broken backlinks** and **Spam score** in place of the last two tiles.
+
+**Domains gained and lost** charts the last 12 months. **Link profile** shows followed and nofollow links, the kinds of sites that link, and their countries.
+
+Use the menu to switch between three lists. Each shows the top 100, by authority, with links from spam pages left out.
+
+| List | What it shows |
+| - | - |
+| **Referring domains** | Each site that links, with its authority and when the link was first seen. Click one to look up its own backlinks. |
+| **Backlinks** | Each linking page, its anchor and the page it links to |
+| **Anchors** | The words people use in their links |
+
+Click **Export CSV** to download a list.
 
 ## Competitors
 
-Type a competitor's domain and click **Compare**, or pick a suggestion. Suggestions under **In AI answers** are brands AI names, with their visibility. Suggestions under **On Google** are sites that rank for your keywords.
+Type a competitor's domain and click **Compare**, or open **Pick a competitor**. It lists brands that AI answers name, with how often, and sites that rank for your keywords on Google.
 
 The **Keyword overlap** diagram splits keywords into five groups. Click a group to list its keywords.
 
@@ -151,11 +180,11 @@ The **Keyword overlap** diagram splits keywords into five groups. Click a group 
 | - | - |
 | **Owned by** the competitor | Only they rank |
 | **Opportunity** | They outrank you |
-| **Shared Keywords** | You both rank |
-| **You lead** | You outrank them |
-| **Owned by you** | Only you rank |
+| **Shared keywords** | You both rank |
+| **Your lead** | You outrank them |
+| **Yours only** | Only you rank |
 
-The table shows **Keyword**, **Volume**, **Difficulty**, **Intent**, both positions and the competitor's page. Tick keywords and click **Add to Content Plan**. Click **Export CSV** to download the group.
+The table shows **Keyword**, **Volume**, **Difficulty**, **Intent**, both positions and the competitor's page. Tick keywords and click **Add to Content plan**, or click **Export CSV** to download the group.
 
 | Message | What to do |
 | - | - |
@@ -168,8 +197,9 @@ The table shows **Keyword**, **Volume**, **Difficulty**, **Intent**, both positi
 | - | - |
 | Keyword lookup, or a full keyword list | 10 |
 | Domain research | 10 |
+| Backlinks | 10 |
 | Competitive analysis | 25 |
-| Bulk analysis | 5, or 1 per 10 rows when that is more |
+| A list of keywords or sites | 5, or 1 per 10 rows when that is more |
 
 Results Arrowsterr already has saved are free.
 
@@ -178,25 +208,25 @@ Results Arrowsterr already has saved are free.
 | Starter | 1,200 |
 | Pro | 4,000 |
 | Agency | 12,000 |
-| Enterprise | 50,000+ |
+| Enterprise | 50,000 |
 
 Research is part of SEO Research, which is on every plan unless you picked AI Visibility only. Add 1,000 tasks a month for $10 on any plan.
 
-When the month's tasks run out, Arrowsterr says so and offers **Buy tasks**. Task packs are 1,000 tasks for $12, 5,000 for $55 or 20,000 for $199, and they never expire. See the full list under **Settings**, then **Plans & billing**, in **What does a task cost?**
+When the month's tasks run out, Arrowsterr says so and offers **Buy tasks**. Task packs are 1,000 tasks for $12, 5,000 for $55 or 20,000 for $199, and they never expire. You can buy one under **Settings**, then **Plans & billing**.
 
 ## Common questions
 
 <details>
 <summary>Why is the Analyze button grayed out?</summary>
 
-Viewers cannot run searches. Ask an editor, or ask an admin to change your role. The button also stays off while a search is running or the box is empty.
+Viewers can't run searches. Ask an editor, or ask an admin to change your role. The button also stays off while a search is running or the box is empty.
 
 </details>
 
 <details>
-<summary>Why did my list of keywords open Bulk analysis?</summary>
+<summary>Why did my keywords open as a list?</summary>
 
-When you type more than one keyword, separated by commas, Arrowsterr sends them to **Bulk analysis**, ready to run.
+When you type more than one keyword, separated by commas, Arrowsterr opens them in **Paste a list**, ready to run.
 
 </details>
 
@@ -215,7 +245,7 @@ No. When the results are already saved, the search is free.
 </details>
 
 <details>
-<summary>Why does my own site say Add to calendar as page updates?</summary>
+<summary>Why does my own site say Add to Content plan as page updates?</summary>
 
 On your own site, the keywords already have pages. Arrowsterr plans them as updates to those pages.
 
@@ -230,9 +260,11 @@ Searches stop and Arrowsterr tells you when the tasks reset. Buy a task pack to 
 
 ## Related
 
+A nice place to start is comparing yourself with one competitor, because the **Opportunity** group usually holds quick ideas to write about. Happy digging!
+
 <CardGrid>
-  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Plan the keywords you found." />
-  <LinkCard title="Rank tracking" href="/organic-research/rank-tracking/" description="Track where you rank every day." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="Plan the keywords you found." />
+  <LinkCard title="Analytics" href="/ai-visibility/analytics/" description="See your own clicks and rankings from Google." />
   <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="See which brands AI names." />
   <LinkCard title="Reports" href="/reports/reports/" description="Download a Keyword or Domain Report." />
 </CardGrid>

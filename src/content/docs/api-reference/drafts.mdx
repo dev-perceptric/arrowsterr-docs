@@ -1,0 +1,767 @@
+---
+title: "/drafts"
+description: "Push drafts to Arrowsterr from your own tools, read and update them, get their score and content brief, and publish them to your site with the REST API."
+sidebar:
+  label: "/drafts"
+  order: 11
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+These endpoints let your own scripts, CMS or AI work with drafts. You can push writing into Arrowsterr, check it against its brief, fix it and send it to your site. A pushed draft works like one the AI Writer made: it sits on your Content Plan, opens in the editor and keeps a version history.
+
+| Method | Path | Does |
+| - | - | - |
+| GET | [`/drafts`](#get-drafts) | Lists drafts, newest change first |
+| POST | [`/drafts`](#post-drafts) | Adds a draft, or updates the one with the same `external_id` |
+| GET | [`/drafts/{id}`](#get-draftsid) | Returns one draft with its text |
+| PATCH | [`/drafts/{id}`](#patch-draftsid) | Replaces a draft's text, title or meta |
+| GET | [`/drafts/{id}/score`](#get-draftsidscore) | Scores a draft and lists what to fix |
+| GET | [`/drafts/{id}/brief`](#get-draftsidbrief) | Returns the content brief for a draft |
+| POST | [`/drafts/{id}/publish`](#post-draftsidpublish) | Sends a draft to the brand's connected site |
+
+Reading and scoring drafts works on every plan with the API. Adding, updating and publishing them also needs the SEO Research toolset.
+
+## Draft ids
+
+Every path that takes an `{id}` accepts the draft's own id or the `external_id` you gave it. An `external_id` is your own name for the draft, like a file path or a CMS id. URL-encode it in the path, so `posts/best-crm.md` becomes `posts%2Fbest-crm.md`.
+
+It helps to always send an `external_id`. That way a script can push the same file again and update the draft, and you never have to store Arrowsterr's id.
+
+## The draft object
+
+Most responses hold a draft in this shape:
+
+| Field | Type | Description |
+| - | - | - |
+| `id` | string | The draft's id. |
+| `title` | string | The draft's title. |
+| `keyword` | string or null | The keyword of its Content Plan piece. |
+| `status` | string | `Draft`, `Ready` (the AI Writer finished it), `CMS draft` (sent to your site as a draft) or `Published`. |
+| `words` | number | The word count. |
+| `brand_id` | string or null | The brand it belongs to. |
+| `source` | string or null | Where it came from: `mcp`, `api`, `upload`, `gdoc`, `drive` or `url`. `null` for a draft made in the app. |
+| `external_id` | string or null | Your own id for it. |
+| `source_url` | string or null | The page or doc it was imported from. |
+| `published_url` | string or null | Its live address, once it has one. |
+| `updated_at` | string | When it last changed, as an ISO 8601 timestamp. |
+| `app_url` | string | A link that opens it in Arrowsterr. |
+
+## GET /drafts
+
+Lists drafts across the workspace, or for one brand, with the newest change first. The list leaves out the text, so call [`GET /drafts/{id}`](#get-draftsid) for that.
+
+```http
+GET https://app.arrowsterr.com/api/v1/drafts?brand_id={brand_id}&limit=50
+```
+
+### Parameters
+
+| Name | In | Type | Required | Description |
+| - | - | - | - | - |
+| `brand_id` | query | string | No | Only this brand's drafts. Leave it out for every brand. |
+| `limit` | query | number | No | How many to return. Default `50`, max `100`. |
+| `since` | query | string | No | Only drafts changed after this time, as an ISO 8601 timestamp. A value that isn't a date is ignored. |
+| `source` | query | string | No | Only drafts from here: `mcp`, `api`, `upload`, `gdoc`, `drive` or `url`. |
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl "https://app.arrowsterr.com/api/v1/drafts?brand_id=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14&since=2026-12-01T00:00:00Z" \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const params = new URLSearchParams({
+  brand_id: '3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14',
+  since: '2026-12-01T00:00:00Z',
+});
+const res = await fetch(`https://app.arrowsterr.com/api/v1/drafts?${params}`, {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { drafts } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/drafts",
+    params={"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14", "since": "2026-12-01T00:00:00Z"},
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+drafts = res.json()["drafts"]
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`200 OK`
+
+```json
+{
+  "drafts": [
+    {
+      "id": "b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d",
+      "title": "Best CRM for startups",
+      "keyword": "best crm for startups",
+      "status": "Draft",
+      "words": 1840,
+      "brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+      "source": "api",
+      "external_id": "posts/best-crm.md",
+      "source_url": null,
+      "published_url": null,
+      "updated_at": "2026-12-15T09:30:12.204Z",
+      "app_url": "https://app.arrowsterr.com/content-plan?item=c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a&brand=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"
+    }
+  ]
+}
+```
+
+A workspace or brand with no drafts returns `{ "drafts": [] }`.
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
+
+## POST /drafts
+
+Adds a draft to a brand. The draft joins the keyword's piece on the Content Plan, and Arrowsterr makes that piece when there isn't one. When a draft with the same `external_id` is already there, this updates it.
+
+```http
+POST https://app.arrowsterr.com/api/v1/drafts
+Content-Type: application/json
+```
+
+### Body parameters
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `brand_id` | string | For a new draft | The brand's id, from [`GET /brands`](/api-reference/brands/). |
+| `markdown` | string | For a new draft, or `html` | The text in Markdown, up to 400,000 characters. |
+| `html` | string | For a new draft, or `markdown` | The text in HTML, up to 400,000 characters. When you send both, `markdown` is used. |
+| `title` | string | No | The title. Defaults to the text's first heading. |
+| `keyword` | string | No | The keyword the draft is for. Defaults to the title. It's only read when the draft is new. |
+| `external_id` | string | No | Your own id for the draft, up to 300 characters. |
+| `meta_title` | string | No | The title for search results. |
+| `meta_description` | string | No | The description for search results. |
+| `slug` | string | No | The URL slug. |
+
+Markdown can start with front matter, the lines between two `---` marks at the top of a file. Arrowsterr reads the title, keyword, description and slug from it, and any field you send in the body wins.
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/v1/drafts \
+  -H "X-API-Key: aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14", "external_id": "posts/best-crm.md", "keyword": "best crm for startups", "markdown": "# Best CRM for startups\n\nYour first CRM should..."}'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/drafts', {
+  method: 'POST',
+  headers: {
+    'X-API-Key': 'aw_live_your_key',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    brand_id: "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    external_id: "posts/best-crm.md",
+    keyword: "best crm for startups",
+    markdown: "# Best CRM for startups\n\nYour first CRM should...",
+  }),
+});
+const { draft, created } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.post(
+    "https://app.arrowsterr.com/api/v1/drafts",
+    headers={"X-API-Key": "aw_live_your_key"},
+    json={"brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14", "external_id": "posts/best-crm.md", "keyword": "best crm for startups", "markdown": "# Best CRM for startups\n\nYour first CRM should..."},
+)
+draft = res.json()["draft"]
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`201 Created` for a new draft, or `200 OK` when it updated one.
+
+```json
+{
+  "draft": {
+    "id": "b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 1840,
+    "brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "source": "api",
+    "external_id": "posts/best-crm.md",
+    "source_url": null,
+    "published_url": null,
+    "updated_at": "2026-12-15T09:30:12.204Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a&brand=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"
+  },
+  "created": true
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `draft` | object | The [draft](#the-draft-object). |
+| `created` | boolean | `true` for a new draft, `false` when an existing one was updated. |
+
+A new draft sends the [`draft.created`](/api-reference/webhooks/#draftcreated) webhook, and an update sends [`draft.updated`](/api-reference/webhooks/#draftupdated). When an update replaces the text, the old text stays in the draft's version history, which keeps the newest 50 versions.
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 400 | `Send the draft's text as markdown or html.` |
+| 400 | `Say which brand the draft is for.` |
+| 400 | `A draft can be up to 400,000 characters.` |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `This brand has no website in Drafts yet. Open Drafts in the app once to set it up.` This also comes back when the `brand_id` is wrong. |
+| 409 | `"best crm for startups" already has a draft (id ...). Update that one, or send another keyword.` Nothing was changed. |
+| 429 | `Your Pro plan has AI Visibility. Add SEO Research on the Billing page.` The message names your plan. The body also has `"limit": true`. |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
+
+## GET /drafts/\{id\}
+
+Returns one draft with its text and search details.
+
+```http
+GET https://app.arrowsterr.com/api/v1/drafts/{id}?format=markdown
+```
+
+### Parameters
+
+| Name | In | Type | Required | Description |
+| - | - | - | - | - |
+| `id` | path | string | Yes | The draft's id or `external_id`. |
+| `format` | query | string | No | `markdown`, `html` or `both`. Default `markdown`. |
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl https://app.arrowsterr.com/api/v1/drafts/posts%2Fbest-crm.md \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/drafts/posts%2Fbest-crm.md', {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { draft } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/drafts/posts%2Fbest-crm.md",
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+draft = res.json()["draft"]
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`200 OK`
+
+```json
+{
+  "draft": {
+    "id": "b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 1840,
+    "brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "source": "api",
+    "external_id": "posts/best-crm.md",
+    "source_url": null,
+    "published_url": null,
+    "updated_at": "2026-12-15T09:30:12.204Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a&brand=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "meta": {
+      "metaTitle": "Best CRM for startups in 2026",
+      "description": "Seven CRMs that suit a small team, with prices.",
+      "slug": "best-crm-for-startups"
+    },
+    "markdown": "# Best CRM for startups\n\nYour first CRM should..."
+  }
+}
+```
+
+You get every field of the [draft object](#the-draft-object), plus:
+
+| Field | Type | Description |
+| - | - | - |
+| `meta.metaTitle` | string | The title for search results. Empty when it isn't set. |
+| `meta.description` | string | The description for search results. Empty when it isn't set. |
+| `meta.slug` | string | The URL slug. Empty when it isn't set. |
+| `markdown` | string | The text in Markdown, when `format` is `markdown` or `both`. |
+| `html` | string | The text in HTML, when `format` is `html` or `both`. |
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `No draft with that id or external_id. Call list_drafts (or GET /api/v1/drafts) to see them.` |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
+
+## PATCH /drafts/\{id\}
+
+Replaces the parts of a draft you send and leaves the rest alone. New text replaces the whole text, and the old text stays in the version history so a person can bring it back.
+
+```http
+PATCH https://app.arrowsterr.com/api/v1/drafts/{id}
+Content-Type: application/json
+```
+
+### Body parameters
+
+Send at least one of these:
+
+| Name | Type | Description |
+| - | - | - |
+| `markdown` or `html` | string | The whole new text. |
+| `title` | string | A new title. |
+| `meta_title` | string | The title for search results. |
+| `meta_description` | string | The description for search results. |
+| `slug` | string | The URL slug. |
+
+New text that starts with a heading also changes the title, unless you send a `title` too. An empty `title` or meta field is ignored. An empty `markdown` or `html` clears the draft's text, so leave both out when you only want to change the title or meta.
+
+The keyword can't be changed here. You can change it on the piece in the Content Plan.
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl -X PATCH https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d \
+  -H "X-API-Key: aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Best CRM for startups in 2026", "slug": "best-crm-for-startups"}'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d', {
+  method: 'PATCH',
+  headers: {
+    'X-API-Key': 'aw_live_your_key',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    title: "Best CRM for startups in 2026",
+    slug: "best-crm-for-startups",
+  }),
+});
+const { draft } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.patch(
+    "https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d",
+    headers={"X-API-Key": "aw_live_your_key"},
+    json={"title": "Best CRM for startups in 2026", "slug": "best-crm-for-startups"},
+)
+draft = res.json()["draft"]
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`200 OK` with `{ "draft": ... }`, the updated [draft](#the-draft-object) without its text. It also sends the [`draft.updated`](/api-reference/webhooks/#draftupdated) webhook.
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 400 | `A draft can be up to 400,000 characters.` |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `No draft with that id or external_id. Call list_drafts (or GET /api/v1/drafts) to see them.` |
+| 429 | `Your Pro plan has AI Visibility. Add SEO Research on the Billing page.` The message names your plan. The body also has `"limit": true`. |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
+
+## GET /drafts/\{id\}/score
+
+Scores a draft from 0 to 100 and tells you what to fix first. It checks the length, the headings and links, Arrowsterr's house style, and how well the draft covers its content brief when there is one.
+
+```http
+GET https://app.arrowsterr.com/api/v1/drafts/{id}/score
+```
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/score \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/score', {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { score, fixes } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/score",
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+data = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`200 OK`
+
+```json
+{
+  "draft": {
+    "id": "b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Draft",
+    "words": 1840,
+    "brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "source": "api",
+    "external_id": "posts/best-crm.md",
+    "source_url": null,
+    "published_url": null,
+    "updated_at": "2026-12-15T09:30:12.204Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a&brand=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"
+  },
+  "score": 88,
+  "words": 1840,
+  "target": 2000,
+  "h2s": ["What a startup needs from a CRM", "How we picked", "The best CRMs", "What they cost", "Questions people ask"],
+  "links": 7,
+  "sections": {
+    "covered": ["What a startup needs from a CRM", "How we picked", "The best CRMs", "What they cost", "Questions people ask"],
+    "missing": ["How to switch CRMs"]
+  },
+  "entities": {
+    "used": ["pipeline", "HubSpot", "Pipedrive", "email sync"],
+    "missing": ["data import"]
+  },
+  "style": [
+    { "rule": "dashes", "why": "an exclamation mark", "section": "The best CRMs", "text": "You can start for free!" },
+    { "rule": "sentences", "why": "a short sentence", "section": "What they cost", "text": "Prices vary a lot." }
+  ],
+  "fixes": [
+    "Add the brief's sections it's missing: How to switch CRMs.",
+    "Use these names and terms from the brief: data import.",
+    "Fix 2 house style problems, most often: an exclamation mark (1), a short sentence (1)."
+  ]
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `draft` | object | The [draft](#the-draft-object). |
+| `score` | number | 0 to 100. |
+| `words` | number | The word count. |
+| `target` | number or null | The brief's word target. `null` without a brief. |
+| `h2s` | array of strings | The draft's main section headings. |
+| `links` | number | How many links it has. |
+| `sections` | object or null | The brief's sections the draft has (`covered`) and still needs (`missing`). `null` without a brief. |
+| `entities` | object or null | The brief's names and terms the draft uses (`used`) and doesn't (`missing`). `null` without a brief. |
+| `style` | array | Up to 40 house style problems, each with the `rule`, `why` it was flagged, the `section` it's in and the `text`. |
+| `fixes` | array of strings | What to fix first, in plain words. |
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `No draft with that id or external_id. Call list_drafts (or GET /api/v1/drafts) to see them.` |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
+
+## GET /drafts/\{id\}/brief
+
+Returns the content brief for a draft's Content Plan piece. You get it as data and as Markdown, and the Markdown is handy to paste into an AI prompt.
+
+```http
+GET https://app.arrowsterr.com/api/v1/drafts/{id}/brief
+```
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/brief \
+  -H "X-API-Key: aw_live_your_key"
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/brief', {
+  headers: { 'X-API-Key': 'aw_live_your_key' },
+});
+const { brief, markdown } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.get(
+    "https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/brief",
+    headers={"X-API-Key": "aw_live_your_key"},
+)
+data = res.json()
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`200 OK`
+
+```json
+{
+  "item_id": "c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a",
+  "keyword": "best crm for startups",
+  "brief": {
+    "h1": "Best CRM for startups in 2026",
+    "slug": "best-crm-for-startups",
+    "wordTarget": 2000,
+    "outline": [{ "h2": "What a startup needs from a CRM", "points": ["..."] }],
+    "entities": ["pipeline", "HubSpot"]
+  },
+  "markdown": "# Brief: best crm for startups\n\nH1: Best CRM for startups in 2026..."
+}
+```
+
+| Field | Type | Description |
+| - | - | - |
+| `item_id` | string | The Content Plan piece's id. It matches `id` in [`GET /calendar`](/api-reference/calendar/). |
+| `keyword` | string | The piece's keyword. |
+| `brief` | object or null | The full brief. The example above shows a few of its fields. `null` when the piece has no brief yet. |
+| `markdown` | string or null | The same brief as Markdown. `null` when there is none. |
+
+:::tip
+Try building on `markdown` where you can. The `brief` object can gain fields, and older briefs have fewer of them.
+:::
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `No draft with that id or external_id. Call list_drafts (or GET /api/v1/drafts) to see them.` |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
+
+## POST /drafts/\{id\}/publish
+
+Sends a draft to the brand's connected site. By default it lands there as a draft, so a person can look it over before it goes live.
+
+```http
+POST https://app.arrowsterr.com/api/v1/drafts/{id}/publish
+Content-Type: application/json
+```
+
+### Body parameters
+
+| Name | Type | Required | Description |
+| - | - | - | - |
+| `live` | boolean | No | `true` publishes it live. Default `false`, which sends it as a draft on your site. |
+
+With `live: true`, Arrowsterr checks the piece's date on the Content Plan. When that date is still ahead, the post is scheduled for 9:00 UTC that day. When there's no date, or it has passed, the post goes live right away and sends the [`post.published`](/api-reference/webhooks/#postpublished) webhook.
+
+A brand with more than one connected site publishes to the one that was connected first.
+
+### Request
+
+<Tabs syncKey="lang">
+  <TabItem label="curl">
+
+```bash
+curl -X POST https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/publish \
+  -H "X-API-Key: aw_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"live": true}'
+```
+
+  </TabItem>
+  <TabItem label="JavaScript">
+
+```js
+const res = await fetch('https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/publish', {
+  method: 'POST',
+  headers: {
+    'X-API-Key': 'aw_live_your_key',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    live: true,
+  }),
+});
+const { draft, result } = await res.json();
+```
+
+  </TabItem>
+  <TabItem label="Python">
+
+```python
+import requests
+
+res = requests.post(
+    "https://app.arrowsterr.com/api/v1/drafts/b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d/publish",
+    headers={"X-API-Key": "aw_live_your_key"},
+    json={"live": True},
+)
+result = res.json()["result"]
+```
+
+  </TabItem>
+</Tabs>
+
+### Response
+
+`200 OK`
+
+```json
+{
+  "draft": {
+    "id": "b7a9c3d1-4e5f-4a6b-9c8d-0e1f2a3b4c5d",
+    "title": "Best CRM for startups",
+    "keyword": "best crm for startups",
+    "status": "Published",
+    "words": 1840,
+    "brand_id": "3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14",
+    "source": "api",
+    "external_id": "posts/best-crm.md",
+    "source_url": null,
+    "published_url": "https://acme.com/blog/best-crm-for-startups",
+    "updated_at": "2026-12-15T09:30:12.204Z",
+    "app_url": "https://app.arrowsterr.com/content-plan?item=c4e1a7b2-5d3f-4a9e-8b6c-1f2e3d4c5b6a&brand=3f2b8c1e-9a4d-4e6b-8f1a-2c5d7e9b0a14"
+  },
+  "result": "published on WordPress"
+}
+```
+
+`result` says what happened, like `sent to WordPress as a draft`, `scheduled on WordPress for 2026-12-20` or `published on WordPress`.
+
+:::caution
+A `200` doesn't always mean the post was sent. When the brand has no connected site, you get `200` with the result `no publishing site is connected for this brand (Integrations)`. It's worth checking `result` before you tell someone it's live.
+:::
+
+### Errors
+
+| Status | `error` |
+| - | - |
+| 401 | `Add your API key in the X-API-Key header.` |
+| 401 | `This API key is not valid.` |
+| 402 | `This workspace is read-only.` |
+| 403 | `The API is on Pro and up.` |
+| 404 | `No draft with that id or external_id. Call list_drafts (or GET /api/v1/drafts) to see them.` |
+| 429 | `Your Pro plan has AI Visibility. Add SEO Research on the Billing page.` The message names your plan. The body also has `"limit": true`. |
+| 500 | `The API is not set up on the server.`, or a plain message when your site refused the post. |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Draft MCP tools" href="/api-reference/mcp-tools/#create_draft" description="Do the same from Claude, ChatGPT or Cursor." />
+  <LinkCard title="Import drafts" href="/content/import-drafts/" description="Bring in files, Google Docs and live pages in the app." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="Connect the site your drafts go to." />
+</CardGrid>

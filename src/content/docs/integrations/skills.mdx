@@ -8,20 +8,18 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page explains skills in Zippie, the AI agent inside Arrowsterr. A skill is a playbook Zippie follows for one job, like a site health check or a content brief. You will find every built-in skill by group, how to run one, how to make your own, and how skills use tasks.
+Skills save you from writing long prompts. A skill is a playbook that Zippie, the AI agent inside Arrowsterr, follows for one job, like a site health check or a content brief. This page lists every built-in skill by group, and shows how to run one, make your own, and keep an eye on the tasks they use.
 
 ## Find your skills
 
-In the sidebar, click **Zippie** at the top, then click **Skills**. The **Explore skills** page lists every skill. Use **Find a skill** to search, or pick a group tab such as **Technical SEO** or **Writing**. **Your skills** shows the ones you or your team made.
+In the sidebar, click **Zippie Training**, then **Skills**. Every skill is on this page. Use **Find a skill** to search, or open the menu next to it to pick a group such as **Technical SEO** or **Writing**. **Workspace** and **Personal** in the same menu show the ones you or your team made.
 
-Each skill shows:
+Each card shows what the skill does and what you get from it. Click a card to read the whole skill.
 
 | Label | What it tells you |
 | - | - |
 | **Quick** or **Deep** | How big the job is. Deep skills take longer, like a crawl of a whole site |
 | **Result** | What you get, like **Report**, **Changes to approve** or **Card you save** |
-| **Group** | Which group it belongs to |
-| **Tools** | The Arrowsterr tools it uses, like `crawl_site` or `get_prompt_answers` |
 
 ## Run a skill
 
@@ -29,7 +27,7 @@ Each skill shows:
 
 1. **Open a chat**
 
-   In Zippie, click **New chat**.
+   Click **New chat** at the top of the sidebar.
 
 1. **Type a slash**
 
@@ -41,7 +39,7 @@ Each skill shows:
 
 </Steps>
 
-You can also open a skill on the **Skills** page and click **Use in chat**. Zippie can pick a skill on its own too, when your message matches what the skill is for.
+You can also click **Use** on a card, or open the skill and click **Use in chat**. Zippie can pick a skill on its own too, when your message matches what the skill is for.
 
 :::note
 Skills that end in **Changes to approve** never change your site on their own. Zippie shows a review card in the chat. You approve and apply the changes, and you can undo them. These skills need a connected [publishing site](/integrations/).
@@ -72,10 +70,10 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 
 | Skill | What it does |
 | - | - |
-| Cluster link plan | For one cluster from Opportunities: which pages link to the pillar, which the pillar links to, and the anchor for each |
-| Add internal links | Links each post to up to 3 related pages, using words already in the text |
+| Cluster link plan | For one topic cluster in your Content Plan: which pages link to the pillar, which the pillar links to, and the anchor for each |
+| Internal links | Links each post to up to 3 related pages, using words already in the text |
 | Orphan page rescue | Finds pages nothing else links to, and the older posts that should link to them |
-| Link a new post | Finds 3 to 5 older posts on the new post's topic and adds a link from each |
+| New post links | Finds 3 to 5 older posts on the new post's topic and adds a link from each |
 | Anchor text review | Finds vague anchors like "click here" and anchors that repeat one keyword too often |
 | Cannibalization check | Finds keywords where two of your pages swap places in Google, and says whether to merge, redirect or split them |
 
@@ -87,7 +85,11 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 | FAQ sections | FAQ sections built from the questions buyers ask AI, with FAQ structured data |
 | Content refresh | Marks each dated fact on a live page as current, stale or to check, then plans the update |
 | Answer-first rewrite | Rewrites a section so it answers its question in the first sentence |
-| Content brief | A brief for one keyword: the reader, the angle, the outline, the questions to answer and what competitors and AI say |
+| Content brief | A brief for one keyword, written in the chat: the reader, the angle, the outline, the questions to answer and what competitors and AI say |
+| Top 10 results | Reads the pages on Google's first page for a keyword and shows what they cover |
+| Outline | Builds an outline and puts it in Drafts |
+| Full article | Writes a full article and puts it in Drafts |
+| Drafts to review | Lists your drafts, with what to do first |
 
 ### AI visibility
 
@@ -104,7 +106,7 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 | Skill | What it does |
 | - | - |
 | Content gaps | Topics competitors get cited or rank for that the brand doesn't cover |
-| Cluster review | Checks the Opportunities clusters: pillars, pages in the wrong cluster, clusters to merge or split, and which to work on first |
+| Cluster review | Checks the topic clusters in your Content Plan: pillars, pages in the wrong cluster, clusters to merge or split, and which to work on first |
 | Rank drop explainer | Why a keyword fell: the page changed, a competitor moved up, links were lost, or two pages split the traffic |
 | Monthly SEO report | Rankings, AI visibility, posts published and the next 3 moves, for the last month |
 
@@ -113,10 +115,10 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 | Skill | What it does |
 | - | - |
 | Writer persona | Builds or updates the brand's writer persona from its own site and posts |
-| Humanize in our voice | Rewrites text that sounds like AI so it reads like the brand wrote it, keeping every fact |
+| Brand voice rewrite | Rewrites text that sounds like AI so it reads like the brand wrote it, keeping every fact |
 | Anti-AI review | A strict review for AI tells, with a verdict (Clean, Passes with flags or Fails) and the lines to fix |
 | 47-pattern check | Checks text against 47 AI writing patterns, report only |
-| Fix default structure | Finds the default shapes AI writing falls into and reorders the piece |
+| Structure fix | Finds the default shapes AI writing falls into and reorders the piece |
 | Claim check | Lists every factual claim as supported, unsupported or uncertain, with a fix for each |
 | Fact-safety check | Compares two versions of a text and flags any number, date, name, quote, link or hedge that changed or went missing |
 | House lint | Checks text against the house rules, like sentence length, banned words and reading level |
@@ -133,12 +135,12 @@ Arrowsterr writes and updates the built-in skills, called **System** skills. The
 
 | Skill | What it does |
 | - | - |
-| Create a skill | Writes a new skill and shows it on a card to save as **Personal** or for the whole **Workspace** |
-| Add to Knowledge | Turns a page, a file or a note into Knowledge pages (Brand, Product, Competitor, Proof, Persona, Style) and shows a card to save them |
+| Skill builder | Writes a new skill and shows it on a card to save as **Personal** or for the whole **Workspace** |
+| Knowledge entry | Turns a page, a file or a note into Knowledge pages (Brand, Product, Competitor, Proof, Persona, Style) and shows a card to save them |
 
 ## Make your own skills
 
-The **Skills** page has three lists: **Workspace**, **Personal** and **System**.
+There are three kinds of skills.
 
 - **Workspace** skills are shared with everyone in the workspace.
 - **Personal** skills are yours.
@@ -146,9 +148,9 @@ The **Skills** page has three lists: **Workspace**, **Personal** and **System**.
 
 To change a system skill, open it and click **Copy to edit**. Arrowsterr adds a copy to **Personal** named "(copy)" after the original. Switch between **Preview** and **Edit** to change it. Your changes save on their own.
 
-To start from scratch, click the plus next to **Workspace** or **Personal**. You can also ask Zippie to use **Create a skill** after you walk it through a job.
+To start from scratch, click **New skill**. You can also ask Zippie to use **Skill builder** after you walk it through a job, which is often easier because Zippie writes the steps for you.
 
-Editors and admins can create, edit and delete skills. Deleting a skill asks first. Chats that used it stay.
+Editors and admins can create, edit and delete skills. To delete one, open it and click **Delete skill**. Arrowsterr asks first, and chats that used it stay.
 
 ## How skills use tasks
 
@@ -157,6 +159,8 @@ Skills run inside Zippie, so they use your plan's tasks like any Zippie chat.
 | Action | Tasks |
 | - | - |
 | Each message you send to Zippie | 3 |
+| Google's top 10 for one keyword | 20 |
+| An article by the AI Writer | 200 |
 | Alt text for images | 2 per image |
 | SEO titles and meta descriptions | 1 per page |
 | Structured data | 1 per 10 pages, at least 1 |
@@ -166,7 +170,7 @@ Skills run inside Zippie, so they use your plan's tasks like any Zippie chat.
 The last five rows apply when Zippie prepares site changes for a skill. Zippie asks before it starts a large one. When your tasks run out, buy a task pack or wait for your monthly reset. See [Plans and billing](/workspace/plans-and-billing/).
 
 :::tip
-In Claude, ChatGPT or Cursor, Arrowsterr's [MCP server](/developers/mcp/) offers three ready-made prompts: **Weekly AI visibility report**, **Find content gaps** and **Competitor deep dive**. Each tool call there uses 1 task.
+In Claude, ChatGPT or Cursor, Arrowsterr's [MCP server](/developers/mcp/) offers four ready-made prompts: **Weekly visibility report**, **Content gaps**, **Competitor deep dive** and **Draft in brand voice**. Most tool calls there use 1 task.
 :::
 
 ## FAQ
@@ -199,3 +203,5 @@ Zippie reads each skill's description. When your message matches one, it uses th
   <LinkCard title="All integrations" description="Connect a CMS so skills can prepare changes." href="/integrations/" />
   <LinkCard title="Plans and billing" description="Tasks, resets and task packs." href="/workspace/plans-and-billing/" />
 </CardGrid>
+
+If you'd like an easy first one, try **Page audit** on your homepage. It checks one page, so you'll see how skills work without waiting long.

@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to send Arrowsterr alerts to Slack. You can connect one channel for the whole workspace, give a brand its own channel, and choose how big a move sends an alert. Slack alerts are on Pro and up. Only admins can connect or change them.
+Slack alerts tell your team when AI starts or stops naming you, so nobody has to check a dashboard to find out. You can connect one channel for the whole workspace, give a brand its own channel, and choose how big a move sends an alert. Slack alerts are on Pro and up. Only admins can connect or change them.
 
 ## What Slack gets
 
@@ -27,9 +27,13 @@ A message looks like this:
 >
 > Open Arrowsterr
 
-[AI Shopping](/ai-visibility/ai-shopping/) alerts go to the same channel, with the title "Acme: AI Shopping".
+[AI Shopping](/ai-visibility/ai-shopping/) alerts go to the same channel, with the title "Acme: AI Shopping". You can also have Zippie post to the workspace channel on a schedule, like a Monday summary. See [Automations](/zippie/automations/).
+
+If your team uses another app, the same alerts can go to [Microsoft Teams](/integrations/microsoft-teams/) or [Discord](/integrations/discord/).
 
 ## Create a Slack webhook
+
+Arrowsterr posts through an incoming webhook, which is a private address Slack gives you for one channel. It can post to that channel, and it can't read your messages or files.
 
 <Steps>
 
@@ -54,27 +58,29 @@ A message looks like this:
 
 <Steps>
 
-1. **Open Slack, API and MCP**
+1. **Open Integrations**
 
-   Go to **Settings**. Under **Workspace**, open **Slack, API and MCP**.
+   Go to **Settings**, then **Integrations**.
+
+1. **Open the Slack window**
+
+   In the **Slack** card, click **Connect**.
 
 1. **Paste the webhook**
 
-   In the **Slack** card, paste the Webhook URL.
+   Paste the address into **Webhook URL** and click **Connect and send a test**. The button reads **Testing...** while it sends.
+
+1. **Check Slack**
+
+   When the window says "Slack is connected", look for the test message in your channel and click **Done**. The card now shows **Connected**.
 
 1. **Pick the default alert size**
 
-   Choose a **Default alert size**: 3, 5, 10 or 15 points.
-
-1. **Connect**
-
-   Click **Connect and send a test**. The button reads **Testing...** while it sends. You see "Connected. Check Slack for a test message." and the card shows **Connected**.
+   Back in the card, choose a **Default alert size** of 3, 5, 10 or 15 points and click **Save**.
 
 </Steps>
 
 The test message in Slack reads **Arrowsterr is connected**, with the line "You'll get a message here when your AI visibility moves or a competitor overtakes you."
-
-To change the alert size later, pick a new **Default alert size** and click **Save**.
 
   </TabItem>
   <TabItem label="One brand">
@@ -85,13 +91,13 @@ To change the alert size later, pick a new **Default alert size** and click **Sa
 
    Go to **Settings**. Under **Brand**, open **Slack and alerts**. If you have more than one brand, pick it in the **Brand** menu at the top.
 
-1. **Paste the webhook**
+1. **Connect a channel**
 
-   In the **Slack channel** card, paste the Webhook URL.
+   In the **Slack channel** card, click **Connect**. Paste the address into **Webhook URL** and click **Connect and send a test**.
 
-1. **Connect**
+1. **Check Slack**
 
-   Click **Connect and send a test**. You see "Connected. Check Slack for a test message." The card now says **Own channel**.
+   Look for the test message in your channel and click **Done**. The card now says **Own channel**.
 
 1. **Pick an alert size (optional)**
 
@@ -135,9 +141,9 @@ A competitor passing the brand sends an alert at any size.
 
 | Message | What to do |
 | - | - |
-| "Paste a Slack webhook URL. It starts with https://hooks.slack.com/services/." | Copy the Webhook URL from Slack's Incoming Webhooks page |
-| "Slack said no: Slack returned ..." | Slack turned down the test message. Make a new webhook in Slack and paste it again |
-| "Slack alerts are on Pro and up." | Upgrade on [Plans and billing](/workspace/plans-and-billing/) |
+| "Something went wrong. Try again." right after you paste an address | Check that it starts with `https://hooks.slack.com/services/`. Any other address is turned down |
+| "We couldn't find that. It may have been moved or deleted." | Slack doesn't know this webhook anymore. Make a new one in Slack and paste it |
+| "Slack didn't accept that webhook. Check the URL. Try again. (Ref ...)" | Copy the whole address again. If it still fails, make a new webhook |
 | "Slack, Zapier and the API are on Pro and up." | Upgrade on [Plans and billing](/workspace/plans-and-billing/) |
 
 ## FAQ
@@ -163,10 +169,19 @@ No. Email alerts are set by each person. See [Alerts](/ai-visibility/alerts/).
 
 </details>
 
+<details>
+<summary>Can I use Slack, Teams and Discord at the same time?</summary>
+
+Yes. Each one you connect gets the alerts. A brand can have its own channel in Slack only. Teams and Discord get every brand's alerts in one channel.
+
+</details>
+
 ## Related
 
 <CardGrid>
   <LinkCard title="Alerts" description="Email and Slack alerts, and what triggers them." href="/ai-visibility/alerts/" />
+  <LinkCard title="Microsoft Teams" description="The same alerts in a Teams channel." href="/integrations/microsoft-teams/" />
+  <LinkCard title="Discord" description="The same alerts in a Discord channel." href="/integrations/discord/" />
   <LinkCard title="Zapier" description="Send the same events to other apps." href="/integrations/zapier/" />
   <LinkCard title="Plans and billing" description="Slack is on Pro and up." href="/workspace/plans-and-billing/" />
 </CardGrid>

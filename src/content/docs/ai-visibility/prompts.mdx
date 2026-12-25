@@ -1,6 +1,6 @@
 ---
 title: "Track prompts and read every AI answer"
-description: "Use the Prompts page to see your visibility, sentiment and position by topic and AI, open any answer, and import or export prompts and answers as CSV."
+description: "Use the Prompts page to see your visibility, sentiment and position by topic and AI, open any answer and the pages it links, and import or export as CSV."
 sidebar:
   label: "Prompts"
 ---
@@ -23,7 +23,7 @@ Checking your prompts never uses tasks.
 
 ## Filter what you see
 
-The bar at the top of every Visibility page sets what the numbers cover.
+The filters under the page title set what the numbers cover. The **Competitors** page has the same ones.
 
 | Filter | Options |
 | - | - |
@@ -31,7 +31,7 @@ The bar at the top of every Visibility page sets what the numbers cover.
 | **Topic** | **All topics**, or one topic |
 | **Model** | **All models**, or one AI |
 
-The right side of the bar shows the check status:
+The right side of the filters shows the check status:
 
 | You see | What it means |
 | - | - |
@@ -49,7 +49,7 @@ Three cards sit at the top. A headline above them sums up your visibility, such 
 | - | - |
 | **Visibility** | The share of AI answers that name you. 50% means half the answers named you. |
 | **Sentiment** | How well AI talks about you, from 0 to 100. 50 is neutral. Higher is better. |
-| **Position** | Your average spot in the list of brands an answer names, as a score. #1 is 100, and each spot lower takes 10 points off. The line under it shows your average spot, such as "Average spot #2.4 in the list", or **Not named yet**. |
+| **Position** | Your average spot in the list of brands an answer names, such as **#2.4**. #1 is best. The gauge turns it into a score: #1 fills it, and each spot lower takes 10 points off. The line under it reads **Not named yet** until an AI names you. |
 
 Each card also shows your rank among every brand AI names, such as **Rank 3 of 12**. An arrow shows if your rank moved since the period before. **Not ranked** means you have no score for that card yet.
 
@@ -61,14 +61,14 @@ While the first check runs, the cards say "Your first check is running. Scores f
 | - | - |
 | **Topic and prompt** | Each topic with its number of prompts, and the prompts inside it |
 | **Visibility** | The share of answers that name you for that topic or prompt |
-| One column per AI | On a topic row, your visibility on that AI. On a prompt row, your spot in the latest answer, such as **#2**. A blank cell means that AI did not name you. **AIO** is Google AI Overviews. |
+| One column per AI | On a topic row, your visibility on that AI. On a prompt row, your spot in the latest answer, such as **#2**. **Not named** means that AI answered without naming you, and a dash means it has no answer yet. **AIO** is Google AI Overviews. |
 | **Last checked** | **Today**, **Yesterday** or a number of days ago |
 
 * Click a topic name to fold or open it.
-* Click **Show trend** on a topic to chart your visibility against the top 3 other brands in that topic. Click **Hide trend** to close it.
+* Click **Trend** on a topic to chart your visibility against the top 3 other brands in that topic. Click it again to close the chart.
 * While the first check runs, a dot next to an AI's name means it is still answering.
 
-If the brand has no topics yet, the page shows **Add the questions buyers ask**.
+If the brand has no topics yet, the page shows **No prompts yet**.
 
 ## Open an answer
 
@@ -79,8 +79,8 @@ Click any prompt to open it in a side panel. The top shows the prompt, its topic
 | Section | What it shows |
 | - | - |
 | **Brand mention stability** | Four numbers for this prompt on this AI, based on every check in the period |
-| **Your checks** | One square per check. A filled square is **Named**. An empty square is **Not named**. Hover a square for the date and your spot. |
-| **Brand mentions** | Every brand the AI named. Switch between **Latest check** and **All checks**. **Track record** shows how often each brand showed up, such as "80% · 4/5". Click a brand to open it on the Competitors page. |
+| **Checks** | One square per check. A filled square is **Named**. An empty square is **Not named**. Hover a square for the date and your spot. |
+| **Brand mentions** | Every brand the AI named. Switch between **Latest check** and **All checks**. **Track record** shows how often each brand showed up, such as "80% · 4/5", and **Stability** shows how steady that is. Click a brand to open it on the Competitors page. |
 | **Linked sites** | The pages the AI linked in its latest answer. Your own pages carry a **You** tag. When there are more than 10, click **Show all N linked sites**. |
 | **Search queries** | The searches the AI ran before it answered, when it shared them |
 | **Full answer** | The answer text, with the date and time of the check |
@@ -96,6 +96,20 @@ The stability numbers mean:
 
 Press the up and down arrow keys to move to the previous or next prompt. Press Esc to close the panel.
 
+## See which pages AI cites
+
+The pages AI links to tell you what it reads before it answers, so they're a good guide to where you'd want to be mentioned. You can see them in a few places:
+
+| Where | What you see |
+| - | - |
+| **Linked sites** in a prompt's panel | Every page one AI linked in its latest answer to that prompt, with your own pages tagged **You** |
+| **Top sources** in a [competitor's panel](/ai-visibility/competitors/#open-a-competitor) | The 10 sites cited most in answers that name that competitor |
+| **AI referrals** in [Analytics](/ai-visibility/analytics/) | Your own pages that get visits from AI, and how many tracked prompts cite each one |
+
+:::tip
+Open a prompt where a rival is named and you aren't, then read its **Linked sites**. If a review site or a list keeps showing up there, it helps to get your brand on it, since AI already reads that page for this question.
+:::
+
 ## Add, edit and remove prompts
 
 Editors, admins and owners can change topics and prompts on this page. Viewers can read everything but cannot change it.
@@ -104,7 +118,7 @@ Editors, admins and owners can change topics and prompts on this page. Viewers c
 
 1. **Add a topic**
 
-   Click **+ Add topic**, type a name such as "review management software", and click **Add topic**. The new topic starts with its own name as its first prompt.
+   Click **Add topic** at the top right, type a name such as "review management software", and click **Add topic** again. The new topic starts with its own name as its first prompt.
 
 1. **Add prompts**
 
@@ -112,7 +126,7 @@ Editors, admins and owners can change topics and prompts on this page. Viewers c
 
 1. **Edit or delete**
 
-   Hover any topic or prompt to show the pen and the cross. The pen edits the text in place. Press Enter or click away to save, or Esc to cancel. The cross deletes it after you confirm. Deleting a topic deletes its prompts too.
+   Hover any topic or prompt to show the pen and the bin. The pen edits the text in place. Press Enter or click away to save, or Esc to cancel. The bin deletes it after you confirm. Deleting a topic deletes its prompts too.
 
 </Steps>
 
@@ -178,7 +192,7 @@ Everyone in the workspace can export, including viewers.
 | - | - |
 | **Prompts** | Every brand's prompts with their topics. Columns: brand, topic, prompt. |
 | **AI answers** | The full answer each AI gave, by date and prompt, for one brand. Pick a **Period** of 7, 30, 90 or 365 days. Up to the newest 5,000 answers. |
-| **Content Plan** | Every planned page across your websites |
+| **Content plan** | Every planned page across your websites |
 
 Click **Download CSV** next to the one you want. If the answers file hits 5,000 rows, Arrowsterr says so. Pick fewer days to reach older answers.
 
@@ -188,9 +202,9 @@ Click **Download CSV** next to the one you want. If the answers file hits 5,000 
 ## Common questions
 
 <details>
-<summary>Why does a prompt show a blank cell for one AI?</summary>
+<summary>What does Not named mean for one AI?</summary>
 
-A blank cell means that AI's latest answer did not name you. Click the prompt and open that AI's tile to read the answer and see which brands it named.
+That AI answered the prompt without naming you. A dash means it has no answer yet. Click the prompt and open that AI's tile to read the answer and see which brands it named.
 
 </details>
 
@@ -216,9 +230,9 @@ The prompt is past your plan's prompt limit, so daily checks skip it. This often
 </details>
 
 <details>
-<summary>How is the Position score worked out?</summary>
+<summary>How is Position worked out?</summary>
 
-Arrowsterr takes your average spot in the list of brands each answer names. Spot #1 scores 100, and each spot lower takes 10 points off. If you are never named, the card shows **Not named yet**.
+Arrowsterr takes your average spot in the list of brands each answer names. The gauge scores spot #1 as 100, and each spot lower takes 10 points off. If you are never named, the card shows **Not named yet**.
 
 </details>
 
@@ -233,7 +247,7 @@ No. Viewers can read every answer and export CSVs. Editors, admins and owners ca
 
 <CardGrid>
   <LinkCard title="Competitors" href="/ai-visibility/competitors/" description="See which brands AI names next to you." />
-  <LinkCard title="Sources" href="/ai-visibility/sources/" description="See which sites AI reads before it answers." />
+  <LinkCard title="Analytics" href="/ai-visibility/analytics/" description="See the visits AI and Google send you." />
   <LinkCard title="Alerts" href="/ai-visibility/alerts/" description="Hear about it when visibility moves." />
   <LinkCard title="Reports" href="/reports/reports/" description="Download, share or schedule this page." />
 </CardGrid>

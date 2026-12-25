@@ -1,6 +1,6 @@
 ---
 title: "Arrowsterr limits by plan and by feature"
-description: "Every Arrowsterr limit in one place: prompts, checks, AIs, tasks, articles, brands, seats, history, keywords, reports, AI Shopping, imports and the MCP server."
+description: "Every Arrowsterr limit in one place: prompts, checks, AIs, tasks, articles, brands, seats, history, keywords, drafts, reports, AI Shopping, automations and the MCP server."
 sidebar:
   label: "Limits"
   order: 3
@@ -18,7 +18,6 @@ This page lists every limit in Arrowsterr. The first tables show what each plan 
 | One toolset, billed yearly | $16/mo | $50/mo | $135/mo / $144/mo | – |
 | Prompts checked daily | 25 | 75 | 200 | 1,500+ |
 | AIs | All 6 | All 6 | All 6 | All 6 |
-| On-demand checks a day | 3 | 10 | 30 | 500 |
 | Brands | 2 | 5 | 25 | Unlimited |
 | Seats | 2 | 5 | 15 | Unlimited |
 | Competitors per brand | 10 | 15 | 25 | 50 |
@@ -27,8 +26,8 @@ This page lists every limit in Arrowsterr. The first tables show what each plan 
 | About this many articles (200 tasks each) | 6 | 20 | 60 | 150+ |
 | AI Writer and Content Plan | With SEO Research | With SEO Research | With SEO Research | Yes |
 | Tracked visits a month | 25,000 | 250,000 | 2,000,000 | 10,000,000 |
-| MCP server and 60+ Zippie skills | Yes | Yes | Yes | Yes |
-| Slack, Zapier and API | No | Yes | Yes | Yes |
+| Zippie and the MCP server | Yes | Yes | Yes | Yes |
+| Slack, Teams, Discord, Zapier and API | No | Yes | Yes | Yes |
 | Visibility alerts | No | Yes | Yes | Yes |
 | White-label reports | No | No | Yes | Yes |
 | SSO | No | No | No | Yes |
@@ -38,10 +37,9 @@ Notes on the table:
 * Every plan opens both toolsets, AI Visibility and SEO Research. Untick one for the one-toolset price.
 * **Prompts** are one pool for the whole workspace, shared by every brand.
 * **Daily** means ChatGPT, Gemini, Google AI Overviews and Google AI Mode every day, and Claude and Perplexity every week.
-* **On-demand checks** are counted per day. **Plans & billing** shows how many you used as **On-demand checks today**.
-* **Tracked visits** are the visits the Arrowsterr tracking script records on your sites, across all brands. The pricing page lists them as **Traffic & AI visits**.
+* **Tracked visits** are the visits the Arrowsterr tag records on your sites, across all brands. [Visitor Identification](/ai-visibility/visitor-identification/) uses them. The pricing page lists them as **Traffic & AI visits**.
 * **Tasks** reset on your billing date. Tracking prompts never uses tasks. An AI Visibility-only plan gets the smaller number in brackets.
-* **Articles** have no monthly cap. Each article uses 200 tasks. Writing an article again is free.
+* **Articles** have no monthly cap. Each article uses 200 tasks. Writing the same article again uses no article tasks.
 * Paying yearly saves 15%.
 
 ## Add-ons
@@ -55,14 +53,14 @@ Add-ons work on any plan.
 
 ## Report limits
 
-| Plan | Saved reports | Scheduled reports | Password and expiry on links | Brand Kit design (white-label) |
-| - | - | - | - | - |
-| Starter | 10 | 2 | No | No |
-| Pro | 50 | 10 | Yes | No |
-| Agency | Unlimited | Unlimited | Yes | Yes |
-| Enterprise | Unlimited | Unlimited | Yes | Yes |
+| Plan | Email reports | Password and expiry on links | Brand Kit design (white-label) |
+| - | - | - | - |
+| Starter | 2 | No | No |
+| Pro | 10 | Yes | No |
+| Agency | Unlimited | Yes | Yes |
+| Enterprise | Unlimited | Yes | Yes |
 
-Limits stop new reports and links only. Reports and links you made before a downgrade keep working.
+Limits stop new email reports and new link settings only. What you set up before a downgrade keeps working.
 
 ## Free trial
 
@@ -77,8 +75,8 @@ Every plan starts with a 7-day free trial, no card. During the trial you get:
 | History | 180 days |
 | Tasks | 500 |
 | AI Writer | 3 drafts per brand |
-| On-demand checks a day | 5 |
 | Reports | Same as Starter |
+| Slack, Teams, Discord, Zapier, API and alerts | Not included |
 
 When the trial ends, the workspace goes read-only until someone picks a plan. Nothing is deleted.
 
@@ -96,10 +94,9 @@ Pack tasks never expire and are used after your monthly tasks.
 
 | Limit | Value |
 | - | - |
-| Topics you can add by hand on the **Prompts** page | 8 per brand |
+| Topics on the **Prompts** page | 8 per brand |
 | Prompts you can add by hand on the **Prompts** page | 25 |
 | Prompts per CSV import | Up to the room left in your plan |
-| Prompts per `add_prompts` MCP call | 20 |
 | AI answers you can export | 5,000 rows |
 | Prompts suggested per topic when you add a brand | 5 |
 | Time for the first check | About 10 minutes |
@@ -108,20 +105,15 @@ To track more than 25 prompts, import them as a CSV under **Settings**, then **J
 
 ### Daily answer cap
 
-Each workspace can use a set number of AI answers a day: your prompts plus your on-demand checks, times the number of AIs on your plan. When it runs out, Arrowsterr shows "Daily limit reached. This workspace used all its AI answers for today." It resets at midnight UTC.
+Each workspace can use a set number of AI answers a day. It covers every prompt on your plan on every AI, with a little room to spare. You can follow it as **AI answers today** under **Settings**, then **Workspace**, then **Members**. When it runs out, Arrowsterr shows "Daily limit reached. This workspace used all its AI answers for today, so the run stopped early." It resets at midnight UTC.
 
 ## Competitors
 
 | Limit | Value |
 | - | - |
-| Brands shown in **Topic Leaders** | You and 5 competitors |
+| Brands shown in **Topic leaders** | You and 5 competitors |
 | Brands shown per topic on the quadrant | Top 10 |
-
-## Sources
-
-| Limit | Value |
-| - | - |
-| Links opened at once with **Open all** | 300 |
+| Sites shown in a competitor's **Top sources** | 10 |
 
 ## Alerts
 
@@ -139,6 +131,8 @@ Each workspace can use a set number of AI answers a day: your prompts plus your 
 | Runs per prompt | 2 a day, on ChatGPT and Google AI Mode |
 | Runs in a deep check | 20, on one AI |
 | Report ranges | 7, 30 or 90 days |
+| Catalog CSV | 5 MB |
+| Stores on your **Retailers** list | 30 |
 
 ## SEO Research
 
@@ -146,7 +140,7 @@ Each workspace can use a set number of AI answers a day: your prompts plus your 
 | - | - |
 | Keywords in one bulk analysis | 500 |
 | Sites in one bulk analysis | 500 |
-| Keywords per rank tracking project | 500 |
+| Rows in each Backlinks list | Top 100 |
 
 | Lookup | Tasks |
 | - | - |
@@ -154,30 +148,30 @@ Each workspace can use a set number of AI answers a day: your prompts plus your 
 | Domain research | 10 |
 | Competitive analysis | 25 |
 | Bulk analysis | 5, or 1 per 10 rows when that is more |
+| Backlinks | 10 |
 
-A bulk analysis is free when the results are already saved.
+A lookup is free when the results are already saved.
 
 ## Content Plan and writer
 
 | Limit | Value |
 | - | - |
 | Keywords in a Content Plan | Up to 120 |
-| Plan length | 12 weeks |
-| Posts per week | 1 to 5 |
+| Dates in a new plan | 3 pieces a week for 12 weeks. The rest wait without a date |
+| **Pieces a week** for **Auto-schedule** | 1, 2 or 3 |
 | Plan refresh | Once every 30 days, not during the trial. The first plan is free. |
-| Meta title on publish | 60 characters, WordPress only |
-| Meta description on publish | 155 characters |
+| Articles per **Autopilot** run | 1 to 3 |
+| Files you upload as drafts | 8 MB each: Word, Markdown, HTML or plain text |
+| Meta title, as counted when you publish | 60 characters, WordPress only |
+| Meta description, as counted when you publish | 155 characters |
 | Articles | 200 tasks each. Buy a task pack when tasks run out. |
 
 | Writer job | Tasks |
 | - | - |
-| A content brief | 100 |
-| A writer agent job: a section, a table or links | 15 |
-| A job that searches the web for stats | 30 |
-| An interactive element | 25 |
-| A SERP read: Google's top 10 for one keyword | 20 |
-| A full article | 200 |
-| A page refresh | 100 |
+| A full article: research, outline and draft | 200 |
+| A refresh of a page that is already live | 100 |
+| Google's top 10 results for one piece | 20 |
+| **Rewrite**, **Expand** or **Shorten** on a paragraph | 15 |
 
 ## Brand voice and Brand Kit
 
@@ -189,13 +183,28 @@ A bulk analysis is free when the results are already saved.
 | Guideline links | 20 |
 | Reference files | 10, up to 10 MB each |
 
+Reading a website to learn a brand's voice, writer persona or Brand Kit uses 10 tasks.
+
+## Zippie
+
+| Limit | Value |
+| - | - |
+| Tasks per message | 3 |
+| Files on one message | 5, up to 10 MB each |
+| Characters Zippie keeps from one file | 1,000,000 in a chat, 400,000 on a **Knowledge** page |
+| Automations per workspace | 25 |
+| Steps in one automation | 12 |
+| Longest **Wait** step | 30 days |
+
+Each **Ask Zippie** step in an automation uses 3 tasks, like a message.
+
 ## Reports
 
 | Limit | Value |
 | - | - |
 | Report dates | Last 7, 30, 60 or 90 days, up to your plan's history |
-| Email addresses per schedule | 25 |
-| Day of the month for a monthly schedule | 1 to 28 |
+| Email addresses per email report | 25 |
+| Day of the month for a monthly email report | 1 to 28 |
 | Share link password | 6 to 100 characters |
 
 ## MCP server and API
@@ -203,8 +212,12 @@ A bulk analysis is free when the results are already saved.
 | Limit | Value |
 | - | - |
 | MCP tool calls | 60 a minute |
-| Tasks per MCP tool call | 1 |
-| Tasks per `keyword_research` call | 10, or free when the same search ran in the last 30 days |
+| Tasks per MCP tool call | 1, apart from the two tools below |
+| Tasks per `keyword_research` or `domain_overview` call | 10, or free when the same search ran in the last 30 days |
 | Keywords per `keyword_research` call | Up to 200 |
-| Pieces per `add_to_content_plan` call | Up to 50 |
+| Keywords per `domain_overview` call | Up to 100 |
+| Pieces per `add_to_content_plan` or `update_content_plan` call | Up to 50 |
+| Pieces per `remove_from_content_plan` call | Up to 10 |
+| Prompts per `add_prompts` call | Up to 20 |
+| Length of a draft you send in | 400,000 characters |
 | Webhooks per workspace | 50 |

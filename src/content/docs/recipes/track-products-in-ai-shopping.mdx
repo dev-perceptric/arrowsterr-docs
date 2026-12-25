@@ -12,7 +12,7 @@ When shoppers ask ChatGPT or Google AI Mode what to buy, the answer often comes 
 
 **Goal:** know where your products show in AI product cards, and fix wrong prices and stock fast.
 
-**Plan:** AI Shopping shows for brands that sell products. Slack alerts for its flags need Pro and up.
+**Plan:** AI Shopping shows for brands that sell products. Alerts for its flags need Pro and up.
 
 <Steps>
 
@@ -22,11 +22,11 @@ When shoppers ask ChatGPT or Google AI Mode what to buy, the answer often comes 
 
 1. **Connect your catalog**
 
-   Open **AI Shopping** and click **Connect a store**. In the **Catalog** panel, add a source: **Connect Shopify**, **Connect Merchant Center** (then **Use this account**), or **Upload CSV**. Each source has **Sync now** and **Remove**.
+   Open **AI Shopping** and click **Connect a store**. Add a source: **Shopify**, **Google Merchant Center** (then **Use this account**), or **Upload CSV**. For Shopify, connect the store first under **Content plan**, then **Publishing sites**. Each source has **Sync now** and **Remove**. Later, open the same panel with **Catalog**.
 
 1. **Tell Arrowsterr what is yours**
 
-   Under **Is this yours?**, answer **Yes, ours** or **Not ours** for the products Arrowsterr finds. List the stores allowed to sell your products under **Your retailers** with **Add a store**, so their listings count too. Set a **Price floor** as a percent of your price, to flag sellers below it.
+   Under **Is this yours?**, answer **Yes, ours** or **Not ours** for the products Arrowsterr finds. List the stores allowed to sell your products under **Retailers**, with **Add a store**, so their listings count too. Set a **Price floor** as a percent of your price, to flag sellers below it.
 
 1. **Pick your shopping prompts**
 
@@ -34,11 +34,11 @@ When shoppers ask ChatGPT or Google AI Mode what to buy, the answer often comes 
 
 1. **Wait for the first runs**
 
-   Until the first runs finish, the report shows **First answers on the way**. The **Product share by week** chart starts after two weeks of runs.
+   Until the first runs finish, the report shows **No answers yet**. The **Product share by week** chart starts after two weeks of runs.
 
 1. **Read the report**
 
-   Pick **Both**, **ChatGPT** or **AI Mode**, and a range of 7, 30 or 90 days. On **Overview**, start with **Product share** and **Prompts you're in**. **Your products in AI answers** lists each product with its share, the store shown most and the price shown. Open **Products** and **Stores** for the detail behind it.
+   Pick **Both AIs**, **ChatGPT** or **AI Mode**, and a range of 7, 30 or 90 days. On **Overview**, start with **Product share** and **Prompt coverage**, the number of prompts your products show up in. The **Products** table lists each product with its **Product share**, **Avg position**, **Top store** and **Price shown**. Open **Stores** to see who sells your products in the answers, and **Sources** for the pages behind them.
 
 1. **Work the flags**
 
@@ -49,7 +49,7 @@ When shoppers ask ChatGPT or Google AI Mode what to buy, the answer often comes 
    | **Your price differs** | Check the price in your store and your product feed |
    | **Under your floor** | Contact the seller, or check your price floor |
    | **Out of stock** | Restock, or check the stock in your feed |
-   | **Reseller** | Add the store to **Your retailers** if you approve it |
+   | **Reseller** | Add the store to **Retailers** if you approve it |
    | **Not seen** | Write a prompt that fits the product, or improve its product page |
 
 1. **Run a deep check when it matters**
@@ -60,7 +60,7 @@ When shoppers ask ChatGPT or Google AI Mode what to buy, the answer often comes 
 
 ## Alerts
 
-On Pro and up, AI Shopping sends alerts to your Slack channel and to webhooks when:
+On Pro and up, AI Shopping sends alerts to your Slack, Teams or Discord channel and to webhooks when:
 
 * A product shows a price from your store that differs from your catalog price
 * A product shows under your price floor
@@ -68,13 +68,13 @@ On Pro and up, AI Shopping sends alerts to your Slack channel and to webhooks wh
 * A store that is not on your retailer list sells your products
 * Your product share fell this week against last week
 
-Each alert is sent once. See [Alerts](/ai-visibility/alerts/) to connect Slack.
+Each alert is sent once. See [Alerts](/ai-visibility/alerts/) to connect a channel.
 
 ## What good looks like
 
-* **Product share** and **Prompts you're in** rise over the weeks.
+* **Product share** and **Prompt coverage** rise over the weeks.
 * The **Your price differs** and **Out of stock** flags clear soon after you fix your feed.
-* Every store that sells your products is on **Your retailers**, or you know why it is not.
+* Every store that sells your products is on **Retailers**, or you know why it is not.
 
 ## Related
 

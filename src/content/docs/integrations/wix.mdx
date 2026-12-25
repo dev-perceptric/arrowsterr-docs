@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page shows how to connect a Wix site to a brand, what Arrowsterr sends to each blog post, how to disconnect, and how to fix errors. Publishing to Wix works on every plan. Only admins can connect or disconnect a site.
+This page shows how to connect a Wix site to a brand, what Arrowsterr sends to each blog post, how to disconnect, and how to fix errors. Publishing to Wix works on every plan with SEO Research. Only admins can connect or disconnect a site.
 
 ## Before you start
 
@@ -19,13 +19,13 @@ This page shows how to connect a Wix site to a brand, what Arrowsterr sends to e
 
 <Steps>
 
-1. **Open Integrations**
+1. **Open Publishing sites**
 
-   In the sidebar, under **Publish**, click **Integrations**. Check that the brand you want is the one on screen.
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
 
 1. **Pick Wix**
 
-   Under **Connect where you publish**, find **Wix** and click **Connect**.
+   Find **Wix** in the list and click **Connect**.
 
 1. **Open API Keys in Wix**
 
@@ -56,7 +56,7 @@ This page shows how to connect a Wix site to a brand, what Arrowsterr sends to e
 
 Wix posts use Wix's own rich content format. Arrowsterr converts the article for Wix before it sends it.
 
-| Publish panel field | Wix post field |
+| **Publish** window field | Wix post field |
 | - | - |
 | **Title** | Title, up to 200 characters |
 | Article body | Rich content, converted from the article |
@@ -67,26 +67,30 @@ Wix posts use Wix's own rich content format. Arrowsterr converts the article for
 Arrowsterr does not send the **Slug**, **Featured image URL** or **Schema (JSON-LD)** fields to Wix. Set them in Wix after you publish.
 :::
 
-When a post goes live, the Publish panel shows its address from Wix.
+When a post goes live, the **Publish** window shows its address from Wix.
 
 **Schedule** saves a draft now and publishes it at the time you pick, with the article as it is then.
 
 ### Update a post
 
-Publish again, or click **Sync to CMS** on the draft, to update the same post. Once a post is live, the panel only offers **Live**.
+Open the article and click **Update**, or **Publish** if it isn't live yet. Arrowsterr changes the same post, so you won't end up with two copies. Once a post is live, **Publish as** only offers **Live**.
 
 ## Disconnect
 
-In **Integrations**, find the site under **Connected** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your site. To fully remove access, delete the API key in your Wix account.
+In **Publishing sites**, find the site under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Posts already published stay on your site. To fully remove access, delete the API key in your Wix account.
 
 ## Troubleshooting
 
 | Message | What to do |
 | - | - |
-| "Wix said no: The site needs at least one member to write posts. Add yourself as a member in Wix." | Add yourself as a site member in Wix, then connect again |
-| "Wix said no: Wix didn't convert the article." | Wix could not convert the test text. Try again, then check the API key's permissions |
-| "Wix said no: 401: ..." | Wix turned down the key. Check the **API key**, the **Site ID** and the key's Wix Blog and Members permissions |
-| "Could not publish: Wix didn't save the post." | Publish again |
+| "The site needs at least one member to write posts. Add yourself as a member in Wix." | Add yourself as a site member in Wix, then connect again |
+| "Wix didn't convert the article." | Wix could not convert the test text. Try again, then check the API key's permissions |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | Wix turned down the key. You're still signed in to Arrowsterr, so there's no need to sign in again. Copy the **API key** again, or make a new one. |
+| "You don't have access to this. Ask a workspace admin." | Wix knows the key, but it's missing a permission. Check the permissions in the steps above |
+| "We couldn't find that. It may have been moved or deleted." | Check the **Site ID** |
+| "Wix didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what Wix said |
+| "Wix didn't save the post." | Publish again |
+| "Couldn't publish. Try again. (Ref ...)" | Wix returned an error. Try once more, and if it fails again, send the code after "Ref" to support@arrowsterr.com |
 | "This post is live. Publish now updates it." | Use **Live** to update a live post |
 
 ## FAQ

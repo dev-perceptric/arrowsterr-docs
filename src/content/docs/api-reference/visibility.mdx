@@ -109,13 +109,13 @@ data = res.json()
 | `days[].day` | string | The date, as `YYYY-MM-DD`. |
 | `days[].answers` | number | AI answers checked that day, across every AI. |
 | `days[].visibility` | number | The percent of those answers that name the brand, to one decimal. `0` when there were no answers. |
-| `days[].engines` | array of strings | The AIs checked that day, like `ChatGPT`, `Claude`, `Gemini`, `Perplexity` or `AI Overview`. |
+| `days[].engines` | array of strings | The AIs checked that day, like `ChatGPT`, `Claude`, `Gemini`, `Perplexity`, `AI Overview` or `AI Mode`. |
 | `days[].competitors` | array | Up to 10 other brands named that day, highest visibility first. |
 | `days[].competitors[].name` | string | The competitor's name as AI wrote it. |
 | `days[].competitors[].visibility` | number | The percent of that day's answers that name it, to one decimal. |
 
 :::note
-Some AIs are checked weekly, so `engines` can change from day to day. A day's `visibility` counts only the AIs checked that day. Keep that in mind when you compare two days.
+Claude and Perplexity are checked weekly, so `engines` can change from day to day. A day's `visibility` counts only the AIs checked that day. Keep that in mind when you compare two days.
 :::
 
 ## Errors
@@ -127,12 +127,13 @@ Some AIs are checked weekly, so `engines` can change from day to day. A day's `v
 | 402 | `This workspace is read-only.` |
 | 403 | `The API is on Pro and up.` |
 | 404 | `Brand not found. Get its id from /api/v1/brands.` The `brand_id` is missing or does not belong to this workspace. |
-| 500 | `The API is not set up on the server.`, or a database error message |
+| 500 | `The API is not set up on the server.`, or a plain message with a `ref` code. See [Errors](/api-reference/#errors). |
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="GET /brands" href="/api-reference/brands/" description="Get the brand_id." />
+  <LinkCard title="GET /visibility/models" href="/api-reference/visibility-models/" description="The same numbers for each AI." />
+  <LinkCard title="GET /competitors" href="/api-reference/competitors/" description="Every brand AI names next to yours." />
   <LinkCard title="daily.result webhook" href="/api-reference/webhooks/#dailyresult" description="Get each day's result pushed to you." />
   <LinkCard title="Read your results" href="/get-started/read-your-results/" description="What visibility means in the app." />
 </CardGrid>

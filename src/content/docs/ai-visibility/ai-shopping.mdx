@@ -9,7 +9,7 @@ import { CardGrid, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/com
 
 AI Shopping shows which products ChatGPT and Google AI Mode put in their product cards when shoppers ask, where yours appear, and at what price. Connect your catalog, pick the shopping questions to track, and Arrowsterr runs them twice a day.
 
-Open it from the sidebar, under **Visibility**, then **AI Shopping**. Everyone in the workspace can read the report. Editors, admins and owners can connect a catalog, change prompts and change settings.
+Open it from the sidebar, under **Visibility**, then **AI Shopping**. It shows there when AI Shopping is on for the brand. If you sell products and don't see it, [turn it on](#turn-product-cards-on-or-off) in the brand's settings. Everyone in the workspace can read the report. Editors, admins and owners can connect a catalog, change prompts and change settings.
 
 ## Get started
 
@@ -17,19 +17,19 @@ Open it from the sidebar, under **Visibility**, then **AI Shopping**. Everyone i
 
 1. **Open the catalog**
 
-   On a brand with no products yet, the page shows **Track your products in AI answers**. Click **Connect a store**, or **Open catalog** if a source is already there.
+   On a brand with no products yet, the page says "Track your products in AI answers." Click **Connect a store**, or **Open catalog** if a source is already there.
 
 1. **Add a source**
 
-   In the **Catalog** panel, connect Shopify, Google Merchant Center or a CSV. You can use more than one. The page shows **Reading your products** while Arrowsterr reads them.
+   Under **Where are your products?**, connect Shopify, Google Merchant Center or a CSV. You can use more than one. The page shows **Product sync** while Arrowsterr reads them.
 
 1. **Pick your shopping prompts**
 
-   Once products are in, the **Prompts** tab opens on **Pick your shopping prompts**. Click **Suggest prompts**, tick the ones you want, and click **Track N**.
+   Once products are in, the page shows **Shopping prompts**. Click **Suggest prompts**, tick the ones you want, and click **Track N**.
 
 1. **Wait for the first runs**
 
-   The other tabs show **First answers on the way** until the first runs come back.
+   The other tabs show **No answers yet** until the first runs come back.
 
 </Steps>
 
@@ -37,7 +37,7 @@ Open it from the sidebar, under **Visibility**, then **AI Shopping**. Everyone i
 
 | Source | How to connect |
 | - | - |
-| **Shopify** | Connect the store on the **Integrations** page first. Then click **Use** with the store's name, or pick a store and click **Use this store**. If no store is connected yet, **Connect Shopify** takes you to Integrations. |
+| **Shopify** | Connect the store under **Content plan**, **Publishing sites** first. An admin does this part. Then click **Use** with the store's name, or pick a store and click **Use this store**. If no store is connected yet, **Connect Shopify** takes you to Publishing sites. |
 | **Google Merchant Center** | Click **Connect Merchant Center** and sign in with Google. If the sign-in has more than one account, pick one and click **Use this account**. |
 | **CSV** | Click **Upload CSV**. Click **Replace file** to send a new one. |
 
@@ -50,7 +50,7 @@ Each source shows its state:
 | **N products** | The source is ready |
 | **Needs attention** | The last read failed. The error shows under it. |
 
-**Sync now** reads Shopify or Merchant Center again. **Remove** takes the source and its products out of the catalog after you confirm.
+Arrowsterr reads Shopify and Merchant Center again every day. **Sync now** reads them right away. **Remove** takes the source and its products out of the catalog after you confirm.
 
 ### CSV files
 
@@ -91,8 +91,8 @@ Once the catalog has products, the panel also shows:
 
 | Setting | What it does |
 | - | - |
-| **Your retailers** | Stores allowed to sell your products. Type a name in **Add a store** and press Enter. Once you list any, stores missing from the list show as resellers. |
-| **Price floor** | A slider from 0 to 100% of your price, in steps of 5. Cards from other sellers priced below it get flagged. **Off** means no floor. |
+| **Retailers** | Stores allowed to sell your products. Type a name in **Add a store** and press Enter. Once you list any, stores missing from the list show as resellers. |
+| **Price floor** | A slider from 0 to 100% of your price, in steps of 5. Cards priced below it get flagged. **Off** means no floor. |
 
 Click **Save** after a change.
 
@@ -102,7 +102,7 @@ Go to **Settings**, then under **Brand** open **AI Shopping**.
 
 | Mode | What it does |
 | - | - |
-| **Auto** | Arrowsterr turns AI Shopping on when it finds a reason. The reason shows under the switch: **Store connected**, **Products on the site**, **Products in AI answers** or **Cards name the brand**. It may also say **Checking** or **No products found**. |
+| **Auto** | Arrowsterr checks about once a week and turns AI Shopping on when it finds a reason. The reason shows next to **On now**: **Store connected**, **Products on the site**, **Products in AI answers** or **Cards name the brand**. It may also say **Checking** or **No products found**. |
 | **On** | Always on |
 | **Off** | Always off |
 
@@ -130,7 +130,7 @@ For any prompt, editors can:
 
 ## Read the report
 
-The report has five tabs: **Overview**, **Products**, **Prompts**, **Stores** and **Sources**. Pick **Both**, **ChatGPT** or **AI Mode**, and a range of **7 days**, **30 days** or **90 days**. Click **Catalog** to open the catalog panel.
+The report has five tabs: **Overview**, **Products**, **Prompts**, **Stores** and **Sources**. Pick **Both AIs**, **ChatGPT** or **AI Mode**, and a range of **Last 7 days**, **Last 30 days** or **Last 90 days**. Click **Catalog** to open the catalog panel.
 
 <Tabs>
   <TabItem label="Overview">
@@ -140,10 +140,10 @@ The report has five tabs: **Overview**, **Products**, **Prompts**, **Stores** an
 | **Product share** | Your share of the product cards AI shows, with a likely range under it |
 | **Avg card position** | Where your products sit among the cards, and where they were before |
 | **Products seen** | How many of your products appeared, out of your catalog |
-| **Prompts you're in** | How many tracked prompts show your products |
+| **Prompt coverage** | How many tracked prompts show your products |
 | **Card rate** | How often answers show product cards, with the number of runs |
 
-**Product share by week** charts you against other brands. It starts after two weeks of runs. **Brands** lists the top brands by share. **Your products in AI answers** lists your top 5 products.
+**Product share by week** charts you against other brands. It starts after two weeks of runs. **Brands** lists the top brands by share. **Products** lists your top 5 products.
 
 A change shows in color only when it is a real change. A small change that could be chance shows in gray. **Too few runs** means there is not enough data for a range yet.
 
@@ -156,7 +156,7 @@ A change shows in color only when it is a real change. A small change that could
 | **Product share** | Its share of cards, or **Not seen** |
 | **Avg position** | Its average spot among the cards |
 | **Prompts** | How many prompts showed it |
-| **Store shown most** | The store its cards point to most |
+| **Top store** | The store its cards point to most |
 | **Price shown** | The price AI shows. When it differs from yours, your price shows next to it. |
 
   </TabItem>
@@ -172,7 +172,7 @@ A change shows in color only when it is a real change. A small change that could
   </TabItem>
   <TabItem label="Sources">
 
-Each page AI cited behind your cards, with **Runs it backed your cards** as a count and a share.
+Each page AI cited behind your cards, with **Runs backed**, the runs it stood behind, as a count and a share.
 
   </TabItem>
 </Tabs>
@@ -182,21 +182,36 @@ Each page AI cited behind your cards, with **Runs it backed your cards** as a co
 | Flag | What it means |
 | - | - |
 | **Your price differs** | Your own store shows a price more than $1 or 2% away from your catalog price |
-| **Under your floor** | Another seller is below your price floor |
+| **Under your floor** | A card shows a price below your price floor |
 | **Out of stock** | Your catalog lists the product as out of stock, but AI still shows it |
 | **Reseller** | A store missing from your retailer list sells your product. Shows only once you list retailers. |
 | **Not seen** | The product has not appeared in any answer yet |
 
+## Product feed health
+
+Under the report, the **Product feed health** card shows what Google thinks of your Merchant Center feed. It's worth a look when products stay on **Not seen**, because a missing detail can keep an item out of AI shopping answers. It needs Google Merchant Center as a source, and it updates each time the catalog syncs.
+
+| Part | What it shows |
+| - | - |
+| **Approved** | Items Google approved, with their share of the feed |
+| **Limited** | Items shown in fewer places |
+| **Disapproved** | Items Google does not show |
+| **Pending** | Items Google is still checking |
+| **Top item issues** | Each issue Google reports, how many items it touches, and its effect: **Blocks the item**, **Shown less** or **Tip** |
+| **Product details** | How many items miss a **GTIN**, **Brand**, **Price**, **Availability**, **Image** or **Description**, and why each one matters |
+
+Fix the issues in Merchant Center or in your store, then click **Sync now** to check again.
+
 ## Shopping alerts
 
-On Pro and up, AI Shopping sends alerts to Slack and to the `shopping.alert` webhook. It sends one when it finds a wrong price on your store, a price under your floor, an out of stock product, a new reseller, or a real drop in product share this week. Each alert is sent once. Set up Slack in [Alerts](/ai-visibility/alerts/).
+On Pro and up, AI Shopping sends alerts to Slack, Microsoft Teams, Discord and the `shopping.alert` webhook. It sends one when it finds a wrong price on your store, a price under your floor, an out of stock product, a new reseller, or a real drop in product share this week. The same product issue comes at most once a day, and the same reseller at most once a month. Set up your channels in [Alerts](/ai-visibility/alerts/).
 
 ## Common questions
 
 <details>
-<summary>Why does Connect Shopify send me to Integrations?</summary>
+<summary>Why does Connect Shopify send me to Publishing sites?</summary>
 
-AI Shopping reads your products through the same Shopify connection used for publishing. Connect the store once on the **Integrations** page, then come back and click **Use** with its name.
+AI Shopping reads your products through the same Shopify connection used for publishing. Connect the store once under **Publishing sites**, then come back and click **Use** with its name.
 
 </details>
 
@@ -210,7 +225,7 @@ They have not appeared in a product card for your tracked prompts yet. Add promp
 <details>
 <summary>Why don't I see any Reseller flags?</summary>
 
-Reseller flags only show once you list your retailers. Open **Catalog**, add your stores under **Your retailers**, and click **Save**.
+Reseller flags only show once you list your retailers. Open **Catalog**, add your stores under **Retailers**, and click **Save**.
 
 </details>
 
@@ -239,7 +254,7 @@ Editors, admins and owners. Viewers can read the report and the catalog but cann
 
 <CardGrid>
   <LinkCard title="Prompts" href="/ai-visibility/prompts/" description="Track brand questions across all six AIs." />
-  <LinkCard title="Sources" href="/ai-visibility/sources/" description="See which sites AI reads before it answers." />
-  <LinkCard title="Publishing" href="/content/publishing/" description="Connect Shopify on the Integrations page." />
-  <LinkCard title="Alerts" href="/ai-visibility/alerts/" description="Get shopping alerts in Slack." />
+  <LinkCard title="Analytics" href="/ai-visibility/analytics/" description="See the visits AI and Google send you." />
+  <LinkCard title="Publishing" href="/content/publishing/" description="Connect Shopify under Publishing sites." />
+  <LinkCard title="Alerts" href="/ai-visibility/alerts/" description="Get shopping alerts in your team chat." />
 </CardGrid>

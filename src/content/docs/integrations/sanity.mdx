@@ -1,0 +1,126 @@
+---
+title: "Connect Sanity and publish to your dataset"
+description: "Connect a Sanity project with an Editor token, choose the document type and fields, and publish Arrowsterr drafts as Portable Text or HTML documents."
+sidebar:
+  label: "Sanity"
+  order: 8.2
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Once Sanity is connected, your finished drafts arrive as documents in your dataset, ready for your site to show. This page shows how to connect a project, how Arrowsterr fills each field, and how to fix the errors you might see. Publishing to Sanity works on every plan with SEO Research. Only admins can connect or disconnect a site.
+
+## Before you start
+
+- You need a document type for your posts, like `post`.
+- You need to be able to add an API token to the project.
+- It helps to have at least one post already. Arrowsterr reads one to see how you keep the article body.
+
+## Connect your project
+
+<Steps>
+
+1. **Open Publishing sites**
+
+   In the sidebar, open **Content plan**, then click **Publishing sites**. Each site belongs to one brand, so check that the brand you want is the one on screen.
+
+1. **Pick Sanity**
+
+   Find **Sanity** in the list and click **Connect**.
+
+1. **Copy the project ID and dataset**
+
+   Click **Open Sanity** and pick your project. Copy the project ID into **Project ID**, and the name of your dataset, like `production`, into **Dataset**.
+
+1. **Make a token**
+
+   In Sanity, open **API**, then **Tokens**. Add a token named `Arrowsterr` with **Editor** rights, because Arrowsterr needs to write posts. Paste it into **API token**.
+
+1. **Name the document type**
+
+   Type the document type your posts use in **Document type**, like `post`.
+
+1. **Add field names if yours differ**
+
+   Arrowsterr uses the names in the table below. If your schema uses others, type them in. Use a dot for a nested field, like `seo.description`.
+
+1. **Test and connect**
+
+   Click **Test and connect**. Arrowsterr counts your posts and tells you where articles will go, like "12 published post posts. Articles go in body as Portable Text."
+
+</Steps>
+
+:::tip
+If the test says "0 published" and you know you have posts, check the **Document type**. A name that doesn't match any posts still connects, so the count is your best clue.
+:::
+
+### Fields
+
+| Field | Example | Required |
+| - | - | - |
+| **Project ID** | `a1b2c3d4` | Yes |
+| **Dataset** | `production` | Yes |
+| **API token** | `sk...` | Yes |
+| **Document type** | `post` | Yes |
+| **Title field** | `title` | No. Arrowsterr uses `title` when empty |
+| **Body field** | `body` | No. Arrowsterr uses `body` when empty |
+| **Slug field** | `slug` | No. Arrowsterr uses `slug` when empty |
+| **Description fields** | `excerpt, seo.description` | No. The meta description is only sent when you fill this in |
+| **Image field** | `mainImage` | No. The featured image is only sent when you fill this in |
+| **Post address** | `https://example.com/blog/{slug}` | No. See [Get a link to each live post](#get-a-link-to-each-live-post) |
+
+## Portable Text or HTML
+
+Arrowsterr reads one of your posts to see how the body is kept, and sends the article the same way.
+
+| Your body field holds | What Arrowsterr sends |
+| - | - |
+| Portable Text, or you have no posts yet | Portable Text blocks. Images are uploaded to Sanity |
+| A string | The article as HTML, with the **Schema (JSON-LD)** at the end |
+
+:::note
+Portable Text can't hold interactive modules or schema, so those are left out. Tables arrive as plain lines of text, so give any article with a table a quick look in Sanity.
+:::
+
+If an image can't be uploaded, it's left out and the rest of the article still goes through.
+
+## Get a link to each live post
+
+Sanity keeps your content apart from your website, so it can't tell Arrowsterr where a post lives. If you fill in **Post address**, Arrowsterr can work it out. Type the address your posts use, with `{slug}` where the slug goes, like `https://example.com/blog/{slug}`. That way the **Publish** window shows a link once a post is live. If you leave it empty, publishing still works and there's just no link.
+
+## Publish and update
+
+Open a draft and click **Publish**, pick your Sanity site, and set **Publish as**:
+
+- **Draft** saves a draft document in Sanity.
+- **Publish now** writes the published document and clears its draft, the same as **Publish** in Sanity.
+- **Schedule** saves a draft now and publishes it at the time you pick, with the article as it is then.
+
+To change an article you already sent, open it and click **Update**, or **Publish** if it isn't live yet. Arrowsterr updates the same document, so you won't end up with two copies. Fields you added yourself in Sanity stay as they are. Once an article is live, **Publish as** only offers **Live**.
+
+## Disconnect
+
+In **Publishing sites**, find the site under **Connected sites** and click **Disconnect**. Confirm with **Disconnect**. Articles already published stay in Sanity. To fully remove access, delete the token in Sanity too.
+
+## Troubleshooting
+
+| Message | What to do |
+| - | - |
+| "Your session ended. Sign in again to keep going." right after **Test and connect** | Sanity turned down the token. You're still signed in to Arrowsterr, so there's no need to sign in again. Copy the token again, or make a new one with Editor rights. |
+| "You don't have access to this. Ask a workspace admin." | Sanity knows the token, but it isn't allowed to do this. Check its rights in the steps above |
+| "We couldn't find that. It may have been moved or deleted." | Check the **Project ID** and the **Dataset** |
+| "The project ID is letters and numbers, like a1b2c3d4." | Paste the project ID on its own, without the rest of the address |
+| "... isn't a field name. Use letters, numbers and underscores, with a dot for a nested field." | Fix the field name in the message |
+| "Sanity didn't accept these details. Check them. Try again. (Ref ...)" | Check each field for a typo. If it keeps happening, send the code after "Ref" to support@arrowsterr.com, so we can find what Sanity said |
+| "Couldn't publish. Try again. (Ref ...)" | Sanity returned an error. Try once more, and if it fails again, send us the code after "Ref" |
+| "This post is live. Publish now updates it." | Use **Live** to update a live article |
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Publishing" description="Publish, schedule and update drafts." href="/content/publishing/" />
+  <LinkCard title="Strapi" description="Publish to a Strapi collection." href="/integrations/strapi/" />
+  <LinkCard title="All integrations" description="Every integration and its plan." href="/integrations/" />
+</CardGrid>
+
+Once your first article is in, open it in your CMS and give the layout a quick look. After that, you can publish the rest from Arrowsterr. Happy publishing!

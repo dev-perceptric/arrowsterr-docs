@@ -1,13 +1,13 @@
 ---
 title: "Publish articles to WordPress, Webflow, Shopify and more"
-description: "Connect WordPress, Webflow, Framer, Shopify, HubSpot, Ghost, Wix or a webhook, then publish drafts live, as drafts, or on a schedule with SEO fields and schema."
+description: "Connect WordPress, Webflow, Framer, Shopify, HubSpot, Ghost, Wix, Contentful, Sanity, Strapi or a webhook, then publish live, as a draft, or on a schedule."
 sidebar:
   label: "Publishing"
 ---
 
 import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-Arrowsterr publishes finished drafts straight to your site. Connect your CMS once on the **Integrations** page, then publish each article live, as a draft, or on a schedule.
+Arrowsterr can send finished drafts straight to your site, so you don't have to copy and paste them. You connect your CMS (the tool your site is built with) once, and then you can publish each article live, as a draft, or on a schedule.
 
 Each brand has its own publishing sites. A draft can only go to its own brand's sites.
 
@@ -16,14 +16,14 @@ Each brand has its own publishing sites. A draft can only go to its own brand's 
 | Action | Who |
 | - | - |
 | Connect, move or disconnect a site | Admins and owners |
-| Publish a draft, or sync it | Editors, admins and owners |
+| Publish or update a post | Editors, admins and owners |
 | See connected sites | Everyone |
 
-Other people see the **Connect** buttons turned off, with "Admins connect sites".
+Everyone else sees the **Connect** buttons turned off, with "Admins connect sites".
 
 ## Connect a site
 
-Open **Integrations** in the sidebar, under **Publish**. Under **Connect where you publish**, click **Connect** next to your platform. Arrowsterr tests the keys before it saves them.
+In the sidebar, under **Content**, open **Content plan** and click **Publishing sites** at the top. Find your platform and click **Connect**. Then follow the steps in the window and click **Test and connect**. Arrowsterr tests the keys before it saves them, so you'll know right away if something is off.
 
 | Platform | What you need |
 | - | - |
@@ -34,11 +34,14 @@ Open **Integrations** in the sidebar, under **Publish**. Under **Connect where y
 | **HubSpot** | **Sign in with HubSpot** and pick your account. Or use a **Private app token** and **Blog ID**. |
 | **Ghost** | **API URL** and **Admin API key**, from a custom integration |
 | **Wix** | **API key** with Wix Blog and Members permissions, and **Site ID** |
+| **Contentful** | **Space ID**, **Personal access token** and **Content type ID**, plus optional field IDs |
+| **Sanity** | **Project ID**, **Dataset**, an **API token** with Editor rights and the **Document type**, plus optional field names |
+| **Strapi** | **Strapi address**, **API token** and **Collection plural API ID**, plus optional field names |
 | **Webhook** | **Your site's address** and an optional **Signing secret**. Arrowsterr sends each article as JSON. Use the secret to check the `X-Arrowsterr-Signature` header. |
 
-The connect window shows where to find each key in your CMS.
+The connect window shows where to find each key in your CMS. There's also a guide for each platform under [Integrations](/integrations/).
 
-Connected sites show under **Connected**. To give a site to another brand, pick the brand in its **Brand** menu. To stop publishing to one, click **Disconnect**. Articles already published stay on the site.
+Your sites show under **Connected sites**. To give a site to another brand, pick the brand in its **Brand** menu. To stop publishing to one, click **Disconnect**. Articles already published stay on the site.
 
 | Message | What to do |
 | - | - |
@@ -48,42 +51,42 @@ Connected sites show under **Connected**. To give a site to another brand, pick 
 
 ### The WordPress plugin
 
-On WordPress, also install the **Arrowsterr Connector** plugin. Click **Download the plugin**. In WordPress, open **Plugins**, then **Add New**, then **Upload Plugin**, pick the file and click **Activate**. Back in Arrowsterr, click **Check plugin**.
+On WordPress, it helps to install the **Arrowsterr Connector** plugin too, because it carries over the parts WordPress can't take on its own. Click **Download the plugin**. In WordPress, open **Plugins**, then **Add New**, then **Upload Plugin**, pick the file and click **Activate**. Back in Arrowsterr, click **Check plugin**.
 
-The plugin carries interactive modules, SEO titles, meta descriptions and schema to your posts. It works with Yoast SEO and Rank Math. Without version 1.1, modules publish at a fixed height.
+The plugin carries interactive blocks, SEO titles, meta descriptions and schema to your posts. It works with Yoast SEO and Rank Math.
 
 ## Publish a draft
 
+Open a piece that's **Ready** and click **Publish**. The panel takes you through it in three short steps.
+
 <Steps>
 
-1. **Open Publish**
+1. **Pick where it goes**
 
-   Click **Publish** in a draft, or **Publish content** in your plan. Pick the site under **Publish to**. If the brand has no site yet, click **Connect a site**.
+   Choose the site, then set **Publish as** to **Draft**, **Publish now** or **Schedule**. For **Schedule**, pick a **Publish date** and a **Publish time**. If the brand has no site yet, click **Connect a site**. Then click **Continue**.
 
-1. **Check the fields**
+1. **Check the details**
+
+   The fields start from your draft and its outline, so there's usually little to change.
 
    | Field | Notes |
    | - | - |
-   | **Title** | Shows its length |
-   | **Slug** | The page address |
-   | **Meta title** | WordPress only. Up to 60 characters. |
-   | **Meta description** | Up to 155 characters |
+   | **Title** | The headline of the post |
+   | **Slug** | The end of the page's address |
+   | **Meta title** | WordPress only. Aim for up to 60 characters. |
+   | **Meta description** | Aim for up to 155 characters |
    | **Featured image URL** | Optional |
    | **Category** | WordPress only. Picked from your site's categories. |
-   | **Tags** | WordPress only. Separate them with commas. |
-   | **Schema (JSON-LD)** | Optional. Added to the post. |
+   | **Tags** | WordPress only |
+   | **Schema (JSON-LD)** | Optional. Code that helps search engines understand the page. |
 
-   The fields start from the draft and the outline.
+1. **Send it**
 
-1. **Choose how it goes out**
-
-   Pick **Draft**, **Publish now** or **Schedule**. For **Schedule**, pick a **Publish date** and a **Publish time**, in half hours. If that time has passed, Arrowsterr says "That time has passed. It publishes now."
-
-1. **Publish**
-
-   The button names the site, such as **Save draft to Acme Blog**, **Publish to Acme Blog** or **Schedule on Acme Blog**. Arrowsterr confirms with "Saved as a draft.", "Published live." or "Scheduled.", with the post's address.
+   The button names your site, such as **Save draft to Acme Blog**, **Publish to Acme Blog** or **Schedule on Acme Blog**. When it's done, click **Open it** to see the post, or **Done** to close the panel.
 
 </Steps>
+
+If the time you scheduled has already gone by, you'll see "That time has passed. It publishes now."
 
 ### See the post's state
 
@@ -105,18 +108,15 @@ On other platforms, the panel shows **Live**, **Scheduled** or **Draft**, and wh
 
 ## Update a published post
 
-Edit the draft in Arrowsterr, then send the changes to the same post:
+Edit the article in Arrowsterr, then click **Update** at the top. The same panel opens, and the button reads **Update on** your site. Your changes go to the same post, so its address and its history stay put.
 
-* Click **Sync to CMS** in the draft, or **Sync** on its row in Drafts. The post stays a draft unless it is live on your site.
-* Or open **Publish** again. The button then reads **Update on** your site, or **Schedule on** your site.
-
-On Webflow, Framer and the other platforms, a live post can only be updated live. Saving it as a draft would take it off the site, so the panel only offers **Live**.
+On platforms other than WordPress, a live post can only be updated live. Saving it as a draft would take it off your site, so the panel only offers **Live**.
 
 If a WordPress post was deleted or moved to the trash, the button reads **Publish as new post**.
 
 ## Plans
 
-Publishing works on every plan with the AI Writer, which is every plan with SEO Research. Publishing uses no tasks. See [AI Writer](/content/agentic-writer/) for what an article costs in tasks.
+Publishing works on every plan with the AI Writer, which is every plan with SEO Research. It doesn't use any tasks. See [AI Writer](/content/agentic-writer/) for what an article costs.
 
 The `post.published` webhook event fires when a draft goes live. See [API and webhooks](/developers/api/).
 
@@ -139,7 +139,7 @@ They show only for WordPress sites. Other platforms get the title, slug, meta de
 <details>
 <summary>Do I need the WordPress plugin?</summary>
 
-You can publish without it. Install it to carry interactive modules, SEO titles, meta descriptions and schema to your posts.
+You can publish without it. Installing it carries interactive blocks, SEO titles, meta descriptions and schema to your posts.
 
 </details>
 
@@ -166,8 +166,11 @@ Yes. Pick **Schedule** and a date and time. WordPress schedules the post itself.
 
 ## Related
 
+If it's your first time, try sending one article as a **Draft**, so you can see how it looks on your site before anyone else does. Happy publishing!
+
 <CardGrid>
   <LinkCard title="AI Writer" href="/content/agentic-writer/" description="Write and edit the drafts you publish." />
-  <LinkCard title="Content Plan and Calendar" href="/content/content-plan/" description="Plan when each piece goes out." />
+  <LinkCard title="Content Plan" href="/content/content-plan/" description="Plan when each piece goes out." />
+  <LinkCard title="Integrations" href="/integrations/" description="Setup guides for each platform." />
   <LinkCard title="API and webhooks" href="/developers/api/" description="Publish to your own code with a webhook." />
 </CardGrid>
